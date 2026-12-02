@@ -12,7 +12,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(197);
+select plan(200);
 
 -- Fixtures -------------------------------------------------------------------
 insert into auth.users (id, email) values
@@ -1429,8 +1429,8 @@ select throws_ok(
   $$select corregir_cobro('00000000-0000-0000-0000-00000000cc05', 85000, 'Efectivo', current_date, '  ')$$,
   '22023', null, 'sin motivo no se corrige');
 select throws_ok(
-  $$select corregir_cobro('00000000-0000-0000-0000-00000000cc05', 0, 'Efectivo', current_date, 'Descuento')$$,
-  '22023', null, 'un cobro no baja a 0');
+  $$select corregir_cobro('00000000-0000-0000-0000-00000000cc05', -1, 'Efectivo', current_date, 'Descuento')$$,
+  '22023', null, 'un cobro no queda en negativo');
 -- La API sigue sin poder tocar un pago directamente, ni siquiera Administración.
 update pagos set importe = 1 where id = '00000000-0000-0000-0000-00000000cc05';
 select lives_ok(
@@ -1458,6 +1458,21 @@ select is(
 select is(
   (select importe - 40000 from membresias where id = '00000000-0000-0000-0000-00000000cc04'), 50000,
   'una membresía con deuda conserva la misma deuda');
+
+-- Un plan regalado: el cobro se corrige a $0 y la membresía queda en $0.
+set local role authenticated;
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
+select lives_ok(
+  $$select corregir_cobro('00000000-0000-0000-0000-00000000cc05', 0, 'Otro', current_date, 'Cortesía')$$,
+  'un cobro se puede corregir a $0 (plan regalado)');
+reset role;
+select is(
+  (select importe from membresias where id = '00000000-0000-0000-0000-00000000cc03'), 0,
+  'la membresía del cobro regalado queda en $0, sin deuda');
+select throws_ok(
+  $$insert into pagos (cliente_id, membresia_id, metodo, fecha, importe)
+    values ('00000000-0000-0000-0000-00000000cc02', '00000000-0000-0000-0000-00000000cc04', 'Efectivo', current_date, 0)$$,
+  '23514', null, 'un cobro NUEVO de $0 sigue sin poder registrarse');
 
 select * from finish();
 rollback;

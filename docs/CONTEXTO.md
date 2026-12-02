@@ -71,7 +71,7 @@ CTA principal: **"Reservar mi clase"** → `/registro`.
 | `npm run lint` | ESLint (0 avisos) |
 | `npm run typecheck` | TypeScript. ⚠️ Corre `next typegen` antes de `tsc`: `PageProps`/`LayoutProps` los genera Next en `.next/types`, que no está en git — en una máquina limpia (la CI) `tsc` solo fallaba |
 | `npm test` | **Vitest**, 146 tests de la lógica pura: periodos, fechas, validaciones, formato, cálculos del dashboard, estadísticas, Inicio, Reservar, Planes y Mi perfil del cliente, quién marca asistencia, actividad de reservas (`src/**/*.test.ts`) |
-| `npm run test:db` | **pgTAP**, 197 tests de las reglas de la BASE con Supabase local encendido (`supabase/tests/reglas_test.sql`): solapes de instructora, aforo, borrar vs cancelar, y qué ve y hace cada rol (sin sesión, cuenta sin perfil, Administración, cliente) |
+| `npm run test:db` | **pgTAP**, 200 tests de las reglas de la BASE con Supabase local encendido (`supabase/tests/reglas_test.sql`): solapes de instructora, aforo, borrar vs cancelar, y qué ve y hace cada rol (sin sesión, cuenta sin perfil, Administración, cliente) |
 
 - **CI** (`.github/workflows/ci.yml`): en cada push y pull request a `main`,
   dos trabajos en paralelo — *web* (lint, tipos, Vitest, build) y *base*
@@ -1387,9 +1387,13 @@ muy gruesa son de un box de crossfit; aquí manda la marca.
   - ⚠️ **La membresía se mueve lo mismo que el cobro** (`importe + diferencia`):
     si solo bajara el pago, el cliente saldría «Debe $X» por el descuento.
     Una membresía con deuda vieja conserva la misma deuda.
+  - **Un cobro corregido puede quedar en $0** (plan regalado; migración
+    `20261202130000`): `pagos` admite 0 SOLO con `corregido_en`, y
+    `membresias.importe` pasó a `>= 0`. Un cobro nuevo de $0 sigue sin
+    entrar. Un gasto no baja de 1.
   - Gasto: categoría, concepto, importe, fecha y método (RLS ya daba el
     UPDATE a Administración); el comprobante no se cambia.
-  - 11 tests de base (197).
+  - 14 tests de base (200).
 - ⚠️ **Sin gráfica de ingresos frente a gastos por mes** (decisión del
   usuario, oct 2026: «gráficas feas sin sentido»). Estuvo un momento aquí al
   salir del Dashboard y se quitó.

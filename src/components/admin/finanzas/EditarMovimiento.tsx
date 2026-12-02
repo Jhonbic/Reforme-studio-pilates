@@ -77,7 +77,9 @@ export default function EditarMovimiento({ movimiento: m, hoy }: { movimiento: M
 
   function validar(): Partial<Record<keyof Campos, string>> {
     const e: Partial<Record<keyof Campos, string>> = {};
-    if (!(importe > 0)) e.importe = "El importe tiene que ser mayor que 0.";
+    // Un cobro puede quedar en $0 (plan regalado); un gasto no.
+    if (v.importe === "") e.importe = "Escribe el importe.";
+    else if (!cobro && importe === 0) e.importe = "El importe tiene que ser mayor que 0.";
     if (!v.fecha) e.fecha = "Elige la fecha.";
     else if (v.fecha > hoy) e.fecha = "La fecha no puede ser posterior a hoy.";
     if (cobro && v.motivo.trim().length < 3) e.motivo = "Escribe por qué se corrige.";
@@ -182,7 +184,13 @@ export default function EditarMovimiento({ movimiento: m, hoy }: { movimiento: M
               value={v.importe}
               onChange={(e) => set("importe", soloDigitos(e.target.value))}
               error={errores.importe}
-              ayuda={importe > 0 ? moneda(importe) : "En pesos, sin puntos."}
+              ayuda={
+                v.importe === ""
+                  ? "En pesos, sin puntos."
+                  : cobro && importe === 0
+                    ? "$0 · no pagó nada (cortesía)"
+                    : moneda(importe)
+              }
               autoComplete="off"
             />
             <CampoTexto
@@ -225,7 +233,7 @@ export default function EditarMovimiento({ movimiento: m, hoy }: { movimiento: M
           )}
 
           {/* Lo que va a pasar, antes de pulsar. */}
-          {cobro && diferencia !== 0 && importe > 0 && (
+          {cobro && diferencia !== 0 && v.importe !== "" && (
             <div className="rounded-xl border border-beige px-4 py-3 text-sm text-verde-700" role="status">
               <p>
                 Antes <span className="font-cifra">{moneda(m.importe)}</span> · Ahora{" "}

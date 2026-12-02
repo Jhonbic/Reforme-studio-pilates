@@ -393,8 +393,9 @@ export type CambioMovimiento = {
 };
 
 /** Lo común a cobros y gastos. `null` si está bien. */
-function problemaMovimiento(c: CambioMovimiento): string | null {
-  if (!Number.isInteger(c.importe) || c.importe <= 0) return "El importe tiene que ser mayor que 0.";
+function problemaMovimiento(c: CambioMovimiento, puedeSerCero = false): string | null {
+  if (!Number.isInteger(c.importe) || c.importe < 0 || (c.importe === 0 && !puedeSerCero))
+    return puedeSerCero ? "El importe no puede ser negativo." : "El importe tiene que ser mayor que 0.";
   if (!esMetodo(c.metodo)) return "Método de pago no válido.";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(c.fecha) || c.fecha > hoyEnBogota())
     return "La fecha no puede ser posterior a hoy.";
@@ -427,7 +428,8 @@ export async function corregirCobro(
     return { ok: false, error: "Solo Administración puede corregir cobros." };
   }
   if (!UUID_VALIDO.test(pagoId)) return { ok: false, error: "Cobro no válido." };
-  const problema = problemaMovimiento(cambio);
+  // Un cobro corregido puede quedar en $0 (plan regalado); un gasto, no.
+  const problema = problemaMovimiento(cambio, true);
   if (problema) return { ok: false, error: problema };
   if (motivo.trim().length < 3) return { ok: false, error: "Escribe el motivo de la corrección." };
 
@@ -440,10 +442,10 @@ export async function corregirCobro(
     p_motivo: motivo.trim().slice(0, 300),
   });
   if (error) {
-    // `check (importe > 0)` de la membresía: con deuda vieja, bajar tanto el
-    // abono la dejaría a 0 o menos.
+    // `check (importe >= 0)` de la membresía: no debería pasar nunca (lo
+    // pagado nunca supera su importe), pero si pasa, que se entienda.
     if (error.code === "23514")
-      return { ok: false, error: "Con ese importe la membresía quedaría en $0. Revisa la cifra." };
+      return { ok: false, error: "Con ese importe la membresía quedaría en negativo. Revisa la cifra." };
     return { ok: false, error: `No se pudo corregir el cobro: ${error.message}` };
   }
 
