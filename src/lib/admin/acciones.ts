@@ -570,6 +570,131 @@ export async function editarIngreso(id: string, i: BorradorIngreso): Promise<Res
   return { ok: true };
 }
 
+/* ----------------------------------------------------------------------
+   Cuentas por cobrar (dic 2026): gente que va a pagar y no ha pagado
+   ---------------------------------------------------------------------- */
+
+export type BorradorPorCobrar = {
+  nombre: string;
+  categoria: string;
+  detalle: string;
+  importe: number;
+  /** Vacío si no dijo cuándo. */
+  pagaraEl: string;
+};
+
+const FECHA_ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+function problemaPorCobrar(c: BorradorPorCobrar): string | null {
+  const nombre = c.nombre.trim();
+  if (nombre.length < 2) return "Escribe quién debe.";
+  if (nombre.length > 120) return "El nombre pasa de 120 caracteres.";
+  if (!esCategoriaIngreso(c.categoria)) return "Categoría no válida.";
+  if (c.detalle.trim().length > 200) return "El detalle pasa de 200 caracteres.";
+  if (!Number.isInteger(c.importe) || c.importe <= 0) return "El importe tiene que ser mayor que 0.";
+  if (c.pagaraEl && !FECHA_ISO.test(c.pagaraEl)) return "Fecha de pago no válida.";
+  return null;
+}
+
+async function soloAdmin(): Promise<string | null> {
+  const usuario = await getUsuarioActual();
+  return usuario?.rol === "Administración" ? null : "Solo Administración lleva las cuentas por cobrar.";
+}
+
+function filaPorCobrar(c: BorradorPorCobrar) {
+  return {
+    nombre: nombrePropio(c.nombre),
+    categoria: c.categoria as CategoriaIngreso,
+    detalle: c.detalle.trim() || null,
+    importe: c.importe,
+    pagara_el: c.pagaraEl || null,
+  };
+}
+
+export async function anotarPorCobrar(c: BorradorPorCobrar): Promise<ResultadoGasto> {
+  const prohibido = await soloAdmin();
+  if (prohibido) return { ok: false, error: prohibido };
+  const problema = problemaPorCobrar(c);
+  if (problema) return { ok: false, error: problema };
+
+  const supabase = await crearClienteServidor();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { error } = await supabase
+    .from("por_cobrar")
+    .insert({ ...filaPorCobrar(c), registrado_por: user?.id ?? null });
+  if (error) return { ok: false, error: `No se pudo anotar: ${error.message}` };
+
+  revalidatePath("/admin/finanzas");
+  return { ok: true };
+}
+
+export async function editarPorCobrar(id: string, c: BorradorPorCobrar): Promise<ResultadoGasto> {
+  const prohibido = await soloAdmin();
+  if (prohibido) return { ok: false, error: prohibido };
+  if (!UUID_VALIDO.test(id)) return { ok: false, error: "Cuenta no válida." };
+  const problema = problemaPorCobrar(c);
+  if (problema) return { ok: false, error: problema };
+
+  const supabase = await crearClienteServidor();
+  const { data, error } = await supabase
+    .from("por_cobrar")
+    .update(filaPorCobrar(c))
+    .eq("id", id)
+    .is("cobrado_en", null)
+    .select("id");
+  if (error) return { ok: false, error: `No se pudo guardar: ${error.message}` };
+  if (!data?.length) return { ok: false, error: "Esa cuenta ya no está pendiente." };
+
+  revalidatePath("/admin/finanzas");
+  return { ok: true };
+}
+
+/** Quitar una deuda que ya no se va a cobrar (o se anotó por error). */
+export async function quitarPorCobrar(id: string): Promise<ResultadoGasto> {
+  const prohibido = await soloAdmin();
+  if (prohibido) return { ok: false, error: prohibido };
+  if (!UUID_VALIDO.test(id)) return { ok: false, error: "Cuenta no válida." };
+
+  const supabase = await crearClienteServidor();
+  const { data, error } = await supabase
+    .from("por_cobrar")
+    .delete()
+    .eq("id", id)
+    .is("cobrado_en", null)
+    .select("id");
+  if (error) return { ok: false, error: `No se pudo quitar: ${error.message}` };
+  if (!data?.length) return { ok: false, error: "Esa cuenta ya no está pendiente." };
+
+  revalidatePath("/admin/finanzas");
+  return { ok: true };
+}
+
+/**
+ * Pagó: `cobrar_cuenta` crea el ingreso suelto y marca la deuda cobrada en
+ * una sola transacción.
+ */
+export async function cobrarCuenta(id: string, metodo: string, fecha: string): Promise<ResultadoGasto> {
+  const prohibido = await soloAdmin();
+  if (prohibido) return { ok: false, error: prohibido };
+  if (!UUID_VALIDO.test(id)) return { ok: false, error: "Cuenta no válida." };
+  if (!esMetodo(metodo)) return { ok: false, error: "Método de pago no válido." };
+  if (!FECHA_ISO.test(fecha) || fecha > hoyEnBogota())
+    return { ok: false, error: "La fecha no puede ser posterior a hoy." };
+
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.rpc("cobrar_cuenta", {
+    p_cuenta: id,
+    p_metodo: metodo as MetodoPago,
+    p_fecha: fecha,
+  });
+  if (error) return { ok: false, error: error.message };
+
+  revalidarFinanzas();
+  return { ok: true };
+}
+
 /* ======================================================================
    Planes
    ====================================================================== */

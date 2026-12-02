@@ -12,15 +12,18 @@ import {
   periodoAnterior,
   type Periodo,
 } from "@/lib/admin/periodo";
-import type { Movimiento } from "@/lib/admin/types";
+import type { CuentaPorCobrar, Movimiento } from "@/lib/admin/types";
 import DesgloseIngresos from "./DesgloseIngresos";
 import LibroMovimientos from "./LibroMovimientos";
+import PorCobrar from "./PorCobrar";
 import RegistrarGasto from "./RegistrarGasto";
 import RegistrarIngreso from "./RegistrarIngreso";
 import SelectorPeriodo from "./SelectorPeriodo";
 
 type Props = {
   movimientos: Movimiento[];
+  /** Deudas pendientes. NO dependen del periodo: se debe hoy. */
+  porCobrar: CuentaPorCobrar[];
   /** Hoy en Bogotá, calculado en el servidor. */
   hoy: string;
 };
@@ -53,7 +56,7 @@ function cuentas(movs: Movimiento[]) {
  * cambiar de periodo es instantáneo y no pide nada al servidor. Ver
  * `getMovimientos()` para cuándo deja de tener sentido.
  */
-export default function PanelFinanzas({ movimientos, hoy }: Props) {
+export default function PanelFinanzas({ movimientos, porCobrar, hoy }: Props) {
   const [periodo, setPeriodo] = useState<Periodo>(() => esteMes(hoy));
 
   const anterior = periodoAnterior(periodo);
@@ -146,6 +149,13 @@ export default function PanelFinanzas({ movimientos, hoy }: Props) {
               detalle: `frente a ${etiquetaAnterior}`,
             }}
           />
+        </div>
+
+        {/* Lo que se debe no es dinero que haya entrado: va aparte de las
+            cifras y no obedece al periodo. Al cobrarse pasa a ser un
+            ingreso suelto. */}
+        <div className="min-w-0 md:col-span-6 xl:col-span-12">
+          <PorCobrar cuentas={porCobrar} hoy={hoy} />
         </div>
 
         <DesgloseIngresos

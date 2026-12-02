@@ -12,7 +12,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(207);
+select plan(217);
 
 -- Fixtures -------------------------------------------------------------------
 insert into auth.users (id, email) values
@@ -1503,6 +1503,51 @@ reset role;
 
 set local role anon;
 select throws_ok($$select count(*) from ingresos$$, '42501', null, 'sin sesión no se leen los ingresos');
+reset role;
+
+-- Cuentas por cobrar (dic 2026) -------------------------------------------------
+-- Gente que va a pagar y no ha pagado. Al cobrarla pasa a ser un ingreso suelto.
+set local role authenticated;
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
+select lives_ok(
+  $$insert into por_cobrar (id, nombre, detalle, importe, pagara_el, registrado_por)
+    values ('00000000-0000-0000-0000-00000000ce01', 'Laura Pérez', 'Reformer martes', 45000,
+            current_date + 3, auth.uid()),
+           ('00000000-0000-0000-0000-00000000ce02', 'Marta Gil', null, 30000, null, auth.uid())$$,
+  'Administración anota cuentas por cobrar');
+select throws_ok(
+  $$insert into por_cobrar (nombre, importe) values ('Sin importe', 0)$$,
+  '23514', null, 'una cuenta por cobrar de $0 no entra');
+select is(
+  (select count(*)::int from ingresos where detalle like 'Laura Pérez%'), 0,
+  'anotar una deuda NO crea ningún ingreso');
+select lives_ok(
+  $$select cobrar_cuenta('00000000-0000-0000-0000-00000000ce01', 'Nequi', current_date)$$,
+  'Administración cobra una cuenta');
+select results_eq(
+  $$select i.importe, i.categoria::text, i.detalle, i.metodo::text
+    from por_cobrar c join ingresos i on i.id = c.ingreso_id
+    where c.id = '00000000-0000-0000-0000-00000000ce01' and c.cobrado_en = current_date$$,
+  $$values (45000, 'Clase suelta', 'Laura Pérez · Reformer martes', 'Nequi')$$,
+  'al cobrarla queda marcada y nace su ingreso suelto, con el nombre en el detalle');
+select throws_ok(
+  $$select cobrar_cuenta('00000000-0000-0000-0000-00000000ce01', 'Nequi', current_date)$$,
+  'P0001', null, 'una cuenta no se cobra dos veces');
+select throws_ok(
+  $$select cobrar_cuenta('00000000-0000-0000-0000-00000000ce02', 'Efectivo', current_date + 1)$$,
+  null, null, 'no se cobra con fecha de mañana');
+delete from por_cobrar where id = '00000000-0000-0000-0000-00000000ce01';
+reset role;
+select is(
+  (select count(*)::int from por_cobrar where id = '00000000-0000-0000-0000-00000000ce01'), 1,
+  'una cuenta ya cobrada no se borra (tiene su ingreso)');
+
+set local role authenticated;
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-00000000cc01","role":"authenticated"}';
+select is((select count(*)::int from por_cobrar), 0, 'Recepción no ve las cuentas por cobrar');
+select throws_ok(
+  $$select cobrar_cuenta('00000000-0000-0000-0000-00000000ce02', 'Efectivo', current_date)$$,
+  '42501', null, 'Recepción no cobra cuentas');
 reset role;
 
 select * from finish();

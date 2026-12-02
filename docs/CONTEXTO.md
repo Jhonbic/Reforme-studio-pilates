@@ -71,7 +71,7 @@ CTA principal: **"Reservar mi clase"** → `/registro`.
 | `npm run lint` | ESLint (0 avisos) |
 | `npm run typecheck` | TypeScript. ⚠️ Corre `next typegen` antes de `tsc`: `PageProps`/`LayoutProps` los genera Next en `.next/types`, que no está en git — en una máquina limpia (la CI) `tsc` solo fallaba |
 | `npm test` | **Vitest**, 146 tests de la lógica pura: periodos, fechas, validaciones, formato, cálculos del dashboard, estadísticas, Inicio, Reservar, Planes y Mi perfil del cliente, quién marca asistencia, actividad de reservas (`src/**/*.test.ts`) |
-| `npm run test:db` | **pgTAP**, 207 tests de las reglas de la BASE con Supabase local encendido (`supabase/tests/reglas_test.sql`): solapes de instructora, aforo, borrar vs cancelar, y qué ve y hace cada rol (sin sesión, cuenta sin perfil, Administración, cliente) |
+| `npm run test:db` | **pgTAP**, 217 tests de las reglas de la BASE con Supabase local encendido (`supabase/tests/reglas_test.sql`): solapes de instructora, aforo, borrar vs cancelar, y qué ve y hace cada rol (sin sesión, cuenta sin perfil, Administración, cliente) |
 
 - **CI** (`.github/workflows/ci.yml`): en cada push y pull request a `main`,
   dos trabajos en paralelo — *web* (lint, tipos, Vitest, build) y *base*
@@ -1408,6 +1408,23 @@ muy gruesa son de un box de crossfit; aquí manda la marca.
     cuentan en Estadísticas ni en clientes: no hay cliente.
   - Movimiento `tipo: "ingreso"`; acciones `registrarIngreso` /
     `editarIngreso`. 7 tests de base (207).
+- ✅ **Por cobrar** (2 dic 2026, pedido del usuario): gente que va a pagar y
+  todavía no ha pagado. **Apuntes sueltos, sin cliente** (decisión del
+  usuario, frente a volver a fiar planes: los planes se siguen cobrando
+  enteros). Tarjeta `PorCobrar.tsx` bajo las cifras: total, «▲ N
+  atrasadas», y por fila quién, qué (Clase suelta · Otro + detalle),
+  importe, «Anotado el…» y «Pagará el…» (opcional; pasado el día, en ámbar).
+  Acciones «Cobrado» · «Editar» · «Quitar» (segunda pulsación).
+  Migración `20261202150000_por_cobrar`.
+  - ⚠️ **No suma en Ingresos ni en Utilidad** y no obedece al periodo: no es
+    dinero que haya entrado, y se debe hoy.
+  - **«Cobrado»** = `cobrar_cuenta(cuenta, método, fecha)`: en UNA
+    transacción crea el ingreso suelto («Laura Pérez · Reformer martes») y
+    marca la cuenta (`cobrado_en`, `ingreso_id`; `check` de que van juntos).
+    Bloquea la fila: no se cobra dos veces. Si pagó otro importe, se edita
+    antes.
+  - Una cuenta cobrada no se borra (RLS de delete solo con `cobrado_en`
+    nulo). Solo Administración. 10 tests de base (217).
 - ⚠️ **Sin gráfica de ingresos frente a gastos por mes** (decisión del
   usuario, oct 2026: «gráficas feas sin sentido»). Estuvo un momento aquí al
   salir del Dashboard y se quitó.

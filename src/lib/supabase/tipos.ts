@@ -367,6 +367,49 @@ export type Database = {
         };
         Relationships: [];
       };
+      por_cobrar: {
+        Row: {
+          anotado: string;
+          categoria: Database["public"]["Enums"]["categoria_ingreso"];
+          cobrado_en: string | null;
+          creado_en: string;
+          detalle: string | null;
+          id: string;
+          importe: number;
+          ingreso_id: string | null;
+          nombre: string;
+          pagara_el: string | null;
+          registrado_por: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          anotado?: string;
+          categoria?: Database["public"]["Enums"]["categoria_ingreso"];
+          cobrado_en?: string | null;
+          creado_en?: string;
+          detalle?: string | null;
+          id?: string;
+          importe: number;
+          ingreso_id?: string | null;
+          nombre: string;
+          pagara_el?: string | null;
+          registrado_por?: string | null;
+        };
+        Update: {
+          anotado?: string;
+          categoria?: Database["public"]["Enums"]["categoria_ingreso"];
+          cobrado_en?: string | null;
+          creado_en?: string;
+          detalle?: string | null;
+          id?: string;
+          importe?: number;
+          ingreso_id?: string | null;
+          nombre?: string;
+          pagara_el?: string | null;
+          registrado_por?: string | null;
+        };
+        Relationships: [];
+      };
       ingresos: {
         Row: {
           categoria: Database["public"]["Enums"]["categoria_ingreso"];
@@ -1101,6 +1144,14 @@ export type Database = {
       promover_lista_espera: { Args: { p_clase: string }; Returns: number };
       quitar_clase_semanal: { Args: { p_franja: string }; Returns: Json };
       reactivar_cliente: { Args: { p_cliente: string }; Returns: undefined };
+      cobrar_cuenta: {
+        Args: {
+          p_cuenta: string;
+          p_fecha: string;
+          p_metodo: Database["public"]["Enums"]["metodo_pago"];
+        };
+        Returns: string;
+      };
       corregir_cobro: {
         Args: {
           p_fecha: string;

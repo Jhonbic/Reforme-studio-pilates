@@ -24,6 +24,19 @@ export type TipoPlan =
 /** Ingresos sin cliente (tabla `ingresos`, dic 2026). */
 export type CategoriaIngreso = "Clase suelta" | "Otro";
 
+/** Alguien que va a pagar y todavía no ha pagado (apunte suelto, sin cliente). */
+export type CuentaPorCobrar = {
+  id: string;
+  nombre: string;
+  categoria: CategoriaIngreso;
+  detalle: string | null;
+  importe: number;
+  /** Cuándo se anotó. */
+  anotado: string;
+  /** El día en que dijo que pagaría; `null` si no lo dijo. */
+  pagaraEl: string | null;
+};
+
 export type CategoriaGasto =
   | "Arriendo"
   | "Nómina"

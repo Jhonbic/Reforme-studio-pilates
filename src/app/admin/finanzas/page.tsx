@@ -2,7 +2,7 @@ import Card from "@/components/admin/Card";
 import PanelFinanzas from "@/components/admin/finanzas/PanelFinanzas";
 import { exigirSeccion } from "@/lib/admin/acceso";
 import { hoyEnBogota } from "@/lib/admin/horario";
-import { getMovimientos } from "@/lib/admin/queries";
+import { getMovimientos, getPorCobrar } from "@/lib/admin/queries";
 
 /**
  * Finanzas, leyendo de Supabase (`pagos` y `gastos`).
@@ -42,13 +42,13 @@ export default async function FinanzasPage() {
     );
   }
 
-  const movimientos = await getMovimientos();
+  const [movimientos, porCobrar] = await Promise.all([getMovimientos(), getPorCobrar()]);
   const hoy = hoyEnBogota();
 
   return (
     <div className="mx-auto w-full max-w-[1440px]">
       <h1 className="sr-only">Finanzas</h1>
-      <PanelFinanzas movimientos={movimientos} hoy={hoy} />
+      <PanelFinanzas movimientos={movimientos} porCobrar={porCobrar} hoy={hoy} />
     </div>
   );
 }

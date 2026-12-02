@@ -19,6 +19,7 @@ import type {
   MembresiaConSaldo,
   ClaseEnAgenda,
   Configuracion,
+  CuentaPorCobrar,
   HorasDelEstudio,
   Sala,
   SalaId,
@@ -58,6 +59,31 @@ import type {
  * Finanzas es solo para ese rol: a Recepción le llegarían los cobros sin los
  * gastos, y la utilidad saldría inflada sin que nada lo advirtiera.
  */
+/**
+ * Las cuentas por cobrar PENDIENTES: primero las que tienen fecha de pago
+ * (la más cercana arriba), luego las que no dijeron cuándo.
+ * Solo Administración (RLS): a los demás les llegaría vacío.
+ */
+export async function getPorCobrar(): Promise<CuentaPorCobrar[]> {
+  const supabase = await crearClienteServidor();
+  const { data, error } = await supabase
+    .from("por_cobrar")
+    .select("id, nombre, categoria, detalle, importe, anotado, pagara_el")
+    .is("cobrado_en", null)
+    .order("pagara_el", { ascending: true, nullsFirst: false })
+    .order("anotado", { ascending: true });
+  if (error) throw new Error(`No se pudieron leer las cuentas por cobrar: ${error.message}`);
+  return data.map((c) => ({
+    id: c.id,
+    nombre: c.nombre,
+    categoria: c.categoria,
+    detalle: c.detalle,
+    importe: c.importe,
+    anotado: c.anotado,
+    pagaraEl: c.pagara_el,
+  }));
+}
+
 export async function getMovimientos(): Promise<Movimiento[]> {
   const supabase = await crearClienteServidor();
   const [pagos, gastos, ingresos] = await Promise.all([
