@@ -7,6 +7,7 @@ import Variacion from "@/components/admin/Variacion";
 import { calcularVariacion, moneda, porcentaje } from "@/lib/admin/format";
 import {
   enPeriodo,
+  esRangoLibre,
   esteMes,
   etiquetaPeriodo,
   periodoAnterior,
@@ -66,6 +67,9 @@ export default function PanelFinanzas({ movimientos, porCobrar, hoy }: Props) {
   const delPeriodo = movimientos.filter((m) => enPeriodo(m.fecha, periodo));
   const actual = cuentas(delPeriodo);
   const previo = cuentas(movimientos.filter((m) => enPeriodo(m.fecha, anterior)));
+  /* Con un rango libre NO se compara (decisión del usuario, dic 2026): «frente
+     a 30 sep – 31 oct» no se entendía. Los meses sí se comparan. */
+  const comparar = !esRangoLibre(periodo);
 
   const entradas = delPeriodo.filter(
     (m): m is Exclude<Movimiento, { tipo: "gasto" }> => m.tipo !== "gasto",
@@ -112,16 +116,20 @@ export default function PanelFinanzas({ movimientos, porCobrar, hoy }: Props) {
             {/* ⚠️ El margen se compara en PUNTOS, no en variación relativa:
                 de 30 % a 33 % son 3 puntos. Decir «+10 %» ahí se confundiría
                 con el propio margen. */}
-            <Variacion
-              valor={
-                actual.margen !== null && previo.margen !== null
-                  ? actual.margen - previo.margen
-                  : null
-              }
-              subirEsBueno
-              tono="oscuro"
-            />
-            <span className="text-beige/75">frente a {etiquetaAnterior}</span>
+            {comparar && (
+              <>
+                <Variacion
+                  valor={
+                    actual.margen !== null && previo.margen !== null
+                      ? actual.margen - previo.margen
+                      : null
+                  }
+                  subirEsBueno
+                  tono="oscuro"
+                />
+                <span className="text-beige/75">frente a {etiquetaAnterior}</span>
+              </>
+            )}
           </div>
         </Card>
 
@@ -131,9 +139,9 @@ export default function PanelFinanzas({ movimientos, porCobrar, hoy }: Props) {
               etiqueta: "Ingresos",
               valor: actual.ingresos,
               formato: "moneda",
-              variacion: calcularVariacion(actual.ingresos, previo.ingresos),
+              variacion: comparar ? calcularVariacion(actual.ingresos, previo.ingresos) : null,
               subirEsBueno: true,
-              detalle: `frente a ${etiquetaAnterior}`,
+              detalle: comparar ? `frente a ${etiquetaAnterior}` : etiqueta,
             }}
           />
         </div>
@@ -143,10 +151,10 @@ export default function PanelFinanzas({ movimientos, porCobrar, hoy }: Props) {
               etiqueta: "Gastos",
               valor: actual.gastos,
               formato: "moneda",
-              variacion: calcularVariacion(actual.gastos, previo.gastos),
+              variacion: comparar ? calcularVariacion(actual.gastos, previo.gastos) : null,
               // Gastar más que antes no es una buena noticia.
               subirEsBueno: false,
-              detalle: `frente a ${etiquetaAnterior}`,
+              detalle: comparar ? `frente a ${etiquetaAnterior}` : etiqueta,
             }}
           />
         </div>

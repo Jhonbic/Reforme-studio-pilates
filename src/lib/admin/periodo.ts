@@ -87,6 +87,16 @@ export function periodoAnterior(p: Periodo): Periodo {
   return { desde: sumarDias(p.desde, -largo), hasta: sumarDias(p.desde, -1) };
 }
 
+/**
+ * ¿Es un rango de fechas libre, y no un mes (entero o en curso)? Lo usa el
+ * selector para encender «Rango», y Finanzas para no compararlo con nada: con
+ * fechas libres, «el mismo tramo del mes anterior» no se entendía (dic 2026,
+ * decisión del usuario).
+ */
+export function esRangoLibre(p: Periodo): boolean {
+  return !(p.desde.endsWith("-01") && p.desde.slice(0, 7) === p.hasta.slice(0, 7));
+}
+
 export function enPeriodo(fecha: string, p: Periodo): boolean {
   return fecha >= p.desde && fecha <= p.hasta;
 }

@@ -7,6 +7,7 @@ import {
   mesAnterior,
   periodoDeMes,
   type Periodo,
+  esRangoLibre,
 } from "@/lib/admin/periodo";
 
 type Props = {
@@ -62,10 +63,9 @@ export default function SelectorPeriodo({ periodo, hoy, onCambio }: Props) {
       ? "este"
       : esMesAnterior
         ? "anterior"
-        : periodo.desde.endsWith("-01") &&
-            periodo.desde.slice(0, 7) === periodo.hasta.slice(0, 7)
-          ? "mes"
-          : "rango");
+        : esRangoLibre(periodo)
+          ? "rango"
+          : "mes");
 
   function atajo(p: Periodo) {
     setPanel(null);

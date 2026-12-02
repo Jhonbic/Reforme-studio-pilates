@@ -1325,6 +1325,10 @@ muy gruesa son de un box de crossfit; aquí manda la marca.
   el 1 de septiembre, no con septiembre entero (daría siempre «▼ −97 %»). Un
   mes entero se compara con el anterior entero. La etiqueta lo dice: «frente a
   1 sep 2026», no «septiembre».
+  ⚠️ **Con «Rango» NO se compara** (2 dic 2026, decisión del usuario): con
+  fechas libres salía «frente a 30 sep – 31 oct» y no se entendía. Utilidad,
+  Ingresos y Gastos enseñan solo la cifra y, debajo, el rango elegido.
+  `esRangoLibre()` (`periodo.ts`) decide, la misma que enciende el chip.
 - **Utilidad es la cifra principal** (tarjeta verde con motas); Ingresos y
   Gastos al lado. El margen se compara en **puntos**, no en % relativo.
 - **«De dónde entra»**: cobros por plan con barra de %, a ancho completo.
