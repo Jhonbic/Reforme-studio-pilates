@@ -12,6 +12,7 @@ import { CATEGORIAS_GASTO, METODOS_PAGO } from "@/lib/admin/catalogos";
 import { fecha, moneda, numero } from "@/lib/admin/format";
 import type { MetodoPago, Movimiento } from "@/lib/admin/types";
 import { normalizar } from "@/lib/validacion";
+import EditarMovimiento from "./EditarMovimiento";
 
 const POR_PAGINA = 15;
 
@@ -54,7 +55,8 @@ function paginasVisibles(total: number, act: number): (number | "…")[] {
  * Diferencias que son de datos: Reforme tiene cuatro métodos de pago (Jain,
  * dos), sus cobros son siempre de membresía, y los gastos pueden traer
  * comprobante. No hay botón de borrar: los cobros no se borran por diseño y
- * borrar gastos está pendiente.
+ * borrar gastos está pendiente. Sí se CORRIGEN (dic 2026, `EditarMovimiento`):
+ * un cobro corregido enseña lo que se registró al principio y el motivo.
  *
  * Filtra en el cliente sobre lo que ya llegó, sin `debounce`: no hay petición
  * que ahorrar (en Jain el filtro va al servidor).
@@ -373,6 +375,15 @@ export default function LibroMovimientos({
                           {m.cliente}
                         </Link>
                       )}
+                      {ingreso && m.correccion && (
+                        <p
+                          className="truncate text-xs text-dorado-tinta"
+                          title={m.correccion.motivo}
+                        >
+                          ✎ {m.correccion.motivo}
+                          {m.correccion.por ? ` · ${m.correccion.por}` : ""}
+                        </p>
+                      )}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3.5">
                       {/* Neutro: el signo del movimiento ya se lee en el color
@@ -389,9 +400,19 @@ export default function LibroMovimientos({
                     >
                       {ingreso ? "+" : "−"}
                       {moneda(m.importe)}
+                      {ingreso && m.correccion && (
+                        <span className="block text-[11px] font-normal text-verde-300">
+                          <span className="sr-only">Corregido. Se registró </span>
+                          <s aria-hidden="true">{moneda(m.correccion.importeOriginal)}</s>
+                          <span className="sr-only">{moneda(m.correccion.importeOriginal)}</span>
+                        </span>
+                      )}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3.5 text-right text-xs">
-                      {!ingreso && m.comprobante && <VerComprobante gastoId={m.id} />}
+                      <span className="inline-flex items-center gap-3">
+                        {!ingreso && m.comprobante && <VerComprobante gastoId={m.id} />}
+                        <EditarMovimiento movimiento={m} hoy={hoy} />
+                      </span>
                     </td>
                   </tr>
                 );

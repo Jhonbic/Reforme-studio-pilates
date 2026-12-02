@@ -479,6 +479,9 @@ export type Movimiento =
       cliente: string;
       /** Plan de la membresía que se cobró, o `null` si el pago no la tiene. */
       plan: string | null;
+      /** Si Administración lo corrigió (`corregir_cobro`), qué se registró
+       *  la primera vez, por qué y quién. `null` = tal cual se cobró. */
+      correccion: CorreccionCobro | null;
     }
   | {
       tipo: "gasto";
@@ -492,6 +495,15 @@ export type Movimiento =
        *  firma al pedirlo (`urlComprobante`). */
       comprobante: boolean;
     };
+
+export type CorreccionCobro = {
+  importeOriginal: number;
+  motivo: string;
+  /** ISO con hora. */
+  en: string;
+  /** Nombre de quien lo corrigió, si sigue en el equipo. */
+  por: string | null;
+};
 
 /** Tramos de antigüedad de cartera, el estándar contable. */
 export type TramoCartera = "1-30 días" | "31-60 días" | "Más de 60 días";

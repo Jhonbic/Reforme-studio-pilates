@@ -64,7 +64,7 @@ export async function getMovimientos(): Promise<Movimiento[]> {
     supabase
       .from("pagos")
       .select(
-        "id, fecha, metodo, importe, cliente_id, clientes(nombre), membresias(planes(nombre))",
+        "id, fecha, metodo, importe, cliente_id, importe_original, corregido_en, corregido_motivo, corregido_por, clientes(nombre), membresias(planes(nombre))",
       ),
     supabase
       .from("gastos")
@@ -72,6 +72,15 @@ export async function getMovimientos(): Promise<Movimiento[]> {
   ]);
   if (pagos.error) throw new Error(`No se pudieron leer los cobros: ${pagos.error.message}`);
   if (gastos.error) throw new Error(`No se pudieron leer los gastos: ${gastos.error.message}`);
+
+  // Quién corrigió cada cobro: por `equipo.cuenta_id` y no por `perfiles`,
+  // que se borra al desactivar a alguien (la corrección se sigue leyendo).
+  const cuentas = [...new Set(pagos.data.flatMap((p) => (p.corregido_por ? [p.corregido_por] : [])))];
+  const nombres = new Map<string, string>();
+  if (cuentas.length > 0) {
+    const { data } = await supabase.from("equipo").select("cuenta_id, nombre").in("cuenta_id", cuentas);
+    for (const e of data ?? []) if (e.cuenta_id) nombres.set(e.cuenta_id, e.nombre);
+  }
 
   const movimientos: Movimiento[] = [
     ...pagos.data.map(
@@ -84,6 +93,15 @@ export async function getMovimientos(): Promise<Movimiento[]> {
         clienteId: p.cliente_id,
         cliente: p.clientes?.nombre ?? "Cliente eliminado",
         plan: p.membresias?.planes?.nombre ?? null,
+        correccion:
+          p.importe_original !== null && p.corregido_en
+            ? {
+                importeOriginal: p.importe_original,
+                motivo: p.corregido_motivo ?? "",
+                en: p.corregido_en,
+                por: p.corregido_por ? (nombres.get(p.corregido_por) ?? null) : null,
+              }
+            : null,
       }),
     ),
     ...gastos.data.map(

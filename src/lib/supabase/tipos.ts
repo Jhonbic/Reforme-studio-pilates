@@ -600,15 +600,23 @@ export type Database = {
       pagos: {
         Row: {
           cliente_id: string;
+          corregido_en: string | null;
+          corregido_motivo: string | null;
+          corregido_por: string | null;
           creado_en: string;
           fecha: string;
           id: string;
           importe: number;
+          importe_original: number | null;
           membresia_id: string | null;
           metodo: Database["public"]["Enums"]["metodo_pago"];
         };
         ComputedFields: never;
         Insert: {
+          corregido_en?: string | null;
+          corregido_motivo?: string | null;
+          corregido_por?: string | null;
+          importe_original?: number | null;
           cliente_id: string;
           creado_en?: string;
           fecha: string;
@@ -618,6 +626,10 @@ export type Database = {
           metodo: Database["public"]["Enums"]["metodo_pago"];
         };
         Update: {
+          corregido_en?: string | null;
+          corregido_motivo?: string | null;
+          corregido_por?: string | null;
+          importe_original?: number | null;
           cliente_id?: string;
           creado_en?: string;
           fecha?: string;
@@ -1055,6 +1067,16 @@ export type Database = {
       promover_lista_espera: { Args: { p_clase: string }; Returns: number };
       quitar_clase_semanal: { Args: { p_franja: string }; Returns: Json };
       reactivar_cliente: { Args: { p_cliente: string }; Returns: undefined };
+      corregir_cobro: {
+        Args: {
+          p_fecha: string;
+          p_importe: number;
+          p_metodo: Database["public"]["Enums"]["metodo_pago"];
+          p_motivo: string;
+          p_pago: string;
+        };
+        Returns: undefined;
+      };
       registrar_membresia: {
         Args: {
           p_cliente: string;

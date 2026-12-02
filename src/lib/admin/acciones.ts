@@ -382,6 +382,115 @@ export async function urlComprobante(gastoId: string): Promise<string | null> {
   return firmada.data?.signedUrl ?? null;
 }
 
+/* ----------------------------------------------------------------------
+   Corregir movimientos (dic 2026)
+   ---------------------------------------------------------------------- */
+
+export type CambioMovimiento = {
+  importe: number;
+  metodo: string;
+  fecha: string;
+};
+
+/** Lo común a cobros y gastos. `null` si está bien. */
+function problemaMovimiento(c: CambioMovimiento): string | null {
+  if (!Number.isInteger(c.importe) || c.importe <= 0) return "El importe tiene que ser mayor que 0.";
+  if (!esMetodo(c.metodo)) return "Método de pago no válido.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(c.fecha) || c.fecha > hoyEnBogota())
+    return "La fecha no puede ser posterior a hoy.";
+  return null;
+}
+
+function revalidarFinanzas(clienteId?: string) {
+  revalidatePath("/admin/finanzas");
+  revalidatePath("/admin/estadisticas");
+  revalidatePath("/admin");
+  if (clienteId) revalidatePath(`/admin/usuarios/${clienteId}`);
+}
+
+/**
+ * Corrige un cobro: un plan vendido por fuera con un descuento que la web no
+ * tenía, un método mal puesto…
+ *
+ * Lo hace la función de base `corregir_cobro` (solo Administración), que
+ * deja el importe original, el motivo y quién lo cambió, y mueve la
+ * membresía con el cobro para que el cliente no quede «debiendo» el
+ * descuento. Un UPDATE directo sobre `pagos` sigue sin estar permitido.
+ */
+export async function corregirCobro(
+  pagoId: string,
+  cambio: CambioMovimiento,
+  motivo: string,
+): Promise<ResultadoGasto> {
+  const usuario = await getUsuarioActual();
+  if (usuario?.rol !== "Administración") {
+    return { ok: false, error: "Solo Administración puede corregir cobros." };
+  }
+  if (!UUID_VALIDO.test(pagoId)) return { ok: false, error: "Cobro no válido." };
+  const problema = problemaMovimiento(cambio);
+  if (problema) return { ok: false, error: problema };
+  if (motivo.trim().length < 3) return { ok: false, error: "Escribe el motivo de la corrección." };
+
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.rpc("corregir_cobro", {
+    p_pago: pagoId,
+    p_importe: cambio.importe,
+    p_metodo: cambio.metodo as MetodoPago,
+    p_fecha: cambio.fecha,
+    p_motivo: motivo.trim().slice(0, 300),
+  });
+  if (error) {
+    // `check (importe > 0)` de la membresía: con deuda vieja, bajar tanto el
+    // abono la dejaría a 0 o menos.
+    if (error.code === "23514")
+      return { ok: false, error: "Con ese importe la membresía quedaría en $0. Revisa la cifra." };
+    return { ok: false, error: `No se pudo corregir el cobro: ${error.message}` };
+  }
+
+  const { data } = await supabase.from("pagos").select("cliente_id").eq("id", pagoId).maybeSingle();
+  revalidarFinanzas(data?.cliente_id);
+  return { ok: true };
+}
+
+/**
+ * Edita un gasto (sin tocar su comprobante). RLS ya da a Administración el
+ * UPDATE de `gastos`; el trigger `gastos_no_futuros` frena una fecha futura.
+ */
+export async function editarGasto(
+  gastoId: string,
+  cambio: CambioMovimiento & { categoria: string; concepto: string },
+): Promise<ResultadoGasto> {
+  const usuario = await getUsuarioActual();
+  if (usuario?.rol !== "Administración") {
+    return { ok: false, error: "Solo Administración puede editar gastos." };
+  }
+  if (!UUID_VALIDO.test(gastoId)) return { ok: false, error: "Gasto no válido." };
+  const problema = problemaMovimiento(cambio);
+  if (problema) return { ok: false, error: problema };
+  if (!esCategoria(cambio.categoria)) return { ok: false, error: "Categoría no válida." };
+  const concepto = cambio.concepto.trim();
+  if (concepto.length < 3) return { ok: false, error: "Falta el concepto." };
+
+  const supabase = await crearClienteServidor();
+  const { data, error } = await supabase
+    .from("gastos")
+    .update({
+      categoria: cambio.categoria,
+      concepto,
+      importe: cambio.importe,
+      fecha: cambio.fecha,
+      metodo: cambio.metodo as MetodoPago,
+    })
+    .eq("id", gastoId)
+    .select("id");
+  if (error) return { ok: false, error: `No se pudo guardar el gasto: ${error.message}` };
+  // Sin fila devuelta: no existe o RLS no lo dejó (el UPDATE no da error).
+  if (!data?.length) return { ok: false, error: "No se encontró ese gasto." };
+
+  revalidarFinanzas();
+  return { ok: true };
+}
+
 /* ======================================================================
    Planes
    ====================================================================== */

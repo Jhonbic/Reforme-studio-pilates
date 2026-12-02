@@ -12,7 +12,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(186);
+select plan(197);
 
 -- Fixtures -------------------------------------------------------------------
 insert into auth.users (id, email) values
@@ -1381,6 +1381,83 @@ set local role anon;
 select is((select count(*)::int from actividad_reservas), 0, 'sin sesión no se lee nada');
 select throws_ok($$select marcar_actividad_vista()$$, '42501', null, 'sin sesión no se marca nada como visto');
 reset role;
+
+-- Corregir un cobro (dic 2026) ---------------------------------------------------
+-- Un plan vendido por fuera con descuento: Administración baja el cobro y la
+-- membresía baja con él, para que no quede «debiendo» el descuento.
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-00000000cc01', 'recepcion-cobros@reforme.local');
+insert into perfiles (id, nombre, rol)
+  values ('00000000-0000-0000-0000-00000000cc01', 'Recepción cobros', 'Recepción');
+insert into clientes (id, nombre, identificacion, correo, acepta_terminos) values
+  ('00000000-0000-0000-0000-00000000cc02', 'Cliente cobros', 'TEST301', 'cliente-cobros@reforme.local', true);
+insert into membresias (id, cliente_id, plan_id, inicio, vencimiento, importe) values
+  ('00000000-0000-0000-0000-00000000cc03', '00000000-0000-0000-0000-00000000cc02',
+   '00000000-0000-0000-0000-0000000000b1', current_date, current_date + 29, 100000),
+  ('00000000-0000-0000-0000-00000000cc04', '00000000-0000-0000-0000-00000000cc02',
+   '00000000-0000-0000-0000-0000000000b1', current_date + 30, current_date + 59, 100000);
+insert into pagos (id, cliente_id, membresia_id, metodo, fecha, importe) values
+  ('00000000-0000-0000-0000-00000000cc05', '00000000-0000-0000-0000-00000000cc02',
+   '00000000-0000-0000-0000-00000000cc03', 'Efectivo', current_date, 100000),
+  -- Esta membresía quedó debiendo la mitad (abonos de antes de nov 2026).
+  ('00000000-0000-0000-0000-00000000cc06', '00000000-0000-0000-0000-00000000cc02',
+   '00000000-0000-0000-0000-00000000cc04', 'Efectivo', current_date, 50000);
+
+set local role authenticated;
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-00000000cc01","role":"authenticated"}';
+select throws_ok(
+  $$select corregir_cobro('00000000-0000-0000-0000-00000000cc05', 85000, 'Efectivo', current_date, 'Descuento')$$,
+  '42501', null, 'Recepción no corrige cobros');
+reset role;
+
+set local role authenticated;
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}';
+select throws_ok(
+  $$select corregir_cobro('00000000-0000-0000-0000-00000000cc05', 1, 'Efectivo', current_date, 'Descuento')$$,
+  '42501', null, 'un cliente no corrige cobros');
+reset role;
+
+set local role anon;
+select throws_ok(
+  $$select corregir_cobro('00000000-0000-0000-0000-00000000cc05', 1, 'Efectivo', current_date, 'Descuento')$$,
+  '42501', null, 'sin sesión no se corrige nada');
+reset role;
+
+set local role authenticated;
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
+select throws_ok(
+  $$select corregir_cobro('00000000-0000-0000-0000-00000000cc05', 85000, 'Efectivo', current_date, '  ')$$,
+  '22023', null, 'sin motivo no se corrige');
+select throws_ok(
+  $$select corregir_cobro('00000000-0000-0000-0000-00000000cc05', 0, 'Efectivo', current_date, 'Descuento')$$,
+  '22023', null, 'un cobro no baja a 0');
+-- La API sigue sin poder tocar un pago directamente, ni siquiera Administración.
+update pagos set importe = 1 where id = '00000000-0000-0000-0000-00000000cc05';
+select lives_ok(
+  $$select corregir_cobro('00000000-0000-0000-0000-00000000cc05', 85000, 'Transferencia', current_date,
+                          'Descuento del 15 % por fuera')$$,
+  'Administración corrige un cobro');
+select lives_ok(
+  $$select corregir_cobro('00000000-0000-0000-0000-00000000cc06', 40000, 'Efectivo', current_date,
+                          'Descuento de 10.000')$$,
+  'Administración corrige un abono de una membresía con deuda');
+select lives_ok(
+  $$select corregir_cobro('00000000-0000-0000-0000-00000000cc05', 80000, 'Transferencia', current_date,
+                          'Era el 20 %')$$,
+  'se puede corregir dos veces');
+reset role;
+
+select results_eq(
+  $$select importe, importe_original, metodo::text, corregido_motivo, corregido_por
+    from pagos where id = '00000000-0000-0000-0000-00000000cc05'$$,
+  $$values (80000, 100000, 'Transferencia', 'Era el 20 %', '00000000-0000-0000-0000-0000000000a1'::uuid)$$,
+  'el cobro guarda lo que se registró la PRIMERA vez, el motivo y quién lo corrigió (y un UPDATE directo no hizo nada)');
+select is(
+  (select importe from membresias where id = '00000000-0000-0000-0000-00000000cc03'), 80000,
+  'la membresía pagada entera baja con el cobro: no queda debiendo el descuento');
+select is(
+  (select importe - 40000 from membresias where id = '00000000-0000-0000-0000-00000000cc04'), 50000,
+  'una membresía con deuda conserva la misma deuda');
 
 select * from finish();
 rollback;

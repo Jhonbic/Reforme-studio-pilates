@@ -71,7 +71,7 @@ CTA principal: **"Reservar mi clase"** → `/registro`.
 | `npm run lint` | ESLint (0 avisos) |
 | `npm run typecheck` | TypeScript. ⚠️ Corre `next typegen` antes de `tsc`: `PageProps`/`LayoutProps` los genera Next en `.next/types`, que no está en git — en una máquina limpia (la CI) `tsc` solo fallaba |
 | `npm test` | **Vitest**, 146 tests de la lógica pura: periodos, fechas, validaciones, formato, cálculos del dashboard, estadísticas, Inicio, Reservar, Planes y Mi perfil del cliente, quién marca asistencia, actividad de reservas (`src/**/*.test.ts`) |
-| `npm run test:db` | **pgTAP**, 186 tests de las reglas de la BASE con Supabase local encendido (`supabase/tests/reglas_test.sql`): solapes de instructora, aforo, borrar vs cancelar, y qué ve y hace cada rol (sin sesión, cuenta sin perfil, Administración, cliente) |
+| `npm run test:db` | **pgTAP**, 197 tests de las reglas de la BASE con Supabase local encendido (`supabase/tests/reglas_test.sql`): solapes de instructora, aforo, borrar vs cancelar, y qué ve y hace cada rol (sin sesión, cuenta sin perfil, Administración, cliente) |
 
 - **CI** (`.github/workflows/ci.yml`): en cada push y pull request a `main`,
   dos trabajos en paralelo — *web* (lint, tipos, Vitest, build) y *base*
@@ -1373,6 +1373,23 @@ muy gruesa son de un box de crossfit; aquí manda la marca.
     pestaña se abre ANTES del `await`: abierta después, el navegador la trata
     como ventana emergente y la bloquea.
   - Guarda `registrado_por` (quién lo registró).
+- ✅ **Corregir movimientos** (2 dic 2026, pedido del usuario): a veces un
+  plan se vende POR FUERA con un descuento que la web no tiene, y Finanzas
+  decía que entró más de lo real. En el libro, cada fila tiene **«Corregir»**
+  (cobros) o **«Editar»** (gastos) → `EditarMovimiento.tsx`.
+  - Cobro: importe, método, fecha y **motivo obligatorio**. Se probaron
+    atajos −5/10/15/20 % y se quitaron (decisión del usuario). Lo hace la función de base
+    **`corregir_cobro`** (migración `20261202120000`, solo Administración,
+    `security definer` con `coalesce(es_admin(), false)`). ⚠️ **Sigue sin
+    haber política de UPDATE sobre `pagos`**: esa función es la única puerta.
+  - Guarda `importe_original` (el de la PRIMERA vez), `corregido_por/_en/
+    _motivo`. En el libro: el importe de antes tachado y «✎ motivo · quién».
+  - ⚠️ **La membresía se mueve lo mismo que el cobro** (`importe + diferencia`):
+    si solo bajara el pago, el cliente saldría «Debe $X» por el descuento.
+    Una membresía con deuda vieja conserva la misma deuda.
+  - Gasto: categoría, concepto, importe, fecha y método (RLS ya daba el
+    UPDATE a Administración); el comprobante no se cambia.
+  - 11 tests de base (197).
 - ⚠️ **Sin gráfica de ingresos frente a gastos por mes** (decisión del
   usuario, oct 2026: «gráficas feas sin sentido»). Estuvo un momento aquí al
   salir del Dashboard y se quitó.
