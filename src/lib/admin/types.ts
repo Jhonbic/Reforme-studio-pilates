@@ -21,6 +21,9 @@ export type TipoPlan =
   | "Pack 10 clases"
   | "Clase suelta";
 
+/** Ingresos sin cliente (tabla `ingresos`, dic 2026). */
+export type CategoriaIngreso = "Clase suelta" | "Otro";
+
 export type CategoriaGasto =
   | "Arriendo"
   | "Nómina"
@@ -482,6 +485,16 @@ export type Movimiento =
       /** Si Administración lo corrigió (`corregir_cobro`), qué se registró
        *  la primera vez, por qué y quién. `null` = tal cual se cobró. */
       correccion: CorreccionCobro | null;
+    }
+  | {
+      /** Ingreso suelto, sin cliente (alguien que vino a una clase). */
+      tipo: "ingreso";
+      id: string;
+      fecha: string;
+      metodo: MetodoPago;
+      importe: number;
+      categoria: CategoriaIngreso;
+      detalle: string | null;
     }
   | {
       tipo: "gasto";

@@ -1,5 +1,6 @@
 import type {
   CategoriaGasto,
+  CategoriaIngreso,
   EstadoMembresia,
   MetodoPago,
   TipoClase,
@@ -23,6 +24,9 @@ export const CATEGORIAS_GASTO: CategoriaGasto[] = [
   "Mantenimiento",
   "Marketing",
 ];
+
+/** Categorías de un ingreso suelto (enum `categoria_ingreso`). */
+export const CATEGORIAS_INGRESO: CategoriaIngreso[] = ["Clase suelta", "Otro"];
 
 /** Los métodos de pago (enum `metodo_pago`). */
 export const METODOS_PAGO: MetodoPago[] = ["Efectivo", "Nequi", "Daviplata", "Transferencia", "Tarjeta", "Otro"];

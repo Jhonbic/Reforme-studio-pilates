@@ -367,6 +367,40 @@ export type Database = {
         };
         Relationships: [];
       };
+      ingresos: {
+        Row: {
+          categoria: Database["public"]["Enums"]["categoria_ingreso"];
+          creado_en: string;
+          detalle: string | null;
+          fecha: string;
+          id: string;
+          importe: number;
+          metodo: Database["public"]["Enums"]["metodo_pago"];
+          registrado_por: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          categoria: Database["public"]["Enums"]["categoria_ingreso"];
+          creado_en?: string;
+          detalle?: string | null;
+          fecha: string;
+          id?: string;
+          importe: number;
+          metodo: Database["public"]["Enums"]["metodo_pago"];
+          registrado_por?: string | null;
+        };
+        Update: {
+          categoria?: Database["public"]["Enums"]["categoria_ingreso"];
+          creado_en?: string;
+          detalle?: string | null;
+          fecha?: string;
+          id?: string;
+          importe?: number;
+          metodo?: Database["public"]["Enums"]["metodo_pago"];
+          registrado_por?: string | null;
+        };
+        Relationships: [];
+      };
       gastos: {
         Row: {
           categoria: Database["public"]["Enums"]["categoria_gasto"];
@@ -1120,6 +1154,7 @@ export type Database = {
     Enums: {
       asistencia: "Asistió" | "No vino";
       categoria_gasto: "Arriendo" | "Nómina" | "Servicios" | "Mantenimiento" | "Marketing";
+      categoria_ingreso: "Clase suelta" | "Otro";
       estado_membresia: "Activa" | "Por vencer" | "Vencida" | "Inactiva" | "Sin plan" | "De baja";
       metodo_pago: "Efectivo" | "Nequi" | "Transferencia" | "Tarjeta" | "Daviplata" | "Otro";
       modalidad_plan: "Mat" | "Reformer" | "Fusión";
@@ -1244,6 +1279,7 @@ export const Constants = {
     Enums: {
       asistencia: ["Asistió", "No vino"],
       categoria_gasto: ["Arriendo", "Nómina", "Servicios", "Mantenimiento", "Marketing"],
+      categoria_ingreso: ["Clase suelta", "Otro"],
       estado_membresia: ["Activa", "Por vencer", "Vencida", "Inactiva", "Sin plan", "De baja"],
       metodo_pago: ["Efectivo", "Nequi", "Transferencia", "Tarjeta", "Daviplata", "Otro"],
       modalidad_plan: ["Mat", "Reformer", "Fusión"],

@@ -60,7 +60,7 @@ import type {
  */
 export async function getMovimientos(): Promise<Movimiento[]> {
   const supabase = await crearClienteServidor();
-  const [pagos, gastos] = await Promise.all([
+  const [pagos, gastos, ingresos] = await Promise.all([
     supabase
       .from("pagos")
       .select(
@@ -69,9 +69,11 @@ export async function getMovimientos(): Promise<Movimiento[]> {
     supabase
       .from("gastos")
       .select("id, fecha, metodo, importe, concepto, categoria, comprobante_path"),
+    supabase.from("ingresos").select("id, fecha, metodo, importe, categoria, detalle"),
   ]);
   if (pagos.error) throw new Error(`No se pudieron leer los cobros: ${pagos.error.message}`);
   if (gastos.error) throw new Error(`No se pudieron leer los gastos: ${gastos.error.message}`);
+  if (ingresos.error) throw new Error(`No se pudieron leer los ingresos: ${ingresos.error.message}`);
 
   // Quién corrigió cada cobro: por `equipo.cuenta_id` y no por `perfiles`,
   // que se borra al desactivar a alguien (la corrección se sigue leyendo).
@@ -114,6 +116,17 @@ export async function getMovimientos(): Promise<Movimiento[]> {
         concepto: g.concepto,
         categoria: g.categoria,
         comprobante: g.comprobante_path !== null,
+      }),
+    ),
+    ...ingresos.data.map(
+      (i): Movimiento => ({
+        tipo: "ingreso",
+        id: i.id,
+        fecha: i.fecha,
+        metodo: i.metodo,
+        importe: i.importe,
+        categoria: i.categoria,
+        detalle: i.detalle,
       }),
     ),
   ];
@@ -284,12 +297,20 @@ export async function getPagosPendientes(clienteId?: string): Promise<PagoPendie
   }));
 }
 
-/** Los cobros desde una fecha: para los ingresos del mes del dashboard. */
+/**
+ * Los cobros desde una fecha, más los ingresos sueltos (dic 2026): para los
+ * ingresos del mes del dashboard. Tienen que sumar lo mismo que Finanzas.
+ */
 export async function getPagosDesde(desde: string): Promise<{ fecha: string; importe: number }[]> {
   const supabase = await crearClienteServidor();
-  const { data, error } = await supabase.from("pagos").select("fecha, importe").gte("fecha", desde);
-  if (error) throw new Error(`No se pudieron leer los pagos: ${error.message}`);
-  return data;
+  const [pagos, ingresos] = await Promise.all([
+    supabase.from("pagos").select("fecha, importe").gte("fecha", desde),
+    supabase.from("ingresos").select("fecha, importe").gte("fecha", desde),
+  ]);
+  if (pagos.error) throw new Error(`No se pudieron leer los pagos: ${pagos.error.message}`);
+  // Sin la migración de ingresos sueltos, el dashboard sigue con los cobros.
+  if (ingresos.error) console.error("No se pudieron leer los ingresos sueltos:", ingresos.error.message);
+  return [...pagos.data, ...(ingresos.data ?? [])];
 }
 
 /** Cuántas semanas por delante mantiene la agenda (tabla `ajustes`). */

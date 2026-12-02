@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import {
   CATEGORIAS_GASTO,
+  CATEGORIAS_INGRESO,
   MAX_COMPROBANTE,
   METODOS_PAGO,
   TIPOS_COMPROBANTE,
@@ -17,6 +18,7 @@ import type {
   BorradorClase,
   BorradorPlan,
   CategoriaGasto,
+  CategoriaIngreso,
   MetodoPago,
   RolEquipo,
   TipoClase,
@@ -488,6 +490,81 @@ export async function editarGasto(
   if (error) return { ok: false, error: `No se pudo guardar el gasto: ${error.message}` };
   // Sin fila devuelta: no existe o RLS no lo dejó (el UPDATE no da error).
   if (!data?.length) return { ok: false, error: "No se encontró ese gasto." };
+
+  revalidarFinanzas();
+  return { ok: true };
+}
+
+/* ----------------------------------------------------------------------
+   Ingresos sueltos (dic 2026): dinero que entra sin cliente registrado
+   ---------------------------------------------------------------------- */
+
+const esCategoriaIngreso = (v: string): v is CategoriaIngreso =>
+  (CATEGORIAS_INGRESO as string[]).includes(v);
+
+export type BorradorIngreso = CambioMovimiento & { categoria: string; detalle: string };
+
+function problemaIngreso(i: BorradorIngreso): string | null {
+  const problema = problemaMovimiento(i);
+  if (problema) return problema;
+  if (!esCategoriaIngreso(i.categoria)) return "Categoría no válida.";
+  if (i.detalle.trim().length > 200) return "El detalle pasa de 200 caracteres.";
+  return null;
+}
+
+/**
+ * Anota un ingreso sin cliente: alguien que vino a una sola clase y no se
+ * dio de alta. Solo Administración (RLS de `ingresos`), como los gastos.
+ */
+export async function registrarIngreso(i: BorradorIngreso): Promise<ResultadoGasto> {
+  const usuario = await getUsuarioActual();
+  if (usuario?.rol !== "Administración") {
+    return { ok: false, error: "Solo Administración puede registrar ingresos." };
+  }
+  const problema = problemaIngreso(i);
+  if (problema) return { ok: false, error: problema };
+
+  const supabase = await crearClienteServidor();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { error } = await supabase.from("ingresos").insert({
+    categoria: i.categoria as CategoriaIngreso,
+    detalle: i.detalle.trim() || null,
+    importe: i.importe,
+    fecha: i.fecha,
+    metodo: i.metodo as MetodoPago,
+    registrado_por: user?.id ?? null,
+  });
+  if (error) return { ok: false, error: `No se pudo guardar el ingreso: ${error.message}` };
+
+  revalidarFinanzas();
+  return { ok: true };
+}
+
+export async function editarIngreso(id: string, i: BorradorIngreso): Promise<ResultadoGasto> {
+  const usuario = await getUsuarioActual();
+  if (usuario?.rol !== "Administración") {
+    return { ok: false, error: "Solo Administración puede editar ingresos." };
+  }
+  if (!UUID_VALIDO.test(id)) return { ok: false, error: "Ingreso no válido." };
+  const problema = problemaIngreso(i);
+  if (problema) return { ok: false, error: problema };
+
+  const supabase = await crearClienteServidor();
+  const { data, error } = await supabase
+    .from("ingresos")
+    .update({
+      categoria: i.categoria as CategoriaIngreso,
+      detalle: i.detalle.trim() || null,
+      importe: i.importe,
+      fecha: i.fecha,
+      metodo: i.metodo as MetodoPago,
+    })
+    .eq("id", id)
+    .select("id");
+  if (error) return { ok: false, error: `No se pudo guardar el ingreso: ${error.message}` };
+  if (!data?.length) return { ok: false, error: "No se encontró ese ingreso." };
 
   revalidarFinanzas();
   return { ok: true };

@@ -122,7 +122,9 @@ export function csvMovimientos(movimientos: Movimiento[]): string {
     movimientos.map((m) =>
       m.tipo === "cobro"
         ? [m.fecha, "Cobro", m.cliente, m.plan ?? "Sin plan", m.metodo, m.importe]
-        : [m.fecha, "Gasto", m.concepto, m.categoria, m.metodo, -m.importe],
+        : m.tipo === "ingreso"
+          ? [m.fecha, "Ingreso suelto", m.detalle ?? m.categoria, m.categoria, m.metodo, m.importe]
+          : [m.fecha, "Gasto", m.concepto, m.categoria, m.metodo, -m.importe],
     ),
   );
 }

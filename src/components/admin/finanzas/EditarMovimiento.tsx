@@ -5,8 +5,8 @@ import Modal from "@/components/admin/Modal";
 import CampoSelect from "@/components/admin/campos/CampoSelect";
 import CampoTexto from "@/components/admin/campos/CampoTexto";
 import { useToast } from "@/context/ToastContext";
-import { corregirCobro, editarGasto } from "@/lib/admin/acciones";
-import { CATEGORIAS_GASTO, METODOS_PAGO } from "@/lib/admin/catalogos";
+import { corregirCobro, editarGasto, editarIngreso } from "@/lib/admin/acciones";
+import { CATEGORIAS_GASTO, CATEGORIAS_INGRESO, METODOS_PAGO } from "@/lib/admin/catalogos";
 import { moneda } from "@/lib/admin/format";
 import type { Movimiento } from "@/lib/admin/types";
 import { soloDigitos } from "@/lib/validacion";
@@ -31,8 +31,9 @@ function inicial(m: Movimiento): Campos {
     metodo: m.metodo,
     fecha: m.fecha,
     motivo: "",
-    categoria: m.tipo === "gasto" ? m.categoria : "",
-    concepto: m.tipo === "gasto" ? m.concepto : "",
+    categoria: m.tipo === "cobro" ? "" : m.categoria,
+    // En un ingreso suelto, «concepto» es su detalle (opcional).
+    concepto: m.tipo === "gasto" ? m.concepto : m.tipo === "ingreso" ? (m.detalle ?? "") : "",
   };
 }
 
@@ -83,10 +84,9 @@ export default function EditarMovimiento({ movimiento: m, hoy }: { movimiento: M
     if (!v.fecha) e.fecha = "Elige la fecha.";
     else if (v.fecha > hoy) e.fecha = "La fecha no puede ser posterior a hoy.";
     if (cobro && v.motivo.trim().length < 3) e.motivo = "Escribe por qué se corrige.";
-    if (!cobro) {
-      if (!v.categoria) e.categoria = "Elige una categoría.";
-      if (v.concepto.trim().length < 3) e.concepto = "Describe el gasto en al menos 3 caracteres.";
-    }
+    if (!cobro && !v.categoria) e.categoria = "Elige una categoría.";
+    if (m.tipo === "gasto" && v.concepto.trim().length < 3)
+      e.concepto = "Describe el gasto en al menos 3 caracteres.";
     return e;
   }
 
@@ -94,7 +94,9 @@ export default function EditarMovimiento({ movimiento: m, hoy }: { movimiento: M
     importe === m.importe &&
     v.metodo === m.metodo &&
     v.fecha === m.fecha &&
-    (m.tipo === "cobro" || (v.categoria === m.categoria && v.concepto.trim() === m.concepto));
+    (m.tipo === "cobro" ||
+      (m.tipo === "gasto" && v.categoria === m.categoria && v.concepto.trim() === m.concepto) ||
+      (m.tipo === "ingreso" && v.categoria === m.categoria && v.concepto.trim() === (m.detalle ?? "")));
 
   function enviar(ev: React.FormEvent) {
     ev.preventDefault();
@@ -105,16 +107,26 @@ export default function EditarMovimiento({ movimiento: m, hoy }: { movimiento: M
     setErrorEnvio("");
     iniciar(async () => {
       const cambio = { importe, metodo: v.metodo, fecha: v.fecha };
-      const r = cobro
-        ? await corregirCobro(m.id, cambio, v.motivo)
-        : await editarGasto(m.id, { ...cambio, categoria: v.categoria, concepto: v.concepto });
+      const r =
+        m.tipo === "cobro"
+          ? await corregirCobro(m.id, cambio, v.motivo)
+          : m.tipo === "ingreso"
+            ? await editarIngreso(m.id, { ...cambio, categoria: v.categoria, detalle: v.concepto })
+            : await editarGasto(m.id, { ...cambio, categoria: v.categoria, concepto: v.concepto });
       if (!r.ok) return setErrorEnvio(r.error);
       setAbierto(false);
-      mostrarAviso(cobro ? `Cobro corregido: ahora ${moneda(importe)}.` : "Gasto actualizado.", "success");
+      mostrarAviso(
+        m.tipo === "cobro"
+          ? `Cobro corregido: ahora ${moneda(importe)}.`
+          : m.tipo === "ingreso"
+            ? "Ingreso actualizado."
+            : "Gasto actualizado.",
+        "success",
+      );
     });
   }
 
-  const titulo = cobro ? "Corregir cobro" : "Editar gasto";
+  const titulo = cobro ? "Corregir cobro" : m.tipo === "ingreso" ? "Editar ingreso" : "Editar gasto";
 
   return (
     <>
@@ -122,7 +134,13 @@ export default function EditarMovimiento({ movimiento: m, hoy }: { movimiento: M
         type="button"
         onClick={abrir}
         className="font-semibold text-dorado-tinta hover:underline"
-        aria-label={cobro ? `Corregir cobro de ${m.cliente}` : `Editar gasto ${m.concepto}`}
+        aria-label={
+          m.tipo === "cobro"
+            ? `Corregir cobro de ${m.cliente}`
+            : m.tipo === "ingreso"
+              ? `Editar ingreso ${m.categoria}`
+              : `Editar gasto ${m.concepto}`
+        }
       >
         {cobro ? "Corregir" : "Editar"}
       </button>
@@ -157,7 +175,7 @@ export default function EditarMovimiento({ movimiento: m, hoy }: { movimiento: M
                 ancho
               >
                 <option value="">Elige una…</option>
-                {CATEGORIAS_GASTO.map((c) => (
+                {(m.tipo === "ingreso" ? CATEGORIAS_INGRESO : CATEGORIAS_GASTO).map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
@@ -165,7 +183,8 @@ export default function EditarMovimiento({ movimiento: m, hoy }: { movimiento: M
               </CampoSelect>
               <CampoTexto
                 nombre="editar-concepto"
-                etiqueta="Concepto"
+                etiqueta={m.tipo === "ingreso" ? "Detalle (opcional)" : "Concepto"}
+                maxLength={200}
                 value={v.concepto}
                 onChange={(e) => set("concepto", e.target.value)}
                 error={errores.concepto}

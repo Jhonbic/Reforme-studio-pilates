@@ -71,7 +71,7 @@ CTA principal: **"Reservar mi clase"** → `/registro`.
 | `npm run lint` | ESLint (0 avisos) |
 | `npm run typecheck` | TypeScript. ⚠️ Corre `next typegen` antes de `tsc`: `PageProps`/`LayoutProps` los genera Next en `.next/types`, que no está en git — en una máquina limpia (la CI) `tsc` solo fallaba |
 | `npm test` | **Vitest**, 146 tests de la lógica pura: periodos, fechas, validaciones, formato, cálculos del dashboard, estadísticas, Inicio, Reservar, Planes y Mi perfil del cliente, quién marca asistencia, actividad de reservas (`src/**/*.test.ts`) |
-| `npm run test:db` | **pgTAP**, 200 tests de las reglas de la BASE con Supabase local encendido (`supabase/tests/reglas_test.sql`): solapes de instructora, aforo, borrar vs cancelar, y qué ve y hace cada rol (sin sesión, cuenta sin perfil, Administración, cliente) |
+| `npm run test:db` | **pgTAP**, 207 tests de las reglas de la BASE con Supabase local encendido (`supabase/tests/reglas_test.sql`): solapes de instructora, aforo, borrar vs cancelar, y qué ve y hace cada rol (sin sesión, cuenta sin perfil, Administración, cliente) |
 
 - **CI** (`.github/workflows/ci.yml`): en cada push y pull request a `main`,
   dos trabajos en paralelo — *web* (lint, tipos, Vitest, build) y *base*
@@ -1394,6 +1394,20 @@ muy gruesa son de un box de crossfit; aquí manda la marca.
   - Gasto: categoría, concepto, importe, fecha y método (RLS ya daba el
     UPDATE a Administración); el comprobante no se cambia.
   - 14 tests de base (200).
+- ✅ **Ingresos sueltos** (2 dic 2026, pedido del usuario): alguien que viene
+  a UNA clase y no tiene sentido darlo de alta. **«+ Registrar ingreso»**
+  junto a «Registrar gasto» (`RegistrarIngreso.tsx`): qué se cobró (Clase
+  suelta · Otro), detalle opcional («Laura · Reformer 7:00»), importe, fecha
+  y método. Migración `20261202140000_ingresos_sueltos`.
+  - ⚠️ **Tabla propia `ingresos`, NO `pagos`**: un pago es siempre de un
+    cliente y de él cuelgan deuda, campaña y estadísticas por cliente.
+    RLS solo Administración (como `gastos`); fecha no futura
+    (`pago_no_futuro`), importe > 0.
+  - Cuentan en Ingresos y Utilidad (y en «Ingresos del mes» del dashboard), en «De dónde entra» (agrupados por
+    categoría), en el libro (tipo Ingreso, con «Editar») y en el Excel. NO
+    cuentan en Estadísticas ni en clientes: no hay cliente.
+  - Movimiento `tipo: "ingreso"`; acciones `registrarIngreso` /
+    `editarIngreso`. 7 tests de base (207).
 - ⚠️ **Sin gráfica de ingresos frente a gastos por mes** (decisión del
   usuario, oct 2026: «gráficas feas sin sentido»). Estuvo un momento aquí al
   salir del Dashboard y se quitó.

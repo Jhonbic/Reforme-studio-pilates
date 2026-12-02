@@ -16,6 +16,7 @@ import type { Movimiento } from "@/lib/admin/types";
 import DesgloseIngresos from "./DesgloseIngresos";
 import LibroMovimientos from "./LibroMovimientos";
 import RegistrarGasto from "./RegistrarGasto";
+import RegistrarIngreso from "./RegistrarIngreso";
 import SelectorPeriodo from "./SelectorPeriodo";
 
 type Props = {
@@ -29,8 +30,8 @@ function cuentas(movs: Movimiento[]) {
   let ingresos = 0;
   let gastos = 0;
   for (const m of movs) {
-    if (m.tipo === "cobro") ingresos += m.importe;
-    else gastos += m.importe;
+    if (m.tipo === "gasto") gastos += m.importe;
+    else ingresos += m.importe;
   }
   const utilidad = ingresos - gastos;
   // Con ingresos a 0 no hay margen: la pregunta no aplica, y eso no es «0 %».
@@ -63,8 +64,8 @@ export default function PanelFinanzas({ movimientos, hoy }: Props) {
   const actual = cuentas(delPeriodo);
   const previo = cuentas(movimientos.filter((m) => enPeriodo(m.fecha, anterior)));
 
-  const cobros = delPeriodo.filter(
-    (m): m is Extract<Movimiento, { tipo: "cobro" }> => m.tipo === "cobro",
+  const entradas = delPeriodo.filter(
+    (m): m is Exclude<Movimiento, { tipo: "gasto" }> => m.tipo !== "gasto",
   );
 
   return (
@@ -74,7 +75,10 @@ export default function PanelFinanzas({ movimientos, hoy }: Props) {
           exporta lo que el libro tiene filtrado. */}
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
         <SelectorPeriodo periodo={periodo} hoy={hoy} onCambio={setPeriodo} />
-        <RegistrarGasto hoy={hoy} />
+        <div className="flex flex-wrap gap-2">
+          <RegistrarIngreso hoy={hoy} />
+          <RegistrarGasto hoy={hoy} />
+        </div>
       </div>
 
       {/* Anuncia el cambio de periodo a quien usa lector de pantalla: las
@@ -145,7 +149,7 @@ export default function PanelFinanzas({ movimientos, hoy }: Props) {
         </div>
 
         <DesgloseIngresos
-          cobros={cobros}
+          cobros={entradas}
           etiqueta={etiqueta}
           className="md:col-span-6 xl:col-span-12"
         />

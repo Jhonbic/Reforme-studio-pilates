@@ -8,7 +8,7 @@ import {
 } from "@/components/admin/usuarios/exportar";
 import { useToast } from "@/context/ToastContext";
 import { urlComprobante } from "@/lib/admin/acciones";
-import { CATEGORIAS_GASTO, METODOS_PAGO } from "@/lib/admin/catalogos";
+import { CATEGORIAS_GASTO, CATEGORIAS_INGRESO, METODOS_PAGO } from "@/lib/admin/catalogos";
 import { fecha, moneda, numero } from "@/lib/admin/format";
 import type { MetodoPago, Movimiento } from "@/lib/admin/types";
 import { normalizar } from "@/lib/validacion";
@@ -94,7 +94,11 @@ export default function LibroMovimientos({
   const planActivo = puedeFiltrarPlan ? plan : null;
 
   const categorias =
-    tipo === "cobro" ? [MEMBRESIA] : tipo === "gasto" ? CATEGORIAS_GASTO : [MEMBRESIA, ...CATEGORIAS_GASTO];
+    tipo === "cobro"
+      ? [MEMBRESIA, ...CATEGORIAS_INGRESO]
+      : tipo === "gasto"
+        ? CATEGORIAS_GASTO
+        : [MEMBRESIA, ...CATEGORIAS_INGRESO, ...CATEGORIAS_GASTO];
   // Una categoría que el nuevo tipo no ofrece se ignora (como el plan).
   const categoriaActiva = categoria && (categorias as string[]).includes(categoria) ? categoria : null;
 
@@ -109,12 +113,19 @@ export default function LibroMovimientos({
   const filtrados = useMemo(() => {
     const q = normalizar(busqueda.trim());
     return movimientos.filter((m) => {
-      if (tipo && m.tipo !== tipo) return false;
+      // «Ingresos» son los cobros de membresía Y los ingresos sueltos.
+      if (tipo === "gasto" && m.tipo !== "gasto") return false;
+      if (tipo === "cobro" && m.tipo === "gasto") return false;
       if (categoriaActiva && categoriaDe(m) !== categoriaActiva) return false;
       if (planActivo && (m.tipo !== "cobro" || m.plan !== planActivo)) return false;
       if (metodo && m.metodo !== metodo) return false;
       if (q) {
-        const texto = m.tipo === "cobro" ? `${m.cliente} ${m.plan ?? ""}` : m.concepto;
+        const texto =
+          m.tipo === "cobro"
+            ? `${m.cliente} ${m.plan ?? ""}`
+            : m.tipo === "ingreso"
+              ? `${m.categoria} ${m.detalle ?? ""}`
+              : m.concepto;
         if (!normalizar(texto).includes(q)) return false;
       }
       return true;
@@ -123,7 +134,7 @@ export default function LibroMovimientos({
 
   const hayFiltros = Boolean(tipo || categoriaActiva || planActivo || metodo || busqueda.trim());
   // Neto de lo filtrado: con ingresos y egresos mezclados, «suman» es lo que queda.
-  const suma = filtrados.reduce((t, m) => t + (m.tipo === "cobro" ? m.importe : -m.importe), 0);
+  const suma = filtrados.reduce((t, m) => t + (m.tipo === "gasto" ? -m.importe : m.importe), 0);
 
   const total = filtrados.length;
   const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
@@ -342,7 +353,7 @@ export default function LibroMovimientos({
             </thead>
             <tbody className="divide-y divide-beige/60">
               {filtrados.slice(inicio, filaHasta).map((m) => {
-                const ingreso = m.tipo === "cobro";
+                const ingreso = m.tipo !== "gasto";
                 return (
                   <tr key={`${m.tipo}-${m.id}`} className="transition-colors hover:bg-arena/60">
                     <td className="whitespace-nowrap px-5 py-3.5 text-sm text-verde-300">{fecha(m.fecha)}</td>
@@ -365,9 +376,16 @@ export default function LibroMovimientos({
                     </td>
                     <td className="max-w-[260px] px-5 py-3.5 text-sm text-verde">
                       <p className="truncate font-medium">
-                        {ingreso ? `Membresía ${m.plan ?? ""}`.trim() : m.concepto}
+                        {m.tipo === "cobro"
+                          ? `Membresía ${m.plan ?? ""}`.trim()
+                          : m.tipo === "ingreso"
+                            ? m.categoria
+                            : m.concepto}
                       </p>
-                      {ingreso && (
+                      {m.tipo === "ingreso" && m.detalle && (
+                        <p className="truncate text-xs text-verde-300">{m.detalle}</p>
+                      )}
+                      {m.tipo === "cobro" && (
                         <Link
                           href={`/admin/usuarios/${m.clienteId}`}
                           className="block truncate text-xs text-verde-300 hover:text-dorado-tinta hover:underline"
@@ -375,7 +393,7 @@ export default function LibroMovimientos({
                           {m.cliente}
                         </Link>
                       )}
-                      {ingreso && m.correccion && (
+                      {m.tipo === "cobro" && m.correccion && (
                         <p
                           className="truncate text-xs text-dorado-tinta"
                           title={m.correccion.motivo}
@@ -400,7 +418,7 @@ export default function LibroMovimientos({
                     >
                       {ingreso ? "+" : "−"}
                       {moneda(m.importe)}
-                      {ingreso && m.correccion && (
+                      {m.tipo === "cobro" && m.correccion && (
                         <span className="block text-[11px] font-normal text-verde-300">
                           <span className="sr-only">Corregido. Se registró </span>
                           <s aria-hidden="true">{moneda(m.correccion.importeOriginal)}</s>
@@ -410,7 +428,7 @@ export default function LibroMovimientos({
                     </td>
                     <td className="whitespace-nowrap px-5 py-3.5 text-right text-xs">
                       <span className="inline-flex items-center gap-3">
-                        {!ingreso && m.comprobante && <VerComprobante gastoId={m.id} />}
+                        {m.tipo === "gasto" && m.comprobante && <VerComprobante gastoId={m.id} />}
                         <EditarMovimiento movimiento={m} hoy={hoy} />
                       </span>
                     </td>

@@ -3,7 +3,8 @@ import CardHeader from "@/components/admin/CardHeader";
 import { moneda, numero } from "@/lib/admin/format";
 import type { Movimiento } from "@/lib/admin/types";
 
-type Cobro = Extract<Movimiento, { tipo: "cobro" }>;
+/** Cobros de membresía e ingresos sueltos: todo lo que entra. */
+type Entrada = Exclude<Movimiento, { tipo: "gasto" }>;
 
 /**
  * «De dónde entra»: lo cobrado en el periodo, por plan.
@@ -20,7 +21,7 @@ export default function DesgloseIngresos({
   etiqueta,
   className = "",
 }: {
-  cobros: Cobro[];
+  cobros: Entrada[];
   /** El periodo, para el mensaje de vacío. */
   etiqueta: string;
   className?: string;
@@ -29,7 +30,9 @@ export default function DesgloseIngresos({
 
   const porPlan = new Map<string, { cobros: number; importe: number }>();
   for (const c of cobros) {
-    const plan = c.plan ?? "Sin plan";
+    // Un ingreso suelto se agrupa por su categoría («Clase suelta»), al lado
+    // de los planes: es otra fuente de lo que entra.
+    const plan = c.tipo === "ingreso" ? c.categoria : (c.plan ?? "Sin plan");
     const fila = porPlan.get(plan) ?? { cobros: 0, importe: 0 };
     fila.cobros += 1;
     fila.importe += c.importe;
@@ -41,7 +44,7 @@ export default function DesgloseIngresos({
     <Card className={className}>
       <CardHeader
         titulo="De dónde entra"
-        descripcion="Lo cobrado en el periodo, por plan."
+        descripcion="Lo cobrado en el periodo, por plan, y los ingresos sueltos."
         accion={
           <span className="font-cifra text-lg font-normal text-verde">
             {moneda(total)}

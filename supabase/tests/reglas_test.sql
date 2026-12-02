@@ -12,7 +12,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(200);
+select plan(207);
 
 -- Fixtures -------------------------------------------------------------------
 insert into auth.users (id, email) values
@@ -1473,6 +1473,37 @@ select throws_ok(
   $$insert into pagos (cliente_id, membresia_id, metodo, fecha, importe)
     values ('00000000-0000-0000-0000-00000000cc02', '00000000-0000-0000-0000-00000000cc04', 'Efectivo', current_date, 0)$$,
   '23514', null, 'un cobro NUEVO de $0 sigue sin poder registrarse');
+
+-- Ingresos sueltos (dic 2026) ----------------------------------------------------
+-- Alguien que viene a una sola clase: se anota en Finanzas sin darlo de alta.
+set local role authenticated;
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
+select lives_ok(
+  $$insert into ingresos (id, categoria, detalle, importe, fecha, metodo, registrado_por)
+    values ('00000000-0000-0000-0000-00000000cd01', 'Clase suelta', 'Laura · Reformer 7:00', 45000,
+            current_date, 'Efectivo', auth.uid())$$,
+  'Administración anota un ingreso suelto');
+select throws_ok(
+  $$insert into ingresos (categoria, importe, fecha, metodo) values ('Otro', 10000, current_date + 1, 'Efectivo')$$,
+  null, null, 'un ingreso no puede ser de mañana');
+select throws_ok(
+  $$insert into ingresos (categoria, importe, fecha, metodo) values ('Otro', 0, current_date, 'Efectivo')$$,
+  '23514', null, 'un ingreso de $0 no entra');
+select lives_ok(
+  $$update ingresos set importe = 40000 where id = '00000000-0000-0000-0000-00000000cd01'$$,
+  'Administración edita un ingreso');
+reset role;
+select is((select importe from ingresos where id = '00000000-0000-0000-0000-00000000cd01'), 40000,
+  'el ingreso quedó con el importe editado');
+
+set local role authenticated;
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-00000000cc01","role":"authenticated"}';
+select is((select count(*)::int from ingresos), 0, 'Recepción no ve los ingresos sueltos');
+reset role;
+
+set local role anon;
+select throws_ok($$select count(*) from ingresos$$, '42501', null, 'sin sesión no se leen los ingresos');
+reset role;
 
 select * from finish();
 rollback;
