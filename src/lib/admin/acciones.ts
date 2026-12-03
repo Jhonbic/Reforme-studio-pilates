@@ -1661,6 +1661,29 @@ export async function quitarReserva(reservaId: string): Promise<ResultadoClase> 
 }
 
 /**
+ * Vino sin reservar (dic 2026): se apunta a una clase YA EMPEZADA, sale
+ * «Asistió» y se le descuenta del plan, todo en `vino_sin_reservar`. El
+ * descuento lo hace el trigger de siempre; sin saldo, la base lo frena. El
+ * aforo no: la persona ya estuvo en la clase.
+ */
+export async function vinoSinReservar(claseId: string, clienteId: string): Promise<ResultadoClase> {
+  const prohibido = await soloMostrador();
+  if (prohibido) return { ok: false, error: prohibido };
+  if (!UUID_VALIDO.test(claseId) || !UUID_VALIDO.test(clienteId))
+    return { ok: false, error: "Clase o cliente no válido." };
+
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.rpc("vino_sin_reservar", { p_clase: claseId, p_cliente: clienteId });
+  if (error) {
+    if (["P0001", "P0002", "42501"].includes(error.code)) return { ok: false, error: error.message };
+    return { ok: false, error: `No se pudo descontar la clase: ${error.message}` };
+  }
+  revalidarAgenda();
+  revalidatePath("/admin/usuarios", "layout");
+  return { ok: true };
+}
+
+/**
  * Marca «Asistió» / «No vino» en varias reservas de una clase (o las desmarca,
  * con `null`). Una sola acción para una reserva o para «el resto vinieron».
  *

@@ -32,6 +32,7 @@ export default function BuscadorApuntar({
   enCurso,
   onApuntar,
   textoBoton = "Apuntar",
+  etiqueta = "Apuntar a alguien",
 }: {
   clase: ClaseEnAgenda;
   /** Los que todavía no están en la clase. */
@@ -40,6 +41,8 @@ export default function BuscadorApuntar({
   onApuntar: (c: ClienteParaReservar) => void;
   /** «Apuntar», o «A la espera» cuando la clase está llena. */
   textoBoton?: string;
+  /** El rótulo del buscador. */
+  etiqueta?: string;
 }) {
   const [texto, setTexto] = useState("");
   /* `undefined` = cargando · `null` = privada (no descuenta) · mapa = saldo. */
@@ -85,7 +88,7 @@ export default function BuscadorApuntar({
   return (
     <div>
       <label htmlFor="buscar-apuntar" className="mb-1.5 block text-sm font-medium text-verde">
-        Apuntar a alguien
+        {etiqueta}
       </label>
       <input
         id="buscar-apuntar"

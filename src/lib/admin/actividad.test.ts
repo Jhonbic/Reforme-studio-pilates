@@ -86,4 +86,10 @@ describe("actividad de reservas", () => {
       quienLoHizo(aviso({ tipo: "Canceló", origen: "Equipo", hechoPor: "Ana", detalle: "Dada de baja" })),
     ).toBe("Al darla de baja · Ana");
   });
+
+  it("dice cuándo se descontó la clase a quien vino sin reservar", () => {
+    expect(
+      quienLoHizo(aviso({ tipo: "Reservó", origen: "Equipo", hechoPor: "Ana", detalle: "Vino sin reservar" })),
+    ).toBe("Vino sin reservar · Ana");
+  });
 });

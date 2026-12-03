@@ -5,6 +5,7 @@ import Modal from "@/components/admin/Modal";
 import { useToast } from "@/context/ToastContext";
 import {
   apuntarListaEspera,
+  vinoSinReservar,
   marcarAsistencia,
   moverReserva,
   quitarDeListaEspera,
@@ -108,6 +109,21 @@ export default function ReservasClase({
       const r = await reservar(clase.id, cliente.id);
       if (!r.ok) return setError(r.error);
       mostrarAviso(`${cliente.nombre} apuntada a ${clase.tipo} de las ${clase.horaInicio}.`, "success");
+    });
+  }
+
+  function descontar(cliente: ClienteParaReservar) {
+    if (!clase) return;
+    setError("");
+    iniciar(async () => {
+      const r = await vinoSinReservar(clase.id, cliente.id);
+      if (!r.ok) return setError(r.error);
+      mostrarAviso(
+        clase.tipo === "Privada"
+          ? `${cliente.nombre} quedó en la clase como «Asistió».`
+          : `Se le descontó la clase a ${cliente.nombre}: quedó como «Asistió».`,
+        "success",
+      );
     });
   }
 
@@ -374,7 +390,7 @@ export default function ReservasClase({
           </div>
         )}
 
-        {editable &&
+        {editable && !clase.empezada &&
           (clase.libres === 0 ? (
             clase.tipo === "Privada" ? (
               <p className="text-sm text-verde-300">
@@ -397,6 +413,19 @@ export default function ReservasClase({
           ) : (
             <BuscadorApuntar clase={clase} clientes={disponibles} enCurso={enCurso} onApuntar={apuntar} />
           ))}
+
+        {/* Vino sin reservar: ya empezada, el mostrador la apunta como «Asistió»
+            y se le descuenta del plan. */}
+        {puedeEditar && clase.empezada && clase.estado !== "Cancelada" && (
+          <BuscadorApuntar
+            clase={clase}
+            clientes={disponibles}
+            enCurso={enCurso}
+            onApuntar={descontar}
+            etiqueta="¿Vino alguien sin reservar?"
+            textoBoton="Descontar clase"
+          />
+        )}
 
         {error && (
           <p

@@ -26,7 +26,8 @@ export type AvisoReserva = {
   clase: { fecha: string; hora: string; tipo: TipoClase };
   /** Solo en un cambio: de qué clase salió. */
   anterior: { fecha: string; hora: string } | null;
-  /** «Dada de baja», cuando las reservas se quitaron al dar de baja. */
+  /** «Dada de baja», cuando las reservas se quitaron al dar de baja; «Vino
+   *  sin reservar», cuando se le descontó la clase al pasar lista. */
   detalle: string | null;
   /** Lo hizo quien está mirando: no cuenta como nuevo. */
   mio: boolean;
@@ -127,6 +128,9 @@ export function cuandoEsLaClase(c: { fecha: string; hora: string }): string {
 export function quienLoHizo(a: AvisoReserva): string {
   if (a.detalle === "Dada de baja") {
     return a.hechoPor ? `Al darla de baja · ${a.hechoPor}` : "Al darla de baja";
+  }
+  if (a.detalle === "Vino sin reservar") {
+    return a.hechoPor ? `Vino sin reservar · ${a.hechoPor}` : "Vino sin reservar";
   }
   switch (a.origen) {
     case "Cliente":

@@ -1103,6 +1103,10 @@ export type Database = {
         };
         Returns: string;
       };
+      vino_sin_reservar: {
+        Args: { p_clase: string; p_cliente: string };
+        Returns: string;
+      };
       marcar_asistencia: {
         Args: { p_asistencia: Database["public"]["Enums"]["asistencia"]; p_reserva: string };
         Returns: undefined;

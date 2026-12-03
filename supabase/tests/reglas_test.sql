@@ -12,7 +12,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(217);
+select plan(226);
 
 -- Fixtures -------------------------------------------------------------------
 insert into auth.users (id, email) values
@@ -1548,6 +1548,66 @@ select is((select count(*)::int from por_cobrar), 0, 'Recepción no ve las cuent
 select throws_ok(
   $$select cobrar_cuenta('00000000-0000-0000-0000-00000000ce02', 'Efectivo', current_date)$$,
   '42501', null, 'Recepción no cobra cuentas');
+reset role;
+
+-- Vino sin reservar (dic 2026) -------------------------------------------------
+-- Quien vino sin reservar: se apunta a la clase ya empezada, sale «Asistió» y
+-- se le descuenta del plan con el trigger de siempre.
+set local request.jwt.claims to '{}';
+insert into clientes (id, nombre, identificacion, acepta_terminos, correo) values
+  ('00000000-0000-0000-0000-0000000000d7', 'Cliente sin reserva', 'TESTSINRES', true, 'sin-reserva@reforme.local');
+insert into membresias (cliente_id, plan_id, inicio, vencimiento, importe, clases_reformer, clases_mat)
+  values ('00000000-0000-0000-0000-0000000000d7', '00000000-0000-0000-0000-0000000000b1',
+          '2019-06-01', '2019-06-30', 100000, 0, 2);
+insert into clases (id, tipo, fecha, hora_inicio, duracion_min, instructora_id, cupos) values
+  ('00000000-0000-0000-0000-00000000ab20', 'Mat', '2019-06-03', '09:00', 50, '00000000-0000-0000-0000-0000000000e1', 1),
+  ('00000000-0000-0000-0000-00000000ab21', 'Mat', '2019-06-04', '09:00', 50, '00000000-0000-0000-0000-0000000000e1', 8),
+  ('00000000-0000-0000-0000-00000000ab22', 'Mat', '2019-06-05', '09:00', 50, '00000000-0000-0000-0000-0000000000e1', 8),
+  ('00000000-0000-0000-0000-00000000ab23', 'Mat', '2031-06-05', '09:00', 50, '00000000-0000-0000-0000-0000000000e1', 8);
+-- La primera, llena: su único cupo es de otra persona.
+insert into reservas (clase_id, cliente_id) values
+  ('00000000-0000-0000-0000-00000000ab20', '00000000-0000-0000-0000-0000000000d1');
+
+set local role authenticated;
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
+select lives_ok(
+  $$select vino_sin_reservar('00000000-0000-0000-0000-00000000ab20', '00000000-0000-0000-0000-0000000000d7')$$,
+  'Administración descuenta la clase a quien vino sin reservar, aunque la clase estuviera llena');
+select results_eq(
+  $$select asistencia::text, membresia_id is not null from reservas
+    where clase_id = '00000000-0000-0000-0000-00000000ab20' and cliente_id = '00000000-0000-0000-0000-0000000000d7'$$,
+  $$values ('Asistió', true)$$,
+  'queda «Asistió» y ligada a su membresía (se descuenta)');
+select is(
+  (select detalle from actividad_reservas
+   where clase_id = '00000000-0000-0000-0000-00000000ab20' and cliente_id = '00000000-0000-0000-0000-0000000000d7'),
+  'Vino sin reservar', 'en Actividad sale con el matiz «Vino sin reservar»');
+select throws_ok(
+  $$select vino_sin_reservar('00000000-0000-0000-0000-00000000ab20', '00000000-0000-0000-0000-0000000000d7')$$,
+  'P0001', null, 'no se descuenta dos veces la misma clase');
+select throws_ok(
+  $$select vino_sin_reservar('00000000-0000-0000-0000-00000000ab23', '00000000-0000-0000-0000-0000000000d7')$$,
+  'P0001', null, 'una clase que no ha empezado va por reserva normal');
+reset role;
+
+set local role authenticated;
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-00000000cc01","role":"authenticated"}';
+select lives_ok(
+  $$select vino_sin_reservar('00000000-0000-0000-0000-00000000ab21', '00000000-0000-0000-0000-0000000000d7')$$,
+  'Recepción también lo hace');
+select throws_ok(
+  $$select vino_sin_reservar('00000000-0000-0000-0000-00000000ab22', '00000000-0000-0000-0000-0000000000d7')$$,
+  'P0001', null, 'sin clases en el plan no se descuenta');
+reset role;
+select is(
+  (select count(*)::int from reservas where cliente_id = '00000000-0000-0000-0000-0000000000d7'), 2,
+  'el saldo frena: dos clases de Mat, dos descuentos');
+
+set local role authenticated;
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated"}';
+select throws_ok(
+  $$select vino_sin_reservar('00000000-0000-0000-0000-00000000ab22', '00000000-0000-0000-0000-0000000000d1')$$,
+  '42501', null, 'la instructora no descuenta clases');
 reset role;
 
 select * from finish();

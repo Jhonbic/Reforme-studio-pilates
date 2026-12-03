@@ -70,8 +70,8 @@ CTA principal: **"Reservar mi clase"** → `/registro`.
 |---|---|
 | `npm run lint` | ESLint (0 avisos) |
 | `npm run typecheck` | TypeScript. ⚠️ Corre `next typegen` antes de `tsc`: `PageProps`/`LayoutProps` los genera Next en `.next/types`, que no está en git — en una máquina limpia (la CI) `tsc` solo fallaba |
-| `npm test` | **Vitest**, 146 tests de la lógica pura: periodos, fechas, validaciones, formato, cálculos del dashboard, estadísticas, Inicio, Reservar, Planes y Mi perfil del cliente, quién marca asistencia, actividad de reservas (`src/**/*.test.ts`) |
-| `npm run test:db` | **pgTAP**, 217 tests de las reglas de la BASE con Supabase local encendido (`supabase/tests/reglas_test.sql`): solapes de instructora, aforo, borrar vs cancelar, y qué ve y hace cada rol (sin sesión, cuenta sin perfil, Administración, cliente) |
+| `npm test` | **Vitest**, 147 tests de la lógica pura: periodos, fechas, validaciones, formato, cálculos del dashboard, estadísticas, Inicio, Reservar, Planes y Mi perfil del cliente, quién marca asistencia, actividad de reservas (`src/**/*.test.ts`) |
+| `npm run test:db` | **pgTAP**, 226 tests de las reglas de la BASE con Supabase local encendido (`supabase/tests/reglas_test.sql`): solapes de instructora, aforo, borrar vs cancelar, y qué ve y hace cada rol (sin sesión, cuenta sin perfil, Administración, cliente) |
 
 - **CI** (`.github/workflows/ci.yml`): en cada push y pull request a `main`,
   dos trabajos en paralelo — *web* (lint, tipos, Vitest, build) y *base*
@@ -1563,6 +1563,25 @@ quién VINO.
 - El aviso de «sin plan vigente» al apuntar a alguien ya no dice «se puede
   apuntar»: desde el paso 1 la base no deja (salvo privadas).
 - 7 tests nuevos en `reglas_test.sql` (40 en total).
+- ✅ **Vino sin reservar** (2 dic 2026, pedido del usuario: «a veces la gente
+  va pero no reserva en la web y hay que descontársela»). En el diálogo de
+  una clase YA EMPEZADA (también finalizada), el mostrador tiene el buscador
+  **«¿Vino alguien sin reservar?» → «Descontar clase»**: cada resultado dice
+  antes cuántas le quedan («Sin clases de Mat» / «Sin plan ese día» apagan
+  el botón). Migración `20261202160000_vino_sin_reservar`.
+  - Lo hace **`vino_sin_reservar(clase, cliente)`** (`security definer`,
+    `coalesce(es_mostrador(), false)`, EXECUTE revocado a `anon`) en una
+    transacción: crea la reserva y llama a `marcar_asistencia(…, 'Asistió')`.
+    ⚠️ **El descuento es el trigger de siempre** (`reservas_descuentan_clase`):
+    no hay una segunda cuenta de saldo. Sin saldo, no entra.
+  - ⚠️ **Se salta el AFORO** (la persona ya estuvo en la clase: si 8 de 8
+    reservaron y una no vino, quien ocupó su sitio también se descuenta).
+    `reserva_con_cupo()` lo permite solo con la marca de transacción
+    `reforme.sin_reserva`, que pone esta función.
+  - Una clase que no ha empezado va por «Apuntar» normal; empezada, el
+    «Apuntar» desaparece y queda solo este buscador.
+  - En Actividad: «Reservó · Vino sin reservar · Ana».
+  - 9 tests de base (226) y 1 de Vitest (147).
 
 #### Salas (oct 2026)
 
