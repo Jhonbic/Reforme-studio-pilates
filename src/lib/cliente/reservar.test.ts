@@ -3,11 +3,12 @@ import type { ClaseParaCliente } from "./datos";
 import {
   cancelable,
   diaInicial,
-  diasDeSemana,
+  diaInicialCambio,
+  diasConOpciones,
+  diasDeTira,
+  esParaMi,
   estadoParaMi,
-  horasDe,
-  porSala,
-  semanasDeAgenda,
+  modalidadesDe,
   textoEstado,
 } from "./reservar";
 
@@ -74,37 +75,67 @@ describe("plazo para cancelar", () => {
   });
 });
 
-describe("semanas, días y horas", () => {
-  it("de la semana de hoy a la del último día con clases", () => {
-    // Hoy domingo: su semana empieza el lunes 2. La agenda llega al 22.
-    expect(semanasDeAgenda(HOY, [clase({ fecha: "2026-11-16" }), clase({ fecha: "2026-11-22" })])).toEqual([
-      "2026-11-02",
-      "2026-11-09",
-      "2026-11-16",
-    ]);
-    expect(semanasDeAgenda(HOY, [])).toEqual(["2026-11-02"]);
+describe("tira de días y qué clases se enseñan", () => {
+  it("catorce días desde hoy, cruzando de mes", () => {
+    const dias = diasDeTira("2026-11-25");
+    expect(dias).toHaveLength(14);
+    expect(dias[0]).toBe("2026-11-25");
+    expect(dias[13]).toBe("2026-12-08");
   });
 
-  it("los siete días de la semana, de lunes a domingo", () => {
-    expect(diasDeSemana("2026-11-16")).toEqual([
-      "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22",
-    ]);
+  it("las modalidades son las que traen clases: un plan de Mat no trae Reformer", () => {
+    expect(
+      modalidadesDe([
+        { tipo: "Reformer", quedan: 0, total: 0 },
+        { tipo: "Mat", quedan: 3, total: 8 },
+      ]),
+    ).toEqual(["Mat"]);
   });
 
-  it("horas sin repetir y en orden; Reformer antes que Mat", () => {
-    const clases = [
-      clase({ fecha: HOY, horaInicio: "18:00" }),
-      clase({ fecha: HOY, horaInicio: "07:00", tipo: "Mat" }),
-      clase({ fecha: HOY, horaInicio: "07:00" }),
-    ];
-    expect(horasDe(clases)).toEqual(["07:00", "18:00"]);
-    expect([...clases].sort(porSala).map((c) => c.tipo)).toEqual(["Reformer", "Reformer", "Mat"]);
+  it("de entrada, lo suyo y su modalidad en días con plan, aunque esté llena o sin clases", () => {
+    const mat = ["Mat"] as const;
+    const dia = "2026-11-16";
+    expect(esParaMi(clase({ fecha: dia, tipo: "Mat", libres: 0 }), COBERTURA, [...mat])).toBe(true);
+    expect(esParaMi(clase({ fecha: dia, tipo: "Mat", disponibles: 0 }), COBERTURA, [...mat])).toBe(true);
+    expect(esParaMi(clase({ fecha: dia, tipo: "Reformer" }), COBERTURA, [...mat])).toBe(false);
+    expect(esParaMi(clase({ fecha: dia, tipo: "Privada", disponibles: null }), COBERTURA, [...mat])).toBe(false);
+    // Su plan no cubre el día 10: no se enseña…
+    expect(esParaMi(clase({ fecha: "2026-11-10", tipo: "Mat" }), COBERTURA, [...mat])).toBe(false);
+    // …salvo que sea suya o esté esperando.
+    expect(esParaMi(clase({ fecha: "2026-11-10", tipo: "Reformer", reservada: true }), COBERTURA, [...mat])).toBe(true);
+    expect(esParaMi(clase({ fecha: dia, tipo: "Reformer", puestoEspera: 1 }), COBERTURA, [...mat])).toBe(true);
   });
 
-  it("abre hoy si hay clases; si no, el primer día en que puede reservar", () => {
+  it("abre hoy si hoy hay algo suyo o reservable; si no, el primer día que lo tenga", () => {
     const agenda = [clase({ fecha: "2026-11-10" }), clase({ fecha: "2026-11-16" })];
     expect(diaInicial(HOY, agenda, COBERTURA)).toBe("2026-11-16");
-    expect(diaInicial(HOY, [clase({ fecha: HOY }), ...agenda], COBERTURA)).toBe(HOY);
+    // Hoy hay clase, pero su plan aún no la cubre: no abre en hoy.
+    expect(diaInicial(HOY, [clase({ fecha: HOY }), ...agenda], COBERTURA)).toBe("2026-11-16");
+    expect(diaInicial(HOY, [clase({ fecha: HOY, reservada: true }), ...agenda], COBERTURA)).toBe(HOY);
     expect(diaInicial(HOY, [], COBERTURA)).toBe(HOY);
+  });
+});
+
+describe("cambiar una reserva: primero el día, luego la hora", () => {
+  const reserva = clase({ fecha: "2026-11-16", horaInicio: "07:00", reservada: true });
+
+  it("los días con alguna clase a la que cambiar, en orden y con cuántas hay", () => {
+    const destinos = [
+      clase({ fecha: "2026-11-18", horaInicio: "09:00" }),
+      clase({ fecha: "2026-11-16", horaInicio: "08:00" }),
+      clase({ fecha: "2026-11-18", horaInicio: "07:00" }),
+    ];
+    expect(diasConOpciones(destinos)).toEqual({
+      dias: ["2026-11-16", "2026-11-18"],
+      porDia: { "2026-11-16": 1, "2026-11-18": 2 },
+    });
+  });
+
+  it("abre en el día de la reserva si ese día hay otra hora; si no, en el primero que tenga", () => {
+    const mismoDia = clase({ fecha: "2026-11-16", horaInicio: "08:00" });
+    const otroDia = clase({ fecha: "2026-11-17" });
+    expect(diaInicialCambio(reserva, [otroDia, mismoDia])).toBe("2026-11-16");
+    expect(diaInicialCambio(reserva, [otroDia])).toBe("2026-11-17");
+    expect(diaInicialCambio(reserva, [])).toBeNull();
   });
 });

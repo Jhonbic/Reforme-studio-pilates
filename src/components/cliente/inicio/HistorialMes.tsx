@@ -30,14 +30,17 @@ const ESTILO: Record<MarcaDia, string> = {
 
 const TEXTO: Record<MarcaDia, string> = {
   asistio: "asististe",
-  "sin-marcar": "clase tomada, sin marcar",
+  "sin-marcar": "clase tomada",
   "no-vino": "no viniste",
   proxima: "clase reservada",
 };
 
+/** «Tomada» y no «Sin marcar» (dic 2026, decisión del usuario): pasar lista
+ *  lo hace el estudio, y «sin marcar» no se entendía desde el lado del
+ *  cliente. Es una clase que ya pasó, sin asistencia registrada. */
 const LEYENDA: { marca: MarcaDia; texto: string }[] = [
   { marca: "asistio", texto: "Asististe" },
-  { marca: "sin-marcar", texto: "Sin marcar" },
+  { marca: "sin-marcar", texto: "Tomada" },
   { marca: "no-vino", texto: "No viniste" },
   { marca: "proxima", texto: "Reservada" },
 ];
@@ -45,7 +48,11 @@ const LEYENDA: { marca: MarcaDia; texto: string }[] = [
 /**
  * «Tus clases»: el calendario del mes con los días que vino, los que faltó y
  * los que tiene reservados, como «Mis asistencias» de la demo de adminGym.
- * Debajo, cuántas clases tomó ese mes (sin racha: decisión del usuario).
+ * Bajo el nombre del mes, en una línea pequeña, cuántas clases tomó (sin
+ * racha; dic 2026: era un bloque aparte con una cifra grande y sobraba).
+ *
+ * Hoy va en negrita con un punto dorado debajo, no con un aro: el aro verde
+ * se veía negro y el dorado ya significa «Reservada» (decisión del usuario).
  *
  * Es una `<table>`: un calendario son filas (semanas) por columnas (días), y
  * así un lector de pantalla lo recorre como tal.
@@ -75,9 +82,16 @@ export default function HistorialMes({
           <h2 id="tus-clases" className="eyebrow text-dorado-tinta">
             Tus clases
           </h2>
-          <p aria-live="polite" className="mt-1 font-display text-2xl text-verde">
-            {nombreMes(mes)}
-          </p>
+          {/* Mes y total juntos en la región viva: al cambiar de mes se
+              anuncian los dos. */}
+          <div aria-live="polite">
+            <p className="mt-1 font-display text-2xl text-verde">{nombreMes(mes)}</p>
+            <p className="mt-0.5 text-sm text-verde-700">
+              {tomadas === 0
+                ? "Ninguna clase tomada"
+                : `${tomadas} ${tomadas === 1 ? "clase tomada" : "clases tomadas"}`}
+            </p>
+          </div>
         </div>
         <div className="flex gap-1.5">
           <button
@@ -119,9 +133,15 @@ export default function HistorialMes({
                 celda ? (
                   <td key={celda.fecha} className="p-0">
                     <span
-                      className={`mx-auto flex size-9 items-center justify-center rounded-full font-cifra text-sm ${
-                        celda.marca ? ESTILO[celda.marca] : "text-verde-700"
-                      } ${celda.esHoy ? "outline outline-2 outline-offset-2 outline-verde" : ""}`}
+                      className={`relative mx-auto flex size-9 items-center justify-center rounded-full font-cifra text-sm ${
+                        celda.marca ? ESTILO[celda.marca] : celda.esHoy ? "text-verde" : "text-verde-700"
+                      } ${
+                        celda.esHoy
+                          ? `font-bold! after:absolute after:bottom-1 after:size-1 after:rounded-full ${
+                              celda.marca === "asistio" ? "after:bg-verde-900" : "after:bg-dorado"
+                            }`
+                          : ""
+                      }`}
                     >
                       <span aria-hidden="true">{numeroDia(celda.fecha)}</span>
                       <span className="sr-only">
@@ -149,16 +169,6 @@ export default function HistorialMes({
           </li>
         ))}
       </ul>
-
-      <dl className="mt-5 border-t border-beige pt-4">
-        <dt className="text-xs uppercase tracking-wider text-verde-300">
-          En {nombreMes(mes).split(" ")[0].toLowerCase()}
-        </dt>
-        <dd className="mt-0.5 text-verde">
-          <span className="font-cifra text-3xl font-light">{tomadas}</span>{" "}
-          <span className="text-sm text-verde-700">{tomadas === 1 ? "clase" : "clases"}</span>
-        </dd>
-      </dl>
     </section>
   );
 }

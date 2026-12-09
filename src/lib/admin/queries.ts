@@ -1,5 +1,5 @@
 import { telefonoCO } from "./format";
-import { descuentoVigente, precioVigente, type Descuento } from "./descuento";
+import { aPlanALaVenta, type PlanALaVenta } from "./planesVenta";
 import { aEstadoCampana, type CampanaConfig, type EstadoCampana, type TramoCampana } from "./campana";
 import { conInstructoras, finDe, hoyEnBogota, sumarDias } from "./horario";
 import { cache } from "react";
@@ -27,7 +27,6 @@ import type {
   EstadoClase,
   EstadoMembresia,
   MiembroEquipo,
-  ModalidadPlan,
   Movimiento,
   PlanConMetricas,
   TipoPlan,
@@ -772,26 +771,7 @@ export async function tieneAccesoWeb(clienteId: string): Promise<boolean> {
   return Boolean(data?.cuenta_id);
 }
 
-/** Un plan que se puede contratar hoy, con lo justo para elegirlo y calcular
- *  hasta cuándo dura. */
-export type PlanALaVenta = {
-  id: string;
-  nombre: string;
-  /** Lo que se cobra HOY: con el descuento, si hay uno vigente. */
-  precio: number;
-  /** El precio de siempre, sin descuento (el «antes» de la tarjeta). */
-  precioLista: number;
-  /** El descuento vigente hoy, o `null`. */
-  descuento: Descuento | null;
-  vigenciaDias: number;
-  modalidad: ModalidadPlan;
-  clasesReformer: number;
-  clasesMat: number;
-  /** El plan destacado (cinta en la vista del cliente). */
-  destacado: boolean;
-  /** Lo que incluye, además de clases y vigencia (lo escribe Administración). */
-  caracteristicas: string[];
-};
+export type { PlanALaVenta } from "./planesVenta";
 
 /**
  * Los planes que se venden, del más barato al más caro: las opciones del
@@ -808,22 +788,8 @@ export async function getPlanesALaVenta(): Promise<PlanALaVenta[]> {
     .eq("se_vende", true)
     .order("precio");
   if (error) throw new Error(`No se pudieron leer los planes: ${error.message}`);
-  // «Hoy» de Bogotá: el mismo día con el que la base decide si el descuento
-  // sigue vigente al cobrar (`precio_vigente`).
   const hoy = hoyEnBogota();
-  return data.map((p) => ({
-    id: p.id,
-    nombre: p.nombre,
-    precio: precioVigente(p.precio, p.descuento_pct, p.descuento_hasta, hoy),
-    precioLista: p.precio,
-    descuento: descuentoVigente(p.descuento_pct, p.descuento_hasta, hoy),
-    vigenciaDias: p.vigencia_dias,
-    modalidad: p.modalidad,
-    clasesReformer: p.clases_reformer,
-    clasesMat: p.clases_mat,
-    destacado: p.destacado,
-    caracteristicas: p.caracteristicas,
-  }));
+  return data.map((p) => aPlanALaVenta(p, hoy));
 }
 
 /**

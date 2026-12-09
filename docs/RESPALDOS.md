@@ -48,7 +48,7 @@ Un `.7z` cifrado (AES-256, con los nombres de archivo también cifrados):
    ```powershell
    [Environment]::SetEnvironmentVariable("RESPALDO_CLAVE", "una-clave-larga-de-verdad", "User")
    ```
-   ≥ 12 caracteres. ⚠️ **Guardadla también en otro sitio** (un gestor de
+   ≥ 12 caracteres. **Guardadla también en otro sitio** (un gestor de
    contraseñas): sin ella ninguna copia se puede abrir, y no hay forma de
    recuperarla.
 4. **Docker Desktop** instalado (el acceso directo lo abre si está cerrado).
@@ -136,7 +136,7 @@ Las cuentas conservan sus contraseñas: nadie tiene que cambiar la suya.
 
 ## Probar una copia en local (recomendado una vez al mes)
 
-Con Docker y Supabase local encendidos (`npx supabase start`). ⚠️ **Borra la
+Con Docker y Supabase local encendidos (`npx supabase start`). **Borra la
 base local**; después `npx supabase db reset` la devuelve a la semilla (y hay
 que volver a crear las cuentas de prueba locales).
 

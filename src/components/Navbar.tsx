@@ -9,6 +9,7 @@ import { TEL_ESTUDIO, TELEFONO_ESTUDIO_TEXTO, WHATSAPP_ESTUDIO } from "@/lib/con
 const links = [
   { href: "/#estudio", label: "El estudio" },
   { href: "/#experiencia", label: "Experiencia" },
+  { href: "/#planes", label: "Planes" },
   { href: "/#ubicacion", label: "Ubicación" },
 ];
 

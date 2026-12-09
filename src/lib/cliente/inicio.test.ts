@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { ClasePasada, ClaseParaCliente } from "./datos";
 import {
   calendarioMes,
-  conCupoParaMi,
   faltaPara,
   moverMes,
   tomadasEnMes,
@@ -53,28 +52,6 @@ describe("vigencia del plan", () => {
   it("vencido o sin fechas no hay barra: la tarjeta habla de renovar", () => {
     expect(vigenciaPlan("2026-10-01", "2026-11-07", HOY)).toBeNull();
     expect(vigenciaPlan(null, null, HOY)).toBeNull();
-  });
-});
-
-describe("con cupo para ti", () => {
-  const cobertura = [{ inicio: "2026-11-01", vencimiento: "2026-11-30" }];
-
-  it("solo ofrece lo que de verdad se puede reservar con un toque", () => {
-    const agenda = [
-      clase({ fecha: "2026-11-09", horaInicio: "07:00", reservada: true }),
-      clase({ fecha: "2026-11-09", horaInicio: "08:00", libres: 0 }),
-      clase({ fecha: "2026-11-09", horaInicio: "09:00", disponibles: 0 }),
-      clase({ fecha: "2026-11-09", horaInicio: "10:00", tipo: "Privada", disponibles: null }),
-      clase({ fecha: "2026-11-09", horaInicio: "15:00", puestoEspera: 2 }),
-      clase({ fecha: "2026-12-01", horaInicio: "07:00" }), // su plan no cubre ese día
-      clase({ fecha: "2026-11-10", horaInicio: "07:00" }),
-    ];
-    expect(conCupoParaMi(agenda, cobertura).map((c) => c.id)).toEqual(["2026-11-10-07:00"]);
-  });
-
-  it("como mucho tres, las más cercanas", () => {
-    const agenda = ["07:00", "08:00", "09:00", "10:00"].map((h) => clase({ fecha: "2026-11-09", horaInicio: h }));
-    expect(conCupoParaMi(agenda, cobertura)).toHaveLength(3);
   });
 });
 

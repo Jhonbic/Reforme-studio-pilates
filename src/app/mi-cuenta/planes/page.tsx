@@ -1,22 +1,12 @@
 import { redirect } from "next/navigation";
-import CatalogoPlanes from "@/components/cliente/planes/CatalogoPlanes";
+import CarruselPlanes from "@/components/planes/CarruselPlanes";
 import type { PlanParaTarjeta } from "@/components/cliente/planes/TarjetaPlanCliente";
-import { fecha, moneda } from "@/lib/admin/format";
-import { aperturaPara, precioDeVenta, tieneDerechoApertura } from "@/lib/admin/campana";
-import { getEstadoCampana, getPlanesALaVenta, type PlanALaVenta } from "@/lib/admin/queries";
-import { enlaceWhatsApp, primerNombre } from "@/lib/admin/whatsapp";
+import { fecha } from "@/lib/admin/format";
+import { aperturaPara, tieneDerechoApertura } from "@/lib/admin/campana";
+import { getEstadoCampana, getPlanesALaVenta } from "@/lib/admin/queries";
+import { primerNombre } from "@/lib/admin/whatsapp";
 import { getMiCuenta } from "@/lib/cliente/datos";
-import { beneficiosDe, pestanaInicial } from "@/lib/cliente/planes";
-import { TELEFONO_ESTUDIO } from "@/lib/contacto";
-
-/** «8 de Reformer + 4 de Mat», para el mensaje de WhatsApp. */
-function clasesDe(p: PlanALaVenta): string {
-  const partes = [
-    p.clasesReformer > 0 ? `${p.clasesReformer} de Reformer` : null,
-    p.clasesMat > 0 ? `${p.clasesMat} de Mat` : null,
-  ].filter(Boolean);
-  return partes.join(" + ");
-}
+import { aTarjetaPlan, pestanaInicial } from "@/lib/cliente/planes";
 
 /**
  * Área de cliente → Planes: el catálogo a la venta en pestañas por modalidad,
@@ -42,40 +32,15 @@ export default async function PlanesClientePage() {
   const conDerecho = tieneDerechoApertura(campana, cuenta.planesComprados);
   const pctApertura = conDerecho ? campana!.tramo!.pct : null;
 
-  const tarjetas: PlanParaTarjeta[] = planes.map((p) => {
-    // El % de apertura de ESTE plan: `null` si el plan no entra en la campaña.
-    const pctPlan = aperturaPara(campana, cuenta.planesComprados, p.id);
-    // La apertura manda sobre el descuento del plan (no se suman).
-    const oferta =
-      pctPlan !== null
-        ? { pct: pctPlan, hasta: campana?.hasta ?? null, nombre: "Apertura" }
-        : p.descuento
-          ? { pct: p.descuento.pct, hasta: p.descuento.hasta, nombre: "Precio especial" }
-          : null;
-    const precio = precioDeVenta(p, pctPlan);
-    const mensaje =
-      `Hola, soy ${nombre} (${cuenta.correo}). Me interesa el plan ${p.nombre}` +
-      ` de ${p.modalidad} (${clasesDe(p)}, ${moneda(precio)}` +
-      (pctPlan !== null
-        ? ` con el ${pctPlan} % de apertura`
-        : oferta
-          ? ` con el ${oferta.pct} % de descuento`
-          : "") +
-      `). ¿Me ayudas a activarlo?`;
-    return {
-      id: p.id,
-      nombre: p.nombre,
-      modalidad: p.modalidad,
-      vigenciaDias: p.vigenciaDias,
-      precio,
-      precioLista: p.precioLista,
-      oferta,
-      beneficios: beneficiosDe(p, precio),
-      destacado: p.destacado,
+  const tarjetas: PlanParaTarjeta[] = planes.map((p) =>
+    aTarjetaPlan(p, {
+      // El % de apertura de ESTE plan: `null` si el plan no entra en la campaña.
+      pctApertura: aperturaPara(campana, cuenta.planesComprados, p.id),
+      hastaCampana: campana?.hasta ?? null,
+      quien: `${nombre} (${cuenta.correo})`,
       actual: cuenta.plan === p.nombre && cuenta.estado !== "Vencida",
-      enlace: enlaceWhatsApp(TELEFONO_ESTUDIO, mensaje),
-    };
-  });
+    }),
+  );
 
   return (
     <div className="space-y-8">
@@ -122,7 +87,16 @@ export default async function PlanesClientePage() {
           Ahora mismo no hay planes a la venta. Escríbenos y te contamos.
         </p>
       ) : (
-        <CatalogoPlanes planes={tarjetas} inicial={pestanaInicial(planes, cuenta.plan)} />
+        /* El carrusel de la portada (dic 2026, decisión del usuario: una
+           tarjeta por media pantalla era bajar y bajar), quieto y con la lista
+           para comparar debajo. En `lg` caben las tres y no se mueve. */
+        <CarruselPlanes
+          planes={tarjetas}
+          inicial={pestanaInicial(planes, cuenta.plan)}
+          automatico={false}
+          comparar
+          sangre="-mx-4 scroll-px-4 px-4 sm:-mx-6 sm:scroll-px-6 sm:px-6"
+        />
       )}
     </div>
   );

@@ -1,6 +1,6 @@
 /**
  * Las secciones del área de cliente, en un solo sitio: las pintan la barra
- * lateral y la cabecera (que titula desde la ruta), como `admin/secciones.tsx`
+ * lateral (escritorio), la barra inferior (móvil) y la cabecera (que titula desde la ruta), como `admin/secciones.tsx`
  * en el panel. Sin `"use client"`: solo SVG y datos.
  */
 
@@ -56,6 +56,8 @@ function IconoCuenta() {
 export type SeccionCliente = {
   href: string;
   label: string;
+  /** Rótulo en la barra inferior del móvil, si el largo no cabe. */
+  corto?: string;
   icono: () => React.ReactElement;
   /** Va al pie de la barra lateral, no en la lista de secciones. */
   pie?: boolean;
@@ -66,7 +68,7 @@ export const SECCIONES_CLIENTE: SeccionCliente[] = [
   { href: "/mi-cuenta/reservar", label: "Reservar", icono: IconoReservar },
   { href: "/mi-cuenta/planes", label: "Planes", icono: IconoPlanes },
   // Al pie de la barra, en el sitio de «Ver la web» (decisión del usuario, nov 2026).
-  { href: "/mi-cuenta/configuracion", label: "Mi perfil", icono: IconoCuenta, pie: true },
+  { href: "/mi-cuenta/configuracion", label: "Mi perfil", corto: "Perfil", icono: IconoCuenta, pie: true },
 ];
 
 /** «Inicio» solo en su ruta exacta; las demás también en sus hijas. */

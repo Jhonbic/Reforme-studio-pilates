@@ -1,12 +1,12 @@
-import { diasEntre, lunesDe, sumarDias } from "@/lib/admin/horario";
+import { diasEntre, sumarDias } from "@/lib/admin/horario";
 import type { ClaseParaCliente, MiCuenta } from "@/lib/cliente/datos";
 import { cubre } from "@/lib/cliente/inicio";
 
 /**
  * Reglas de la vista «Reservar una clase» (nov 2026): qué puede hacer el
  * cliente con cada clase, qué semanas y horas se pintan. Funciones puras, con
- * tests (`reservar.test.ts`). Las usan el bloque de la rejilla, la hoja de
- * confirmación y la tira de la semana, así que no pueden contradecirse.
+ * tests (`reservar.test.ts`). Las usan la tarjeta de cada clase, la hoja de
+ * confirmación y la tira de días, así que no pueden contradecirse.
  *
  * Solo ANUNCIAN lo que la base comprobará al pulsar (`reservar_mi_clase`,
  * `unirme_lista_espera`…): la regla de verdad está allí.
@@ -89,42 +89,63 @@ export function cancelable(
   return faltan > horas * 60;
 }
 
+/** Días de agenda que ve el cliente: dos semanas desde hoy. La función de la
+ *  base corta en cuatro, por si un día se amplía. Vive aquí y no en `datos.ts`
+ *  porque la tira de días (cliente) también la necesita. */
+export const DIAS_AGENDA_CLIENTE = 14;
+
+/** Los días de la tira de «Reservar», de hoy en adelante. */
+export function diasDeTira(hoy: string, n = DIAS_AGENDA_CLIENTE): string[] {
+  return Array.from({ length: n }, (_, i) => sumarDias(hoy, i));
+}
+
+/** Las modalidades de su plan: las que tienen alguna clase incluida (un plan
+ *  de Mat no trae Reformer; uno de Fusión, las dos). */
+export function modalidadesDe(saldo: MiCuenta["saldo"]): MiCuenta["saldo"][number]["tipo"][] {
+  return saldo.filter((s) => s.total > 0).map((s) => s.tipo);
+}
+
 /**
- * Los lunes de las semanas que se pueden mirar: desde la de hoy hasta la del
- * último día que trae la agenda. Siempre al menos la de hoy (aunque no haya
- * clases: la tira enseña la semana vacía en vez de nada).
+ * ¿Se enseña de entrada? (dic 2026, decisión del usuario: «solo las que
+ * puedes reservar»). Lo suyo siempre; del resto, las de su modalidad en días
+ * que su plan cubre, aunque estén llenas o ya haya gastado las clases (ahí se
+ * lee el porqué). Lo demás (otras modalidades, privadas, días sin plan) sale
+ * con «Ver todas las clases».
  */
-export function semanasDeAgenda(hoy: string, agenda: ClaseParaCliente[]): string[] {
-  const ultimo = agenda.reduce((m, c) => (c.fecha > m ? c.fecha : m), hoy);
-  const semanas: string[] = [];
-  for (let l = lunesDe(hoy); l <= lunesDe(ultimo); l = sumarDias(l, 7)) semanas.push(l);
-  return semanas;
-}
-
-/** Los siete días (ISO) de la semana que empieza ese lunes. */
-export function diasDeSemana(lunes: string): string[] {
-  return Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i));
-}
-
-/** Las horas distintas de esas clases, en orden («07:00» < «18:00» como texto). */
-export function horasDe(clases: ClaseParaCliente[]): string[] {
-  return [...new Set(clases.map((c) => c.horaInicio))].sort();
-}
-
-const ORDEN_SALA: Record<ClaseParaCliente["tipo"], number> = { Reformer: 0, Mat: 1, Privada: 2 };
-
-/** Reformer, luego Mat, luego privadas: cada sala siempre en su sitio. */
-export function porSala(a: ClaseParaCliente, b: ClaseParaCliente): number {
-  return ORDEN_SALA[a.tipo] - ORDEN_SALA[b.tipo];
+export function esParaMi(
+  c: ClaseParaCliente,
+  cobertura: MiCuenta["cobertura"],
+  modalidades: ClaseParaCliente["tipo"][],
+): boolean {
+  if (c.reservada || c.puestoEspera !== null) return true;
+  return modalidades.includes(c.tipo) && cubre(cobertura, c.fecha);
 }
 
 /**
- * El día que se abre al entrar: hoy si le queda alguna clase hoy; si no, el
- * primero con alguna clase que pueda reservar; si no, el primero con clases;
- * y si no hay nada, hoy.
+ * El día que se abre al entrar: hoy si hoy tiene alguna clase suya o que
+ * pueda reservar; si no, el primero que la tenga; y si no hay nada, hoy.
  */
 export function diaInicial(hoy: string, agenda: ClaseParaCliente[], cobertura: MiCuenta["cobertura"]): string {
-  if (agenda.some((c) => c.fecha === hoy)) return hoy;
-  const reservable = agenda.find((c) => esAccionable(estadoParaMi(c, cobertura)));
-  return reservable?.fecha ?? agenda[0]?.fecha ?? hoy;
+  const util = (c: ClaseParaCliente) => c.reservada || esAccionable(estadoParaMi(c, cobertura));
+  if (agenda.some((c) => c.fecha === hoy && util(c))) return hoy;
+  return agenda.find(util)?.fecha ?? hoy;
+}
+
+/**
+ * Cambiar una reserva (dic 2026, decisión del usuario: primero el día, luego
+ * la hora, en vez de un desplegable con las dos semanas enteras). Los días con
+ * alguna clase a la que pueda cambiarla, en orden, con cuántas hay en cada uno.
+ */
+export function diasConOpciones(destinos: ClaseParaCliente[]): { dias: string[]; porDia: Record<string, number> } {
+  const porDia: Record<string, number> = {};
+  for (const o of destinos) porDia[o.fecha] = (porDia[o.fecha] ?? 0) + 1;
+  return { dias: Object.keys(porDia).sort(), porDia };
+}
+
+/** El día con el que abre el cambio: el de la reserva, si ese día hay otra
+ *  hora a la que pasarla (lo más habitual: «mejor a las 8»); si no, el primero
+ *  que tenga alguna. `null` si no hay ninguna. */
+export function diaInicialCambio(reserva: ClaseParaCliente, destinos: ClaseParaCliente[]): string | null {
+  const { dias } = diasConOpciones(destinos);
+  return dias.includes(reserva.fecha) ? reserva.fecha : (dias[0] ?? null);
 }

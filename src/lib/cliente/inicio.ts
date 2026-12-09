@@ -49,32 +49,6 @@ export function vigenciaPlan(
   };
 }
 
-// ── Con cupo para ti ─────────────────────────────────────────────────────────
-
-/**
- * Las próximas clases que SÍ puede reservar con un toque: con cupo, que su
- * plan cubra ese día, con clases de esa modalidad y que no tenga ya (ni esté
- * esperando). Las privadas no: se piden en recepción. Ya vienen ordenadas
- * por fecha y hora desde la base.
- */
-export function conCupoParaMi(
-  agenda: ClaseParaCliente[],
-  cobertura: MiCuenta["cobertura"],
-  max = 3,
-): ClaseParaCliente[] {
-  return agenda
-    .filter(
-      (c) =>
-        !c.reservada &&
-        c.puestoEspera === null &&
-        c.libres > 0 &&
-        c.disponibles !== null &&
-        c.disponibles > 0 &&
-        cubre(cobertura, c.fecha),
-    )
-    .slice(0, max);
-}
-
 /**
  * «Empieza en 40 min», «Empieza en 3 h» para una clase de hoy que aún no ha
  * empezado; `null` si es otro día (ahí ya lo dice «Mañana» o la fecha).

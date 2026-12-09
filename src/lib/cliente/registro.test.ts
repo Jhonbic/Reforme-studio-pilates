@@ -14,6 +14,7 @@ const ADULTO: FichaRegistro = {
   direccion: "Cra 1 #27-50, barrio Centro",
   emergenciaNombre: "Marta Gutiérrez",
   emergenciaTelefono: "3101234567",
+  eps: "Nueva EPS",
   acudiente: { nombre: "", identificacion: "", telefono: "" },
   contrasena: "secreta123",
   aceptaTerminos: true,
@@ -96,5 +97,20 @@ describe("erroresRegistro", () => {
 
   it("si es menor, los términos los acepta el acudiente, y el mensaje lo dice", () => {
     expect(erroresRegistro({ ...MENOR, aceptaTerminos: false }, HOY).aceptaTerminos).toMatch(/acudiente/);
+  });
+});
+
+describe("EPS", () => {
+  it("es obligatoria", () => {
+    expect(erroresRegistro({ ...ADULTO, eps: "" }, HOY).eps).toBe("Elige tu EPS.");
+  });
+
+  it("«Otra» sin escribir cuál no vale", () => {
+    expect(erroresRegistro({ ...ADULTO, eps: "Otra" }, HOY).eps).toBe("Escribe el nombre de tu EPS.");
+  });
+
+  it("una de la lista o una escrita a mano pasan", () => {
+    expect(erroresRegistro(ADULTO, HOY).eps).toBeUndefined();
+    expect(erroresRegistro({ ...ADULTO, eps: "Capresoca" }, HOY).eps).toBeUndefined();
   });
 });

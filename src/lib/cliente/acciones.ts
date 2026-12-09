@@ -102,7 +102,7 @@ export async function registrarCliente(d: DatosRegistro): Promise<Resultado> {
 
   /* Todo es OBLIGATORIO (decisión del usuario, oct 2026): nombre completo,
      documento, fecha de nacimiento, correo, teléfono, dirección, contacto de
-     emergencia y, si es menor, su acudiente. Mismas reglas que el formulario
+     emergencia, EPS y, si es menor, su acudiente. Mismas reglas que el formulario
      (`erroresRegistro`): el navegador avisa, pero quien decide es esto. */
   const hoy = hoyEnBogota();
   const ficha: FichaRegistro = {
@@ -188,6 +188,7 @@ export async function registrarCliente(d: DatosRegistro): Promise<Resultado> {
     direccion: ficha.direccion.trim().replace(/\s+/g, " "),
     emergencia_nombre: nombrePropio(ficha.emergenciaNombre),
     emergencia_telefono: ficha.emergenciaTelefono,
+    eps: ficha.eps.trim().replace(/\s+/g, " "),
     acudiente_nombre: acudiente ? nombrePropio(acudiente.nombre) : null,
     acudiente_identificacion: acudiente?.identificacion ?? null,
     acudiente_telefono: acudiente?.telefono ?? null,

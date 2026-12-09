@@ -42,7 +42,7 @@ export default function ProximaClase({
         {conPlan && (
           <Link
             href="/mi-cuenta/reservar"
-            className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-full bg-dorado px-6 text-sm font-medium text-verde-900 transition-colors duration-300 hover:bg-dorado-dark"
+            className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-full bg-verde px-6 text-sm font-medium text-arena transition-colors duration-300 hover:bg-verde-900"
           >
             Reservar una clase
           </Link>

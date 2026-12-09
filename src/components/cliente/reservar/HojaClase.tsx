@@ -13,12 +13,15 @@ import {
   type Resultado,
 } from "@/lib/cliente/acciones";
 import type { ClaseParaCliente } from "@/lib/cliente/datos";
-import { cancelable, type EstadoParaMi } from "@/lib/cliente/reservar";
+import { cancelable, diaInicialCambio, diasConOpciones, type EstadoParaMi } from "@/lib/cliente/reservar";
 import { WHATSAPP_ESTUDIO } from "@/lib/contacto";
+import TiraDias from "./TiraDias";
 
 const BOTON =
   "inline-flex min-h-[44px] items-center justify-center rounded-full px-5 text-sm font-medium transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-60";
-const PRINCIPAL = `${BOTON} bg-dorado text-verde-900 hover:bg-dorado-dark`;
+/* La acción principal va en VERDE de marca (dic 2026, decisión del usuario):
+   el dorado queda de acento, no de botón. */
+const PRINCIPAL = `${BOTON} bg-verde text-arena hover:bg-verde-900`;
 const SECUNDARIO = `${BOTON} border border-verde/30 text-verde-700 hover:border-dorado hover:text-verde`;
 const PELIGRO = `${BOTON} border border-verde/30 text-verde-700 hover:border-error/60 hover:text-error`;
 
@@ -45,13 +48,19 @@ function Nota({ tono = "dorado", children }: { tono?: "dorado" | "neutro"; child
 }
 
 /**
- * La hoja de una clase (nov 2026): se abre al tocar un bloque en «Reservar» o
- * «Reservar» en «Con cupo para ti» del Inicio. Desde abajo en el móvil y como
+ * La hoja de una clase (nov 2026): se abre al tocar una clase en «Reservar».
+ * Desde abajo en el móvil y como
  * diálogo en escritorio (`Modal`, que ya lo hace así).
  *
  * Enseña el detalle y lo que va a pasar ANTES de pulsar («te quedarán 10 de
  * Reformer»), y la acción que toca según el estado: reservar, cancelar o
  * cambiar la suya, entrar o salir de la lista de espera, o por qué no se puede.
+ *
+ * «Cambiar por otra» (dic 2026, decisión del usuario) pasa a un paso propio,
+ * «Cambiar tu clase»: primero el día (una tira con los días que tienen otra
+ * clase a la que pasarla) y luego la hora. Antes era un desplegable con las
+ * dos semanas enteras. En ese paso el pie es «No cambiar» + «Confirmar
+ * cambio»: «Cancelar reserva» ahí se leía como «cancelar el cambio».
  *
  * Al salir bien se cierra sin aviso (decisión del usuario: el cambio ya se ve
  * en la rejilla). Un error se queda dentro de la hoja. Mientras la acción
@@ -65,6 +74,7 @@ export default function HojaClase({
   ahoraMin,
   horasParaCancelar,
   destinos,
+  empezarCambiando = false,
   onCerrar,
 }: {
   clase: ClaseParaCliente;
@@ -74,11 +84,16 @@ export default function HojaClase({
   horasParaCancelar: number;
   /** Clases a las que puede cambiar esta reserva (solo si es suya). */
   destinos: ClaseParaCliente[];
+  /** Abrir ya en el paso de cambiar (el «Cambiar» de Inicio). «No cambiar»
+   *  entonces cierra la hoja en vez de volver al detalle. */
+  empezarCambiando?: boolean;
   onCerrar: () => void;
 }) {
   const [pendiente, iniciar] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [cambiando, setCambiando] = useState(false);
+  const [cambiando, setCambiando] = useState(empezarCambiando);
+  const [diaCambio, setDiaCambio] = useState(() => diaInicialCambio(c, destinos));
+  /** El id de la clase nueva elegida. */
   const [destino, setDestino] = useState("");
 
   function correr(accion: () => Promise<Resultado>) {
@@ -92,6 +107,117 @@ export default function HojaClase({
 
   const puedeCancelar = cancelable(c, hoy, ahoraMin, horasParaCancelar);
   const cuando = diaRelativo(c.fecha, hoy);
+
+  function noCambiar() {
+    if (empezarCambiando) return onCerrar();
+    setCambiando(false);
+    setDestino("");
+    setError(null);
+  }
+
+  if (cambiando) {
+    const { dias, porDia } = diasConOpciones(destinos);
+    const delDia = destinos
+      .filter((o) => o.fecha === diaCambio)
+      .sort((a, b) => a.horaInicio.localeCompare(b.horaInicio));
+    return (
+      <Modal
+        abierto
+        onCerrar={onCerrar}
+        titulo="Cambiar tu clase"
+        tamano="sm"
+        cerrable={!pendiente}
+        pie={
+          <>
+            <button type="button" className={SECUNDARIO} onClick={noCambiar} disabled={pendiente}>
+              No cambiar
+            </button>
+            {dias.length > 0 && (
+              <button
+                type="button"
+                className={PRINCIPAL}
+                disabled={!destino || pendiente}
+                onClick={() => correr(() => reprogramarReserva(c.id, destino))}
+              >
+                {pendiente ? "Cambiando…" : "Confirmar cambio"}
+              </button>
+            )}
+          </>
+        }
+      >
+        <p className="rounded-2xl bg-arena px-4 py-3 text-sm text-verde-700">
+          Ahora tienes{" "}
+          <strong className="font-medium text-verde">
+            {c.tipo} · {cuando.toLowerCase()} · {c.horaInicio}
+          </strong>
+          . Si la nueva no se puede reservar, te quedas con esta.
+        </p>
+
+        {dias.length === 0 || !diaCambio ? (
+          <Nota tono="neutro">No hay otra clase con cupo a la que puedas cambiarla en los próximos días.</Nota>
+        ) : (
+          <>
+            <div className="mt-5">
+              <TiraDias
+                titulo={<h3 className="text-sm font-medium text-verde">¿Qué día?</h3>}
+                dias={dias}
+                dia={diaCambio}
+                hoy={hoy}
+                reservables={porDia}
+                unidad="horario"
+                onDia={(d) => {
+                  setDiaCambio(d);
+                  setDestino("");
+                }}
+              />
+            </div>
+
+            <h3 id="cambiar-hora" className="mt-5 text-sm font-medium text-verde">
+              ¿A qué hora?
+            </h3>
+            <ul role="group" aria-labelledby="cambiar-hora" className="mt-2 space-y-2">
+              {delDia.map((o) => {
+                const elegida = o.id === destino;
+                return (
+                  <li key={o.id}>
+                    <button
+                      type="button"
+                      aria-pressed={elegida}
+                      onClick={() => setDestino(elegida ? "" : o.id)}
+                      aria-label={`${o.tipo} a las ${o.horaInicio} con ${o.instructora}, ${o.libres} ${
+                        o.libres === 1 ? "cupo libre" : "cupos libres"
+                      }`}
+                      className={`flex min-h-[60px] w-full items-center gap-4 rounded-2xl border px-4 py-2.5 text-left transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dorado ${
+                        elegida ? "border-verde bg-verde text-arena" : "border-beige bg-white text-verde hover:border-dorado"
+                      }`}
+                    >
+                      <span aria-hidden="true" className="font-cifra text-2xl leading-none font-normal">
+                        {o.horaInicio}
+                      </span>
+                      <span aria-hidden="true" className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium">
+                          {o.tipo} · {o.instructora.split(" ")[0]}
+                        </span>
+                        <span className={`block text-xs ${elegida ? "text-beige" : "text-verde-300"}`}>
+                          {o.libres} {o.libres === 1 ? "libre" : "libres"} · hasta las {o.horaFin}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+
+        {error && (
+          <p role="alert" className="mt-4 rounded-xl border border-error/40 bg-error/5 px-4 py-3 text-sm text-error">
+            {error}
+          </p>
+        )}
+      </Modal>
+    );
+  }
 
   let pie: ReactNode;
   let nota: ReactNode = null;
@@ -148,16 +274,19 @@ export default function HojaClase({
       );
       pie = puedeCancelar ? (
         <>
-          {/* Cambiar = cancelar + reservar otra de una vez: si la nueva no
-              entra, la vieja se queda. Las privadas no: van por recepción. */}
-          {c.disponibles !== null && !cambiando && (
-            <button type="button" className={SECUNDARIO} disabled={pendiente} onClick={() => setCambiando(true)}>
-              Cambiar por otra
-            </button>
-          )}
+          {/* Como en el resto de la hoja, la secundaria va primero en el DOM:
+              el pie del `Modal` la deja DEBAJO en el móvil y a la izquierda
+              en escritorio (dic 2026, decisión del usuario). */}
           <button type="button" className={PELIGRO} disabled={pendiente} onClick={() => correr(() => cancelarReserva(c.id))}>
             {pendiente ? "Un momento…" : "Cancelar reserva"}
           </button>
+          {/* Cambiar = cancelar + reservar otra de una vez: si la nueva no
+              entra, la vieja se queda. Las privadas no: van por recepción. */}
+          {c.disponibles !== null && (
+            <button type="button" className={PRINCIPAL} disabled={pendiente} onClick={() => setCambiando(true)}>
+              Cambiar por otra
+            </button>
+          )}
         </>
       ) : (
         <button type="button" className={SECUNDARIO} onClick={onCerrar}>
@@ -248,42 +377,6 @@ export default function HojaClase({
       </dl>
 
       {nota}
-
-      {cambiando && (
-        <div className="mt-4 border-t border-beige pt-4">
-          {destinos.length === 0 ? (
-            <p className="text-sm text-verde-700">
-              No hay otra clase con cupo a la que puedas cambiarla en los próximos días.
-            </p>
-          ) : (
-            <div className="flex flex-col gap-2">
-              <label className="text-sm text-verde">
-                <span className="mb-1.5 block font-medium">Cambiar por</span>
-                <select
-                  value={destino}
-                  onChange={(e) => setDestino(e.target.value)}
-                  className="min-h-[44px] w-full rounded-full border border-beige bg-white px-4 text-sm text-verde"
-                >
-                  <option value="">Elige la nueva clase…</option>
-                  {destinos.map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {diaRelativo(o.fecha, hoy)} · {o.horaInicio} · {o.tipo} · {o.instructora}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button
-                type="button"
-                className={PRINCIPAL}
-                disabled={!destino || pendiente}
-                onClick={() => correr(() => reprogramarReserva(c.id, destino))}
-              >
-                {pendiente ? "Cambiando…" : "Confirmar cambio"}
-              </button>
-            </div>
-          )}
-        </div>
-      )}
 
       {error && (
         <p role="alert" className="mt-4 rounded-xl border border-error/40 bg-error/5 px-4 py-3 text-sm text-error">

@@ -1140,6 +1140,23 @@ export type Database = {
           tipo: Database["public"]["Enums"]["tipo_clase"];
         }[];
       };
+      /** Catálogo a la venta para la portada, también sin sesión (20261209120000). */
+      planes_publicos: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          nombre: string;
+          precio: number;
+          vigencia_dias: number;
+          modalidad: Database["public"]["Enums"]["modalidad_plan"];
+          clases_reformer: number;
+          clases_mat: number;
+          descuento_pct: number | null;
+          descuento_hasta: string | null;
+          destacado: boolean;
+          caracteristicas: string[];
+        }[];
+      };
       mi_rol: {
         Args: Record<PropertyKey, never>;
         Returns: Database["public"]["Enums"]["rol_equipo"];

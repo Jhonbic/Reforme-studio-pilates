@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { cambiarMiContrasena } from "@/lib/admin/acciones";
+import { cerrarSesion } from "@/lib/auth/acciones";
 import { EPS, EPS_OTRA } from "@/lib/admin/catalogos";
 import { guardarMisDatos } from "@/lib/cliente/acciones";
 import { CAMPOS_PERFIL, erroresPerfil, hayCambios, type ErroresPerfil, type MisDatosEditables } from "@/lib/cliente/perfil";
@@ -238,180 +239,197 @@ export default function FormularioPerfil({
   });
 
   return (
-    <form
-      ref={formulario}
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (algoQueGuardar && !pendiente) guardar();
-      }}
-      className="rounded-3xl border border-beige bg-white p-5 shadow-soft sm:p-8"
-    >
-      <Seccion
-        titulo="Datos personales"
-        descripcion={
-          <>
-            <p>Tu información de contacto e identidad.</p>
-            <p id="lo-corrige-el-estudio">
-              Nombre, correo, documento, fecha de nacimiento{bloqueados.acudiente ? " y acudiente" : ""} los corrige
-              el estudio.{" "}
-              {enlaceCorreccion && (
-                <a
-                  href={enlaceCorreccion}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-bold text-dorado-tinta underline-offset-4 hover:underline"
-                >
-                  Pedir una corrección
-                </a>
-              )}
-            </p>
-          </>
-        }
+    <div className="rounded-3xl border border-beige bg-white p-5 shadow-soft sm:p-8">
+      <form
+        ref={formulario}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (algoQueGuardar && !pendiente) guardar();
+        }}
       >
-        <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
-          <Bloqueado id="perfil-nombre" etiqueta="Nombre completo" valor={bloqueados.nombre} />
-          <Bloqueado id="perfil-correo" etiqueta="Correo" valor={bloqueados.correo} />
+        <Seccion
+          titulo="Datos personales"
+          descripcion={
+            <>
+              <p>Tu información de contacto e identidad.</p>
+              <p id="lo-corrige-el-estudio">
+                Nombre, correo, documento, fecha de nacimiento{bloqueados.acudiente ? " y acudiente" : ""} los corrige
+                el estudio.{" "}
+                {enlaceCorreccion && (
+                  <a
+                    href={enlaceCorreccion}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-dorado-tinta underline-offset-4 hover:underline"
+                  >
+                    Pedir una corrección
+                  </a>
+                )}
+              </p>
+            </>
+          }
+        >
+          <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+            <Bloqueado id="perfil-nombre" etiqueta="Nombre completo" valor={bloqueados.nombre} />
+            <Bloqueado id="perfil-correo" etiqueta="Correo" valor={bloqueados.correo} />
 
-          <Campo id="perfil-telefono" etiqueta="Teléfono" error={errores.telefono}>
-            <input {...tel("telefono")} />
-          </Campo>
-          <Bloqueado id="perfil-documento" etiqueta="Documento de identidad" valor={bloqueados.documento} />
+            <Campo id="perfil-telefono" etiqueta="Teléfono" error={errores.telefono}>
+              <input {...tel("telefono")} />
+            </Campo>
+            <Bloqueado id="perfil-documento" etiqueta="Documento de identidad" valor={bloqueados.documento} />
 
-          <Campo id="perfil-eps" etiqueta="EPS" error={errores.eps}>
-            <select
-              id="perfil-eps"
-              value={eps.opcion}
-              onChange={(e) => {
-                setEps({ opcion: e.target.value, otra: "" });
-                setAviso(null);
-              }}
-              aria-invalid={Boolean(errores.eps) || undefined}
-              aria-describedby={errores.eps ? "perfil-eps-error" : undefined}
-              className={`${CAMPO} ${errores.eps ? BORDE_ERROR : BORDE_OK}`}
-            >
-              <option value="">Sin EPS</option>
-              {EPS.map((e) => (
-                <option key={e} value={e}>
-                  {e}
-                </option>
-              ))}
-            </select>
-            {eps.opcion === EPS_OTRA && (
-              <input
-                aria-label="Nombre de tu EPS"
-                value={eps.otra}
-                maxLength={80}
+            <Campo id="perfil-eps" etiqueta="EPS" error={errores.eps}>
+              <select
+                id="perfil-eps"
+                value={eps.opcion}
                 onChange={(e) => {
-                  setEps({ opcion: EPS_OTRA, otra: e.target.value });
+                  setEps({ opcion: e.target.value, otra: "" });
                   setAviso(null);
                 }}
-                placeholder="¿Cuál?"
-                className={`${CAMPO} ${BORDE_OK} mt-2`}
-              />
-            )}
-          </Campo>
-          <Bloqueado id="perfil-nacimiento" etiqueta="Fecha de nacimiento" valor={bloqueados.fechaNacimiento} />
-
-          <Campo id="perfil-direccion" etiqueta="Dirección de residencia" error={errores.direccion} className="sm:col-span-2">
-            <input {...texto("direccion", "street-address")} maxLength={200} />
-          </Campo>
-
-          <Campo id="perfil-emergenciaNombre" etiqueta="Contacto de emergencia (nombre)" error={errores.emergenciaNombre}>
-            <input {...texto("emergenciaNombre", "off")} maxLength={80} />
-          </Campo>
-          <Campo id="perfil-emergenciaTelefono" etiqueta="Contacto de emergencia (teléfono)" error={errores.emergenciaTelefono}>
-            <input {...tel("emergenciaTelefono")} />
-          </Campo>
-
-          {bloqueados.acudiente && (
-            <div className="sm:col-span-2">
-              <Bloqueado id="perfil-acudiente" etiqueta="Acudiente" valor={bloqueados.acudiente} />
-            </div>
-          )}
-        </div>
-      </Seccion>
-
-      <Seccion titulo="Seguridad" descripcion={<p>Cambia tu contraseña de acceso.</p>}>
-        <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-3 text-sm font-bold text-verde">
-          <input
-            type="checkbox"
-            checked={conClave}
-            onChange={(e) => {
-              setConClave(e.target.checked);
-              setErrorClave(null);
-              setAviso(null);
-              if (!e.target.checked) setClave({ actual: "", nueva: "", repetida: "" });
-            }}
-            className="size-5 accent-[var(--color-verde)]"
-          />
-          Cambiar contraseña
-        </label>
-        {conClave && (
-          <div className="mt-4 grid gap-x-6 gap-y-5 sm:grid-cols-2">
-            <Campo id="clave-actual" etiqueta="Contraseña actual" className="sm:col-span-2">
-              <input
-                id="clave-actual"
-                type="password"
-                autoComplete="current-password"
-                value={clave.actual}
-                onChange={(e) => setClave((c) => ({ ...c, actual: e.target.value }))}
-                className={`${CAMPO} ${BORDE_OK} sm:max-w-[calc(50%-0.75rem)]`}
-              />
+                aria-invalid={Boolean(errores.eps) || undefined}
+                aria-describedby={errores.eps ? "perfil-eps-error" : undefined}
+                className={`${CAMPO} ${errores.eps ? BORDE_ERROR : BORDE_OK}`}
+              >
+                <option value="">Sin EPS</option>
+                {EPS.map((e) => (
+                  <option key={e} value={e}>
+                    {e}
+                  </option>
+                ))}
+              </select>
+              {eps.opcion === EPS_OTRA && (
+                <input
+                  aria-label="Nombre de tu EPS"
+                  value={eps.otra}
+                  maxLength={80}
+                  onChange={(e) => {
+                    setEps({ opcion: EPS_OTRA, otra: e.target.value });
+                    setAviso(null);
+                  }}
+                  placeholder="¿Cuál?"
+                  className={`${CAMPO} ${BORDE_OK} mt-2`}
+                />
+              )}
             </Campo>
-            <Campo id="clave-nueva" etiqueta="Contraseña nueva">
-              <input
-                id="clave-nueva"
-                type="password"
-                autoComplete="new-password"
-                value={clave.nueva}
-                onChange={(e) => setClave((c) => ({ ...c, nueva: e.target.value }))}
-                aria-describedby="clave-ayuda"
-                className={`${CAMPO} ${BORDE_OK}`}
-              />
+            <Bloqueado id="perfil-nacimiento" etiqueta="Fecha de nacimiento" valor={bloqueados.fechaNacimiento} />
+
+            <Campo id="perfil-direccion" etiqueta="Dirección de residencia" error={errores.direccion} className="sm:col-span-2">
+              <input {...texto("direccion", "street-address")} maxLength={200} />
             </Campo>
-            <Campo id="clave-repetida" etiqueta="Repite la contraseña nueva">
-              <input
-                id="clave-repetida"
-                type="password"
-                autoComplete="new-password"
-                value={clave.repetida}
-                onChange={(e) => setClave((c) => ({ ...c, repetida: e.target.value }))}
-                className={`${CAMPO} ${BORDE_OK}`}
-              />
+
+            <Campo id="perfil-emergenciaNombre" etiqueta="Contacto de emergencia (nombre)" error={errores.emergenciaNombre}>
+              <input {...texto("emergenciaNombre", "off")} maxLength={80} />
             </Campo>
-            <p id="clave-ayuda" className="-mt-2 text-xs text-verde-300 sm:col-span-2">
-              Al menos 8 caracteres.
-            </p>
-            {errorClave && (
-              <p role="alert" className="text-sm text-error sm:col-span-2">
-                {errorClave}
-              </p>
+            <Campo id="perfil-emergenciaTelefono" etiqueta="Contacto de emergencia (teléfono)" error={errores.emergenciaTelefono}>
+              <input {...tel("emergenciaTelefono")} />
+            </Campo>
+
+            {bloqueados.acudiente && (
+              <div className="sm:col-span-2">
+                <Bloqueado id="perfil-acudiente" etiqueta="Acudiente" valor={bloqueados.acudiente} />
+              </div>
             )}
           </div>
-        )}
-      </Seccion>
+        </Seccion>
 
-      <div className="flex flex-col-reverse items-stretch gap-3 border-t border-beige pt-6 sm:flex-row sm:items-center sm:justify-end">
-        <p aria-live="polite" className="text-sm sm:mr-auto">
-          {aviso && <span className={aviso.tipo === "ok" ? "text-[var(--color-estado-ok)]" : "text-error"}>{aviso.texto}</span>}
-        </p>
-        <button
-          type="button"
-          onClick={descartar}
-          disabled={!algoQueDescartar || pendiente}
-          className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-beige px-6 text-sm font-medium text-verde-700 transition-colors duration-300 hover:border-dorado hover:text-verde disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-beige"
-        >
-          Descartar
-        </button>
+        <Seccion titulo="Seguridad" descripcion={<p>Cambia tu contraseña de acceso.</p>}>
+          <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-3 text-sm font-bold text-verde">
+            <input
+              type="checkbox"
+              checked={conClave}
+              onChange={(e) => {
+                setConClave(e.target.checked);
+                setErrorClave(null);
+                setAviso(null);
+                if (!e.target.checked) setClave({ actual: "", nueva: "", repetida: "" });
+              }}
+              className="size-5 accent-[var(--color-verde)]"
+            />
+            Cambiar contraseña
+          </label>
+          {conClave && (
+            <div className="mt-4 grid gap-x-6 gap-y-5 sm:grid-cols-2">
+              <Campo id="clave-actual" etiqueta="Contraseña actual" className="sm:col-span-2">
+                <input
+                  id="clave-actual"
+                  type="password"
+                  autoComplete="current-password"
+                  value={clave.actual}
+                  onChange={(e) => setClave((c) => ({ ...c, actual: e.target.value }))}
+                  className={`${CAMPO} ${BORDE_OK} sm:max-w-[calc(50%-0.75rem)]`}
+                />
+              </Campo>
+              <Campo id="clave-nueva" etiqueta="Contraseña nueva">
+                <input
+                  id="clave-nueva"
+                  type="password"
+                  autoComplete="new-password"
+                  value={clave.nueva}
+                  onChange={(e) => setClave((c) => ({ ...c, nueva: e.target.value }))}
+                  aria-describedby="clave-ayuda"
+                  className={`${CAMPO} ${BORDE_OK}`}
+                />
+              </Campo>
+              <Campo id="clave-repetida" etiqueta="Repite la contraseña nueva">
+                <input
+                  id="clave-repetida"
+                  type="password"
+                  autoComplete="new-password"
+                  value={clave.repetida}
+                  onChange={(e) => setClave((c) => ({ ...c, repetida: e.target.value }))}
+                  className={`${CAMPO} ${BORDE_OK}`}
+                />
+              </Campo>
+              <p id="clave-ayuda" className="-mt-2 text-xs text-verde-300 sm:col-span-2">
+                Al menos 8 caracteres.
+              </p>
+              {errorClave && (
+                <p role="alert" className="text-sm text-error sm:col-span-2">
+                  {errorClave}
+                </p>
+              )}
+            </div>
+          )}
+        </Seccion>
+
+        <div className="flex flex-col-reverse items-stretch gap-3 border-t border-beige pt-6 sm:flex-row sm:items-center sm:justify-end">
+          <p aria-live="polite" className="text-sm sm:mr-auto">
+            {aviso && <span className={aviso.tipo === "ok" ? "text-[var(--color-estado-ok)]" : "text-error"}>{aviso.texto}</span>}
+          </p>
+          <button
+            type="button"
+            onClick={descartar}
+            disabled={!algoQueDescartar || pendiente}
+            className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-beige px-6 text-sm font-medium text-verde-700 transition-colors duration-300 hover:border-dorado hover:text-verde disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-beige"
+          >
+            Descartar
+          </button>
+          <button
+            type="submit"
+            disabled={!algoQueGuardar || pendiente}
+            className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-verde px-6 text-sm font-bold text-arena transition-colors duration-300 hover:bg-verde-900 disabled:cursor-not-allowed disabled:bg-beige disabled:text-verde-300"
+          >
+            {pendiente ? "Guardando…" : "Guardar cambios"}
+          </button>
+        </div>
+      </form>
+
+      {/* Cerrar sesión dentro de la tarjeta, centrado bajo una raya (dic 2026,
+          decisión del usuario: suelto debajo «se veía aparte»). Formulario
+          propio porque no se pueden anidar, y `<form>` con server action, no
+          un enlace: un GET que cierra sesión lo dispararía cualquier precarga. */}
+      <form action={cerrarSesion} className="mt-6 flex justify-center border-t border-beige pt-5">
         <button
           type="submit"
-          disabled={!algoQueGuardar || pendiente}
-          className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-verde px-6 text-sm font-bold text-arena transition-colors duration-300 hover:bg-verde-900 disabled:cursor-not-allowed disabled:bg-beige disabled:text-verde-300"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-medium text-verde-700 transition-colors duration-300 hover:bg-arena hover:text-verde focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dorado"
         >
-          {pendiente ? "Guardando…" : "Guardar cambios"}
+          <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M15 17l5-5-5-5M20 12H9M12 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7" />
+          </svg>
+          Cerrar sesión
         </button>
-      </div>
-    </form>
+      </form>
+    </div>
   );
 }

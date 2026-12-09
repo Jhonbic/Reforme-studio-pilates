@@ -14,10 +14,11 @@ import AuthShell from "@/components/auth/AuthShell";
 import TextField from "@/components/auth/TextField";
 import BotonVerContrasena from "@/components/auth/BotonVerContrasena";
 import { Button } from "@/components/ui/Button";
-import { URL_TERMINOS } from "@/lib/admin/catalogos";
+import { EPS, EPS_OTRA, URL_TERMINOS } from "@/lib/admin/catalogos";
 import { registrarCliente } from "@/lib/cliente/acciones";
 import {
   DIRECCION_MAX,
+  EPS_MAX,
   TIPOS_REGISTRO,
   erroresRegistro,
   esMenorDeEdad,
@@ -61,6 +62,7 @@ const PASOS: { corto: string; titulo: string; nota: string; campos: Campo[] }[] 
     campos: [
       "emergenciaNombre",
       "emergenciaTelefono",
+      "eps",
       "acudienteNombre",
       "acudienteIdentificacion",
       "acudienteTelefono",
@@ -89,6 +91,7 @@ const ID_DE: Record<Campo, string> = {
   direccion: "direccion",
   emergenciaNombre: "emergencia-nombre",
   emergenciaTelefono: "emergencia-telefono",
+  eps: "eps",
   acudienteNombre: "acudiente-nombre",
   acudienteIdentificacion: "acudiente-documento",
   acudienteTelefono: "acudiente-telefono",
@@ -107,6 +110,9 @@ const INICIAL = {
   direccion: "",
   emergenciaNombre: "",
   emergenciaTelefono: "",
+  /** La opción de la lista; con «Otra», lo que escribe va en `epsOtra`. */
+  epsOpcion: "",
+  epsOtra: "",
   /** ⚠️ Valores PROPIOS del acudiente. Con la casilla marcada, el efectivo se
    *  DERIVA del contacto de emergencia en cada render (ver más abajo). */
   acudienteNombrePropio: "",
@@ -135,6 +141,8 @@ const LIMPIA: Partial<Record<keyof Valores, Campo[]>> = {
   ],
   emergenciaNombre: ["emergenciaNombre", "acudienteNombre"],
   emergenciaTelefono: ["emergenciaTelefono", "acudienteTelefono"],
+  epsOpcion: ["eps"],
+  epsOtra: ["eps"],
   acudienteNombrePropio: ["acudienteNombre"],
   acudienteTelefonoPropio: ["acudienteTelefono"],
   acudienteEsEmergencia: ["acudienteNombre", "acudienteTelefono"],
@@ -150,8 +158,8 @@ const enServidor = () => "";
  * plan»), deja la sesión abierta y lleva a `/mi-cuenta`.
  *
  * Pide **todo lo que el estudio necesita de un cliente** (decisión del
- * usuario, oct 2026): documento, fecha de nacimiento, teléfono, dirección y
- * contacto de emergencia.
+ * usuario, oct 2026): documento, fecha de nacimiento, teléfono, dirección,
+ * contacto de emergencia y EPS (dic 2026).
  *
  * ⚠️ **Los menores ya pueden registrarse**, y el bloque del acudiente aparece
  * SOLO: la minoría de edad se deriva de la fecha de nacimiento, no se
@@ -234,6 +242,8 @@ export default function RegistroPage() {
       direccion: v.direccion,
       emergenciaNombre: v.emergenciaNombre,
       emergenciaTelefono: v.emergenciaTelefono,
+      // «Otra» sin escribir llega como «Otra»: la regla lo da por error.
+      eps: v.epsOpcion === EPS_OTRA ? v.epsOtra.trim() || EPS_OTRA : v.epsOpcion,
       acudiente: {
         nombre: acudienteNombre,
         identificacion: v.acudienteIdentificacion,
@@ -259,7 +269,8 @@ export default function RegistroPage() {
     const destino = pasoDe(primero);
     setErrors(Object.fromEntries(Object.entries(e).filter(([c]) => pasoDe(c as Campo) === destino)));
     setPaso(destino);
-    focoPendiente.current = ID_DE[primero];
+    // Con «Otra», el error es de su campo de texto.
+    focoPendiente.current = primero === "eps" && v.epsOpcion === EPS_OTRA ? "eps-otra" : ID_DE[primero];
   }
 
   function irA(n: number) {
@@ -501,6 +512,65 @@ export default function RegistroPage() {
                 onChange={(e) => set("emergenciaTelefono", normalizarTelefonoPegado(e.target.value))}
                 error={errors.emergenciaTelefono}
               />
+
+              {/* La EPS es la TUYA, no la del contacto: va aquí porque es lo
+                  que piden al llamar a urgencias. Lista cerrada + «Otra», como
+                  en el panel y en Mi perfil (ver `EPS` en catalogos.ts). */}
+              <div>
+                <label htmlFor="eps" className="mb-1.5 block text-sm font-medium tracking-wide text-verde">
+                  Tu EPS
+                </label>
+                <div className="relative">
+                  <select
+                    id="eps"
+                    required
+                    value={v.epsOpcion}
+                    onChange={(e) => {
+                      set("epsOpcion", e.target.value);
+                      set("epsOtra", "");
+                    }}
+                    aria-invalid={errors.eps && v.epsOpcion !== EPS_OTRA ? true : undefined}
+                    aria-describedby={errors.eps && v.epsOpcion !== EPS_OTRA ? "eps-error" : undefined}
+                    className={`w-full appearance-none truncate rounded-xl border bg-white/60 py-3 pl-4 pr-10 transition-all duration-300 focus:bg-white focus:outline-none focus:ring-2 ${
+                      v.epsOpcion ? "text-verde" : "text-verde-300"
+                    } ${
+                      errors.eps && v.epsOpcion !== EPS_OTRA
+                        ? "border-error/60 focus:ring-error/30"
+                        : "border-beige hover:border-dorado/50 focus:ring-dorado/60"
+                    }`}
+                  >
+                    <option value="" disabled>
+                      Elige tu EPS
+                    </option>
+                    {EPS.map((nombre) => (
+                      <option key={nombre} value={nombre} className="text-verde">
+                        {nombre}
+                      </option>
+                    ))}
+                  </select>
+                  <Chevron />
+                </div>
+                {errors.eps && v.epsOpcion !== EPS_OTRA && (
+                  <p id="eps-error" className="mt-1.5 text-xs text-error">
+                    {errors.eps}
+                  </p>
+                )}
+              </div>
+
+              {v.epsOpcion === EPS_OTRA && (
+                <TextField
+                  id="eps-otra"
+                  label="¿Cuál?"
+                  type="text"
+                  required
+                  autoComplete="off"
+                  maxLength={EPS_MAX}
+                  placeholder="Nombre de tu EPS"
+                  value={v.epsOtra}
+                  onChange={(e) => set("epsOtra", e.target.value)}
+                  error={errors.eps}
+                />
+              )}
 
               {menor === true && (
                 <section

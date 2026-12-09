@@ -50,7 +50,6 @@ export default async function Image() {
         {/* El PNG mide 554×328: se respeta la proporción.
             `<img>` y no `<Image>` de Next: esto no es una página sino la
             plantilla de `ImageResponse`, que solo entiende HTML básico. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={logoDataUrl} width={388} height={230} alt="" />
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
           <div style={{ fontFamily: "Lato", fontSize: 24, letterSpacing: 8, color: DORADO }}>

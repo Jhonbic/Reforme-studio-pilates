@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { inicioDe } from "@/components/admin/secciones";
+import BarraCliente from "@/components/cliente/BarraCliente";
 import ClienteSidebar from "@/components/cliente/ClienteSidebar";
 import ClienteTopbar from "@/components/cliente/ClienteTopbar";
 import { SidebarProvider } from "@/context/SidebarContext";
@@ -21,9 +22,10 @@ export const metadata: Metadata = {
  * además que la cuenta sea de un CLIENTE. Alguien del equipo que llega aquí
  * va a su panel, no a un área vacía.
  *
- * ⚠️ **El mismo armazón que el panel** (decisión del usuario, oct 2026): barra
- * lateral verde con las secciones y cabecera que titula desde la ruta. Antes
- * era una cabecera verde con pestañas debajo. Sin goteo al clic, como el
+ * ⚠️ **En escritorio, el mismo armazón que el panel** (decisión del usuario,
+ * oct 2026): barra lateral verde con las secciones y cabecera que titula
+ * desde la ruta. **En el móvil, sin cabecera y con una barra de navegación
+ * fija abajo** (`BarraCliente`, dic 2026, decisión del usuario). Sin goteo al clic, como el
  * panel: casi todo clic aquí es reservar, y una onda encima siembra la duda
  * de si se registró.
  */
@@ -46,16 +48,21 @@ export default async function LayoutMiCuenta({ children }: { children: React.Rea
     <SidebarProvider>
       {/* `ToastProvider`: el diálogo de contraseña (compartido con el panel)
           avisa con el mismo sistema de avisos flotantes. */}
-      <ToastProvider>
+      <ToastProvider sobreBarra>
         <div className="flex min-h-[100svh] flex-col bg-arena lg:flex-row">
           <ClienteSidebar nombre={cuenta.nombre} detalle={detalle} />
           {/* `min-w-0`: sin él, un hijo flex no se encoge por debajo de su
               contenido y la tira de días ensancharía la página. */}
           <div className="flex min-w-0 flex-1 flex-col">
             <ClienteTopbar />
-            <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+            {/* Abajo, en el móvil, el alto de la barra inferior: sin él, la
+                barra taparía el final de cada página. */}
+            <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-8 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:pb-8">
+              {children}
+            </main>
           </div>
         </div>
+        <BarraCliente />
       </ToastProvider>
     </SidebarProvider>
   );

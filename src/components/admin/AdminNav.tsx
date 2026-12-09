@@ -81,7 +81,7 @@ export default function AdminNav({
  * carga del `loading.tsx` sale justo después). Siempre ocupa su sitio y solo
  * cambia de opacidad: si apareciera y desapareciera, movería el texto.
  */
-function Pendiente({ className = "" }: { className?: string }) {
+export function Pendiente({ className = "" }: { className?: string }) {
   const { pending } = useLinkStatus();
   return (
     <span

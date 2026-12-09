@@ -710,6 +710,9 @@ function revalidarPlanes() {
   revalidatePath("/admin");
   // El catálogo y los descuentos los ve también el cliente.
   revalidatePath("/mi-cuenta", "layout");
+  // Y la portada, que los enseña a cualquiera: sin esto tardaría hasta un
+  // minuto (su `revalidate`) en enseñar un precio nuevo.
+  revalidatePath("/");
 }
 
 async function soloAdministracion(): Promise<string | null> {

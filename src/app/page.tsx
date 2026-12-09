@@ -10,6 +10,11 @@ import { Isotype } from "@/components/Logo";
 import { ButtonLink } from "@/components/ui/Button";
 import { TEL_ESTUDIO, TELEFONO_ESTUDIO_TEXTO } from "@/lib/contacto";
 import { getCampanaPublica } from "@/lib/campanaPublica";
+import { getPlanesPublicos } from "@/lib/planesPublicos";
+import { aperturaPara } from "@/lib/admin/campana";
+import { aTarjetaPlan, pestanaInicial } from "@/lib/cliente/planes";
+import CarruselPlanes from "@/components/planes/CarruselPlanes";
+import BotonWhatsApp from "@/components/BotonWhatsApp";
 import { fecha, numero } from "@/lib/admin/format";
 import {
   IconAltaCalidad,
@@ -44,8 +49,14 @@ const pilares = [
 export const revalidate = 60;
 
 export default async function Home() {
-  const campana = await getCampanaPublica();
+  const [campana, planes] = await Promise.all([getCampanaPublica(), getPlanesPublicos()]);
   const tramo = campana?.tramo ?? null;
+  // Quien mira la portada no ha comprado nada: si corre la campaña de
+  // apertura, cada plan que entra sale con su precio de apertura, como
+  // anuncia el recuadro de la campaña más abajo.
+  const tarjetas = planes.map((p) =>
+    aTarjetaPlan(p, { pctApertura: aperturaPara(campana, [], p.id), hastaCampana: campana?.hasta ?? null }),
+  );
 
   return (
     <>
@@ -53,7 +64,8 @@ export default async function Home() {
 
       <main>
         {/* ============ HERO ============ */}
-        <section className="relative flex min-h-[100svh] items-center overflow-hidden bg-verde text-arena">
+        {/* `data-hero`: mientras se ve, el botón flotante de WhatsApp se esconde. */}
+        <section data-hero className="relative flex min-h-[100svh] items-center overflow-hidden bg-verde text-arena">
           {/* Fondo: profundidad radial + isotipo marca de agua */}
           <div
             className="pointer-events-none absolute inset-0"
@@ -234,8 +246,32 @@ export default async function Home() {
             </div>
           </div>
 
-          <SectionWave fillClass="fill-verde" variant={1} />
+          <SectionWave fillClass={tarjetas.length > 0 ? "fill-arena" : "fill-verde"} variant={1} />
         </section>
+
+        {/* ============ PLANES ============
+            Sin planes (base caída o compilación sin variables) no se pinta. */}
+        {tarjetas.length > 0 && (
+          <section id="planes" className="relative overflow-hidden bg-arena pt-28 pb-28 lg:pt-36 lg:pb-40">
+            <div className="relative z-20 mx-auto max-w-7xl px-6 lg:px-10">
+              <Reveal className="mx-auto max-w-2xl text-center">
+                <p className="eyebrow text-dorado-tinta">Planes</p>
+                <h2 className="mt-5 font-display text-4xl leading-tight text-verde sm:text-5xl">
+                  Encuentra el plan para tu práctica.
+                </h2>
+                <p className="mt-6 text-lg leading-relaxed text-verde-700">
+                  Escríbenos por WhatsApp con el que quieras y te lo activamos en recepción.
+                </p>
+              </Reveal>
+
+              <Reveal delay={120} className="mt-14">
+                <CarruselPlanes planes={tarjetas} inicial={pestanaInicial(planes, null)} />
+              </Reveal>
+            </div>
+
+            <SectionWave fillClass="fill-verde" variant={2} />
+          </section>
+        )}
 
         {/* ============ CTA MEMBRESÍA ============ */}
         <section className="relative overflow-hidden bg-verde pt-28 pb-28 text-arena lg:pt-36 lg:pb-40">
@@ -377,6 +413,9 @@ export default async function Home() {
       </main>
 
       <Footer />
+
+      {/* Solo en la portada: dudas rápidas por WhatsApp. */}
+      <BotonWhatsApp />
     </>
   );
 }

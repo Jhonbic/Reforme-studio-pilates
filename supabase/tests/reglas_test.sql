@@ -12,7 +12,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(226);
+select plan(230);
 
 -- Fixtures -------------------------------------------------------------------
 insert into auth.users (id, email) values
@@ -1608,6 +1608,23 @@ set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2","
 select throws_ok(
   $$select vino_sin_reservar('00000000-0000-0000-0000-00000000ab22', '00000000-0000-0000-0000-0000000000d1')$$,
   '42501', null, 'la instructora no descuenta clases');
+reset role;
+
+-- Planes en la portada (dic 2026) ------------------------------------------
+-- El público ve los planes a la venta por `planes_publicos()`, no la tabla.
+insert into planes (id, nombre, precio, vigencia_dias, modalidad, clases_mat, se_vende) values
+  ('00000000-0000-0000-0000-00000000fa01', 'Test portada a la venta', 99000, 30, 'Mat', 4, true),
+  ('00000000-0000-0000-0000-00000000fa02', 'Test portada retirado',   99000, 30, 'Mat', 4, false);
+
+set local role anon;
+select lives_ok($$select * from planes_publicos()$$, 'sin sesión se leen los planes a la venta');
+select ok(
+  exists (select 1 from planes_publicos() where id = '00000000-0000-0000-0000-00000000fa01'),
+  'sale el plan que se vende');
+select ok(
+  not exists (select 1 from planes_publicos() where id = '00000000-0000-0000-0000-00000000fa02'),
+  'el plan retirado no sale');
+select throws_ok($$select count(*) from planes$$, '42501', null, 'la tabla planes sigue cerrada sin sesión');
 reset role;
 
 select * from finish();

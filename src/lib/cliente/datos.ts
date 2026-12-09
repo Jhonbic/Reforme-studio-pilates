@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { finDe, hoyEnBogota, sumarDias } from "@/lib/admin/horario";
 import type { EstadoMembresia, TipoClase } from "@/lib/admin/types";
+import { DIAS_AGENDA_CLIENTE } from "@/lib/cliente/reservar";
 import { crearClienteServidor } from "@/lib/supabase/server";
 
 /**
@@ -122,9 +123,6 @@ export async function getHorasParaCancelar(): Promise<number> {
   return data.horas_para_cancelar;
 }
 
-/** Días de agenda que se enseñan: dos semanas. La función de la base corta en
- *  cuatro, por si un día se amplía. */
-export const DIAS_AGENDA_CLIENTE = 14;
 
 /** Clases futuras y no canceladas de los próximos días, con si ya la tiene. */
 export async function getAgendaCliente(hoy: string): Promise<ClaseParaCliente[]> {

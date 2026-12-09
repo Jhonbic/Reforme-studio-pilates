@@ -1,4 +1,4 @@
-import { fecha, moneda } from "@/lib/admin/format";
+import { moneda } from "@/lib/admin/format";
 import type { ModalidadPlan } from "@/lib/admin/types";
 
 /** Lo que la tarjeta necesita, ya calculado en el servidor (precio de hoy,
@@ -14,6 +14,10 @@ export type PlanParaTarjeta = {
   /** La oferta que se le aplica (apertura o descuento del plan), o `null`. */
   oferta: { pct: number; hasta: string | null; nombre: string } | null;
   beneficios: string[];
+  /** Las clases en corto, para la lista de comparar: «4 Reformer + 4 Mat». */
+  resumen: string;
+  /** Lo que sale cada clase al precio de hoy, o `null` si no trae clases. */
+  porClase: number | null;
   destacado: boolean;
   /** Es el plan que tiene ahora. */
   actual: boolean;
@@ -51,16 +55,16 @@ function IconoModalidad({ modalidad }: { modalidad: ModalidadPlan }) {
  * nombre y pastillas; precio grande (con el de antes tachado si hay oferta);
  * lo que incluye con ✓; y «Adquirir», que abre WhatsApp con el plan escrito.
  *
- * El DESTACADO (lo marca Administración) lleva la cinta «★ Plan destacado»,
- * borde dorado, un brillo que cruza la cabecera y un resplandor dorado. Todo
+ * El DESTACADO (lo marca Administración) lleva la cinta «★ Plan destacado» y
+ * un brillo que cruza la cabecera. Mismo tamaño, borde y sombra que las
+ * demás (decisión del usuario, dic 2026): sin borde dorado, sin agrandarse en
+ * escritorio y sin resplandor dorado debajo. Todo
  * quieto con `prefers-reduced-motion`.
  */
 export default function TarjetaPlanCliente({ plan: p }: { plan: PlanParaTarjeta }) {
   return (
     <article
-      className={`relative flex w-full flex-col overflow-hidden rounded-3xl bg-white ${
-        p.destacado ? "plan-destacado border-2 border-dorado lg:scale-[1.03]" : "border border-beige shadow-soft"
-      }`}
+      className="relative flex w-full flex-col overflow-hidden rounded-3xl border border-beige bg-white shadow-soft"
     >
       {p.destacado && (
         <p className="flex items-center justify-center gap-1.5 bg-dorado py-1.5 text-xs font-bold uppercase tracking-widest text-verde-900">
@@ -102,16 +106,14 @@ export default function TarjetaPlanCliente({ plan: p }: { plan: PlanParaTarjeta 
             </p>
           )}
           <p className="flex flex-wrap items-end gap-x-1.5">
-            <span className={`font-cifra text-4xl font-light ${p.oferta ? "text-dorado-tinta" : "text-verde"}`}>
+            {/* En verde también con oferta, sin la fecha de fin debajo (decisión
+                del usuario, dic 2026): la oferta la dicen la pastilla y el
+                precio de antes tachado. */}
+            <span className="font-cifra text-4xl font-light text-verde">
               {moneda(p.precio)}
             </span>
             <span className="mb-1 text-sm text-verde-300">COP</span>
           </p>
-          {p.oferta && (
-            <p className="mt-1 text-xs font-semibold text-dorado-tinta">
-              {p.oferta.hasta ? `Hasta el ${fecha(p.oferta.hasta, true)}` : "Por tiempo limitado"}
-            </p>
-          )}
         </div>
 
         <div className="border-t border-beige" />
@@ -136,11 +138,10 @@ export default function TarjetaPlanCliente({ plan: p }: { plan: PlanParaTarjeta 
             href={p.enlace}
             target="_blank"
             rel="noopener noreferrer"
-            className={`mt-1 inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-5 text-sm font-medium transition-colors duration-300 ${
-              p.destacado || p.oferta
-                ? "bg-dorado text-verde-900 hover:bg-dorado-dark"
-                : "bg-verde text-arena hover:bg-verde-900"
-            }`}
+            /* Siempre verde, también en el destacado y con oferta (decisión
+               del usuario, dic 2026): el dorado ya lo llevan la cinta y la
+               pastilla del descuento. */
+            className="mt-1 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-verde px-5 text-sm font-medium text-arena transition-colors duration-300 hover:bg-verde-900"
             aria-label={`Pedir el plan ${p.nombre} por WhatsApp`}
           >
             {p.actual ? "Renovar" : "Adquirir"}

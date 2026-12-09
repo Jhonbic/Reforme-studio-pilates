@@ -133,6 +133,15 @@ body {
 
 /* Utilidades de marca ---------------------------------- */
 @layer utilities {
+  /* Carrusel de planes de la portada: se desliza, pero sin barra de scroll
+     (los puntos de debajo ya dicen dónde se está). */
+  .sin-barra {
+    scrollbar-width: none;
+  }
+  .sin-barra::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Titulares serif con tracking cuidado */
   .font-display {
     font-family: var(--font-serif);
@@ -226,6 +235,24 @@ body {
   to {
     opacity: 1;
   }
+}
+
+/* Cambio de pestaña de modalidad (Planes, dic 2026): el panel nuevo entra
+   con un fundido y un desliz corto desde el lado hacia el que se fue
+   (`--desde`, ±24px; lo pone quien cambia la pestaña). Al quitarle el
+   `hidden` al panel la animación vuelve a empezar sola. */
+@keyframes cambio-pestana {
+  from {
+    opacity: 0;
+    transform: translateX(var(--desde, 0px));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.cambio-pestana {
+  animation: cambio-pestana 0.5s var(--ease-smooth) both;
 }
 
 /* Botones: brillo (sheen) + onda al pulsar (ripple) ---- */
@@ -424,33 +451,17 @@ body {
     transform: translateX(100%);
   }
 }
-.plan-destacado {
-  animation: plan-resplandor 3s ease-in-out infinite;
-}
-@keyframes plan-resplandor {
-  0%,
-  100% {
-    box-shadow: 0 10px 25px -12px rgb(190 155 105 / 0.45);
-  }
-  50% {
-    box-shadow: 0 16px 36px -8px rgb(190 155 105 / 0.7);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .brillo-plan {
     display: none;
-  }
-  .plan-destacado {
-    animation: none;
-    box-shadow: 0 12px 30px -10px rgb(190 155 105 / 0.55);
   }
   html {
     scroll-behavior: auto;
   }
   .animate-rise,
   .animate-fade,
-  .logo-float {
+  .logo-float,
+  .cambio-pestana {
     animation: none;
   }
   .btn-sheen,

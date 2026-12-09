@@ -1,11 +1,11 @@
 # Base de datos — Supabase
 
-> ✅ **Proyecto de producción: `ngjybazethrflxtuyhhx` («PilatesReforme»)**
+> **Proyecto de producción: `ngjybazethrflxtuyhhx` («PilatesReforme»)**
 > desde el 2 oct 2026. Antes fue `gdmxiqvmtegusevkqtgt` (Postgres 17,
 > `ca-central-1`), donde se aplicó y verificó todo lo que sigue; ver «Mudanza
 > de proyecto» en `docs/CONTEXTO.md` §7.
 >
-> ⚠️ `project_id` en `supabase/config.toml` sigue siendo `gdmxiqvmtegusevkqtgt`
+> `project_id` en `supabase/config.toml` sigue siendo `gdmxiqvmtegusevkqtgt`
 > **a propósito**: solo da nombre a los contenedores de Docker locales.
 > Cambiarlo crearía una base local nueva y vacía. No tiene que ver con el
 > proyecto remoto, que lo fija `npx supabase link`. Las cuatro migraciones pasan, la semilla
@@ -46,8 +46,8 @@ la clave pública **que viaja en el navegador**. Nombre, cédula, teléfono y
 correo de todos los clientes, legibles sin autenticarse.
 
 ```
-antes:  select count(*) from clientes           con anon →   0  ✅
-        select count(*) from clientes_vigentes  con anon → 118  ❌
+antes:  select count(*) from clientes           con anon →   0   (bien)
+        select count(*) from clientes_vigentes  con anon → 118   (fuga)
 después: las dos → 0
 ```
 
@@ -80,7 +80,7 @@ npx supabase link --project-ref <ref-del-proyecto>
 npx supabase db push
 
 # 4. Cargar los datos de ejemplo (SOLO en desarrollo)
-npx supabase db reset      # ⚠️ borra y recrea: nunca contra producción
+npx supabase db reset      # borra y recrea: nunca contra producción
 ```
 
 Luego, en `.env.local`:
@@ -90,7 +90,7 @@ NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<clave anónima>
 ```
 
-⚠️ **La clave `service_role` no se pone aquí ni en ningún `NEXT_PUBLIC_`.** Esa
+**La clave `service_role` no se pone aquí ni en ningún `NEXT_PUBLIC_`.** Esa
 clave se salta RLS entera; si acaba en el navegador, la base queda abierta.
 
 ### Cargar solo la agenda de ejemplo
@@ -149,7 +149,7 @@ sube el precio, lo que esa persona pagó no puede cambiar solo.
 un cliente «Activa» cuya membresía venció ayer sigue diciendo «Activa» hasta que
 alguien lo corrija a mano — un dato que envejece solo.
 
-⚠️ **El orden del `CASE` es la definición**, y hay un caso que se decide ahí:
+**El orden del `CASE` es la definición**, y hay un caso que se decide ahí:
 alguien que vence en 10 días y lleva 60 sin venir sale **«Por vencer»**, no
 «Inactiva». Se prioriza lo accionable (hay que llamarle) sobre el diagnóstico.
 Cambiar ese orden cambia las cifras del dashboard.
@@ -159,7 +159,7 @@ revés, y por eso salían cobros fechados en el futuro (una «Clase suelta» de 
 día con vencimiento a cuatro meses). Aquí es imposible por construcción, y
 además lo impide un trigger.
 
-⚠️ Ese trigger existe porque **un `CHECK` no puede usar `current_date`**:
+Ese trigger existe porque **un `CHECK` no puede usar `current_date`**:
 Postgres exige que las funciones de un `CHECK` sean `IMMUTABLE`, y la fecha de
 hoy no lo es.
 
@@ -188,7 +188,7 @@ Sin fila en `perfiles`, una cuenta autenticada **no ve nada**. Estar en
 
 Una instructora no ve gastos a propósito: no tiene por qué conocer la nómina.
 
-⚠️ **Desde el 15 nov 2026 (migración `20261115120000_instructora_sin_clientes`)
+**Desde el 15 nov 2026 (migración `20261115120000_instructora_sin_clientes`)
 la instructora no lee `clientes` ni `membresias`** (antes las dos eran
 «lectura del personal», `tiene_perfil()`: con su sesión podía sacar por la API
 todas las fichas). Las políticas pasaron a `es_mostrador()`, y `saldo_clases`,
@@ -207,14 +207,14 @@ de conjunto y los pendientes están en `docs/CONTEXTO.md` §7 y §8.
 
 Hecho:
 
-1. ✅ `@supabase/supabase-js` + `@supabase/ssr`. Cliente de servidor en
+1. `@supabase/supabase-js` + `@supabase/ssr`. Cliente de servidor en
    `src/lib/supabase/server.ts`. No hay cliente de navegador: hoy nada lo
    necesita.
-2. ✅ **`src/proxy.ts`** (en Next 16 `middleware` pasó a llamarse `proxy`).
+2. **`src/proxy.ts`** (en Next 16 `middleware` pasó a llamarse `proxy`).
    Refresca la sesión y manda a `/login?siguiente=…` a quien entra a `/admin`
    sin sesión. Su matcher es solo `/admin/:path*`: la landing no paga el viaje
    a Supabase.
-3. ✅ **`/login` de verdad**: server action `iniciarSesion` en
+3. **`/login` de verdad**: server action `iniciarSesion` en
    `src/lib/auth/acciones.ts`, con `signInWithPassword`.
    - El error es **el mismo** para un correo desconocido y para una contraseña
      mala: distinguirlos le diría a quien prueba correos cuáles existen.
@@ -222,19 +222,19 @@ Hecho:
      recibe un mensaje.
    - `?siguiente=` solo acepta rutas `/admin…`. `//otra-web.com` cae en
      `/admin`, para que el login no sirva de trampolín a otra web.
-4. ✅ **Segunda puerta en el layout**: `getUsuarioActual()` (en `queries.ts`)
+4. **Segunda puerta en el layout**: `getUsuarioActual()` (en `queries.ts`)
    lee la sesión con `getUser()` y el perfil. Sin las dos cosas, redirige a
    `/login`. La cabecera enseña la cuenta real, y «Cerrar sesión» es un
    `<form>` con server action, no un enlace.
 
-5. ✅ **Lecturas** en `src/lib/admin/queries.ts`: `getClientes`,
+5. **Lecturas** en `src/lib/admin/queries.ts`: `getClientes`,
    `getCliente`, `getEquipo`, `getMovimientos` (pagos + gastos),
    `getPresupuestos`, `getPlanes`, `getPlanesALaVenta`, `getDatosDashboard`
    (el cálculo, en `lib/admin/dashboard.ts`). Tipos
    generados en `src/lib/supabase/tipos.ts`.
    y `getClases`, `getInstructoras`, `getReservasPorDiaSemana` (agenda).
    `mock.ts` ya no existe (se borró con la campana, 18 oct 2026).
-6. ✅ **Escrituras** (server actions) en `src/lib/admin/acciones.ts`:
+6. **Escrituras** (server actions) en `src/lib/admin/acciones.ts`:
    `crearCliente`,
    `registrarGasto` (con subida del comprobante al bucket `comprobantes`),
    `guardarPlan`, `cambiarVentaPlan`, `eliminarPlan`, `asignarPlan` (función
@@ -243,22 +243,22 @@ Hecho:
    `cambiarMiContrasena`.
    Y la agenda: `guardarClase`, `cancelarClase`, `eliminarClase`, `reservar`
    y `quitarReserva`.
-   ⚠️ Toda función nueva en `public`: revocar EXECUTE a `public` **y a
+   Toda función nueva en `public`: revocar EXECUTE a `public` **y a
    `anon`** por nombre; Supabase se lo concede a `anon` directamente.
 
-⚠️ **Las rutas de `/admin` ya no se prerenderizan** (salen `ƒ` en el build):
+**Las rutas de `/admin` ya no se prerenderizan** (salen `ƒ` en el build):
 leer la sesión usa cookies. `/login` también es dinámica, porque lee
 `?siguiente=` y `?error=`. La landing y `/registro` siguen `○ Static`.
 
-⚠️ **Vercel necesita las dos variables** de `.env.example`
+**Vercel necesita las dos variables** de `.env.example`
 (`NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`), con los
 valores del proyecto remoto, **antes** de desplegar esto. Sin ellas `/admin`
 da error 500: falla cerrado, no abierto.
 
-✅ **Cerrado el agujero del registro abierto** (oct 2026): crear una cuenta ya
+**Cerrado el agujero del registro abierto** (oct 2026): crear una cuenta ya
 no da perfil. Ver «El primer usuario».
 
-⚠️ `getHoy()` devuelve la constante congelada `HOY = "2026-07-25"`. Ese es el
+`getHoy()` devuelve la constante congelada `HOY = "2026-07-25"`. Ese es el
 único sitio a cambiar para que pase a ser la fecha real.
 
 ## Entorno local (Docker)
@@ -277,20 +277,25 @@ npx supabase stop      # apaga los contenedores y libera la RAM
 
 - API en `http://127.0.0.1:44321`, Studio en `http://127.0.0.1:44323`,
   correos de prueba (Auth) en `http://127.0.0.1:44324`.
-- ⚠️ **Probar migraciones aquí antes del `db push`**: `db reset` local se puede
+- **Probar migraciones aquí antes del `db push`**: `db reset` local se puede
   repetir sin miedo; el proyecto remoto es el único que hay.
 - **Cuentas de prueba (solo local).** No están en `seed.sql` a propósito:
   la semilla también se ejecuta contra el remoto, y una contraseña conocida
   ahí sería una puerta abierta. Se crean con la API de admin de Auth y la
   clave `service_role` local. Un `db reset` las borra.
-  - `admin@reforme.local` / `reforme-local`: perfil `Administración`, entra
-    al panel. Tras un `db reset` hay que volver a crearla e insertarle el
-    perfil a mano: ya no hay trigger que lo haga.
-  - `cliente@reforme.local` / `reforme-local`: **sin perfil**, sirve para
-    probar el rechazo.
-  - `instructora@reforme.local` / `reforme-local`: perfil `Instructora`, para
-    comprobar lo que RLS le oculta (pagos, gastos).
-- ⚠️ **El PC tiene ~8 GB de RAM.** La pila completa de Supabase más
+  - `admin@reforme.local` / `reforme-local`: perfil `Administración`
+    («Admin Local»), entra al panel.
+  - `recepcion@reforme.local` / `reforme-local`: perfil `Recepción`, enlazada
+    a Alejandra Torres del equipo (dic 2026).
+  - `instructora@reforme.local` / `reforme-local`: perfil `Instructora`
+    (Daniela Ospina), para comprobar lo que RLS le oculta. Entra a Clases.
+  - `cliente@reforme.local` / `reforme-local`: ficha de cliente (Camila
+    Zapata, `clientes.cuenta_id`), entra a `/mi-cuenta`.
+  - Tras un `db reset` hay que volver a crearlas, insertar el perfil de las
+    del equipo a mano (ya no hay trigger que lo haga) y enlazar
+    `equipo.cuenta_id` / `clientes.cuenta_id`. La tabla también está en el
+    `README.md`.
+- **El PC tiene ~8 GB de RAM.** La pila completa de Supabase más
   `next dev` y VS Code va justa: `supabase stop` al terminar, y si se queda
   corto, desactivar en `config.toml` lo que no se usa (hoy `realtime`,
   `storage`).
@@ -305,13 +310,13 @@ npx supabase db query --linked -f fichero.sql
 npx supabase db advisors --linked --type security
 ```
 
-⚠️ **`db push --include-seed` no vuelve a ejecutar la semilla si ya corrió
+**`db push --include-seed` no vuelve a ejecutar la semilla si ya corrió
 antes**: detecta que el hash cambió, lo actualiza y no hace nada más. Para
 recargarla de verdad, `db query --linked -f supabase/seed.sql`. La semilla
 empieza con un `truncate`, así que es idempotente. El `truncate` **no toca
 `perfiles` ni `auth.users`**: recargarla no quita el acceso a nadie.
 
-⚠️ **En LOCAL, `db query --local -f` falla** con «cannot insert multiple
+**En LOCAL, `db query --local -f` falla** con «cannot insert multiple
 commands into a prepared statement»: no acepta un archivo con varias
 sentencias. Se carga con `psql` dentro del contenedor:
 

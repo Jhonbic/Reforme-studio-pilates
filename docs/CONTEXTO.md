@@ -56,7 +56,7 @@ CTA principal: **"Reservar mi clase"** → `/registro`.
 
 - **Next.js 16 (App Router)** + **React 19** + **Tailwind CSS v4**.
 - TypeScript, estructura con `src/`.
-- ⚠️ Esta versión de Next tiene breaking changes respecto al conocimiento previo:
+- Esta versión de Next tiene breaking changes respecto al conocimiento previo:
   consultar `node_modules/next/dist/docs/` antes de escribir código (ver `AGENTS.md`).
 - Dependencia añadida para efectos: **lenis** (smooth scroll).
 - `package.json` name = `reforme-studio-pilates` (carpeta con espacios/mayúsculas).
@@ -69,9 +69,9 @@ CTA principal: **"Reservar mi clase"** → `/registro`.
 | Comando | Qué comprueba |
 |---|---|
 | `npm run lint` | ESLint (0 avisos) |
-| `npm run typecheck` | TypeScript. ⚠️ Corre `next typegen` antes de `tsc`: `PageProps`/`LayoutProps` los genera Next en `.next/types`, que no está en git — en una máquina limpia (la CI) `tsc` solo fallaba |
-| `npm test` | **Vitest**, 147 tests de la lógica pura: periodos, fechas, validaciones, formato, cálculos del dashboard, estadísticas, Inicio, Reservar, Planes y Mi perfil del cliente, quién marca asistencia, actividad de reservas (`src/**/*.test.ts`) |
-| `npm run test:db` | **pgTAP**, 226 tests de las reglas de la BASE con Supabase local encendido (`supabase/tests/reglas_test.sql`): solapes de instructora, aforo, borrar vs cancelar, y qué ve y hace cada rol (sin sesión, cuenta sin perfil, Administración, cliente) |
+| `npm run typecheck` | TypeScript. Corre `next typegen` antes de `tsc`: `PageProps`/`LayoutProps` los genera Next en `.next/types`, que no está en git — en una máquina limpia (la CI) `tsc` solo fallaba |
+| `npm test` | **Vitest**, 153 tests de la lógica pura: periodos, fechas, validaciones, formato, cálculos del dashboard, estadísticas, Inicio, Reservar, Planes y Mi perfil del cliente, quién marca asistencia, actividad de reservas (`src/**/*.test.ts`) |
+| `npm run test:db` | **pgTAP**, 230 tests de las reglas de la BASE con Supabase local encendido (`supabase/tests/reglas_test.sql`): solapes de instructora, aforo, borrar vs cancelar, y qué ve y hace cada rol (sin sesión, cuenta sin perfil, Administración, cliente) |
 
 - **CI** (`.github/workflows/ci.yml`): en cada push y pull request a `main`,
   dos trabajos en paralelo — *web* (lint, tipos, Vitest, build) y *base*
@@ -98,23 +98,23 @@ CTA principal: **"Reservar mi clase"** → `/registro`.
   `CNAME www → fba548c7f1a96306.vercel-dns-017.com`, sin `AAAA` (el que había
   mandaba parte de las visitas IPv6 a la web vieja). No tiene correo (sin MX).
   La web vieja no se sube a ningún hosting: el estudio solo conserva el nombre.
-- ⚠️ La URL de Vercel https://reforme-studio-pilates.vercel.app sigue
+- La URL de Vercel https://reforme-studio-pilates.vercel.app sigue
   funcionando. Las otras dos (`…-git-main-…` y la del hash) están tras la *Deployment
   Protection* de Vercel y **piden iniciar sesión** — en el móvil no hay sesión, así
   que parecen rotas. Se desactivaría en Settings → Deployment Protection.
 - La web pública es estática (`○ Static`). **`/admin` y `/login` son dinámicas**
   desde que hay auth (oct 2026): leen la sesión en cookies. Vercel lo sirve igual,
   no hace falta un contenedor tipo Railway.
-- ⚠️ **Variables de entorno**: ver la tabla de §7. Sin las dos `NEXT_PUBLIC_…`
+- **Variables de entorno**: ver la tabla de §7. Sin las dos `NEXT_PUBLIC_…`
   `/admin` da 500; sin `SUPABASE_SERVICE_ROLE_KEY` fallan el alta de miembros, las contraseñas temporales y el registro.
 - Para ver en el móvil sin desplegar: `npx next dev -H 0.0.0.0` y abrir
   `http://<IP-del-PC>:3000`.
-- ⚠️ **Supabase local usa los puertos 443xx, no los 543xx de fábrica** (oct
+- **Supabase local usa los puertos 443xx, no los 543xx de fábrica** (oct
   2026): tras un reinicio, Windows reservó todo el rango 54008–54807 para
   Hyper-V/WSL (`netsh interface ipv4 show excludedportrange protocol=tcp`) y
   Supabase no arrancaba o arrancaba sin publicar el puerto. Cambiado en
   `supabase/config.toml` (API 44321, BD 44322, Studio 44323, correo 44324…).
-  ⚠️ Quien tenga `.env.local` con `127.0.0.1:54321` tiene que pasarlo a 44321.
+  Quien tenga `.env.local` con `127.0.0.1:54321` tiene que pasarlo a 44321.
 - **Supabase local con Docker** (WSL2 + Docker Desktop, instalados oct 2026):
   `npx supabase start`. Pasos y gotchas en `docs/BASE_DE_DATOS.md` → «Entorno
   local». Docker es **solo para desarrollo**: la web sigue en Vercel y la BD en
@@ -160,7 +160,7 @@ Auditoría de las 17 pantallas a 390 y 1440 px con **axe** (WCAG 2 A/AA),
 desbordes, tamaño de objetivos táctiles y errores de consola. Resultado
 final: **0 violaciones, 0 desbordes, un `<h1>` por página**. Lo que se cambió:
 
-- ⚠️ **Contraste de los tokens de texto** (afecta a toda la web):
+- **Contraste de los tokens de texto** (afecta a toda la web):
   - `verde-300` #7d9a8b → **#5c7567** (3,05 → 5,0:1 sobre blanco).
   - Nuevo **`dorado-tinta` #82673c** para TEXTO dorado sobre claro (5,3:1).
     `dorado-dark` se queda como está porque también es el fondo hover de los
@@ -196,7 +196,7 @@ En `src/components/`:
   del 82% que entra desde la derecha** (elegido por el usuario), con scrim oscurecido, ✕ de
   cierre explícita, fondo arena claro, enlaces Cormorant y pie con redes + teléfono. Cierra
   con ✕, scrim, `Escape` o al pasar a escritorio.
-  ⚠️ **Gotcha resuelto:** el scrim y el drawer van como **hermanos del `<header>`** (fragmento
+  **Gotcha resuelto:** el scrim y el drawer van como **hermanos del `<header>`** (fragmento
   `<>…</>`), NO dentro de él. El header usa `backdrop-blur` al scrollear, y un `backdrop-filter`
   convierte al ancestro en bloque contenedor de sus hijos `fixed` → si están dentro, el drawer
   se encoge/rompe al abrir con la página scrolleada. Mantener fuera.
@@ -237,12 +237,12 @@ En `src/components/`:
   - El orden es el del **día de trabajo**, no el alfabético: Clases va detrás de
     Usuarios porque las dos son la operación diaria; Planes y Finanzas se miran
     de vez en cuando.
-  - ⚠️ **Clases usa un RELOJ y no un calendario**: el calendario ya es el icono
+  - **Clases usa un RELOJ y no un calendario**: el calendario ya es el icono
     de Planes (por la vigencia). Dos secciones vecinas con el mismo dibujo se
     eligen mal, y en móvil las pastillas se leen de reojo.
 - `admin/campos/` — **el juego de campos de formulario del panel**, nacido con el
   alta de cliente: `CampoTexto`, `CampoSelect`, `CampoCheck`, `Seccion` y
-  `estilos.ts` (clases + `idsDeCampo()`/`describedBy()`). ⚠️ **No reutiliza
+  `estilos.ts` (clases + `idsDeCampo()`/`describedBy()`). **No reutiliza
   `auth/TextField.tsx`**: ese lo usan `/login` y `/registro`, así que tocarlo para
   meter select, casillas y `ref` sería tocar la web pública por un formulario del
   panel — la misma razón por la que `/admin` no usa Navbar ni Footer. Además su
@@ -268,7 +268,7 @@ En `src/components/`:
   de píxeles reales que `GroupedBars`.
 - `admin/charts/`: `LineChart.tsx`, `GroupedBars.tsx`, `Donut.tsx` (clientes) y
   `HBars.tsx` (servidor: sin interacción, los valores ya van escritos).
-  ⚠️ **Gotcha resuelto:** `LineChart` y `GroupedBars` dibujan en **píxeles
+  **Gotcha resuelto:** `LineChart` y `GroupedBars` dibujan en **píxeles
   reales** (miden el contenedor con `ResizeObserver`, alto fijo por tramo de
   ancho, fuente de 11px). Con el `viewBox` fijo + `w-full` que tenían antes, el
   SVG se estiraba con el contenedor: en una tarjeta a ancho completo el factor
@@ -288,7 +288,51 @@ En `src/components/`:
 ## 6. Páginas
 
 - Landing [`src/app/page.tsx`](../src/app/page.tsx): hero + El estudio +
-  Experiencia (3 pilares) + CTA membresía + Ubicación (mapa embed).
+  Experiencia (3 pilares) + **Planes** + CTA membresía + Ubicación (mapa embed).
+  - **Botón flotante de WhatsApp** (dic 2026, decisión del usuario;
+    `components/BotonWhatsApp.tsx`), abajo a la derecha, solo en la portada:
+    círculo verde de marca, icono dorado (`icons/IconoWhatsApp.tsx`,
+    compartido con el pie) y aro dorado fino; con ratón asoma «¿Dudas?
+    Escríbenos». Abre el chat con «Hola, tengo una duda sobre Reforme Studio
+    Pilates.». **No se ve sobre el hero** (`data-hero`; ya tiene sus
+    botones) **ni con el pie en pantalla** (ahí están las redes, y en el
+    móvil se le pondría encima): IntersectionObserver, y oculto va `inert`.
+    `z-40`, debajo del navbar y del cajón. Sin rebotes ni pulsos.
+  - **Planes** (dic 2026, decisión del usuario): `id="planes"`, enlace en el
+    menú. Pestañas Mat · Reformer · Fusión (`PestanasModalidad`, compartidas
+    con `/mi-cuenta/planes`) y en cada una un **carrusel**
+    (`components/planes/CarruselPlanes.tsx`): en el móvil se desliza con el
+    dedo y asoma la siguiente; en escritorio, flechas, arrastre con ratón
+    (que no abre el enlace de debajo) y puntos. Si caben todas (3 en `lg`),
+    sin flechas ni puntos.
+    **Avanza solo cada 5 s** (decisión del usuario; `AVANCE_MS`) y al final
+    vuelve a la primera. Se desliza con una animación propia (rAF, ~0,9 s,
+    arranca y frena despacio; sin imán mientras dura), no con el `smooth`
+    del navegador. Se para con el ratón encima, con el foco dentro y 5 s
+    tras tocarlo, arrastrarlo o usar flechas y puntos; no corre fuera de
+    pantalla, con la pestaña oculta ni con `prefers-reduced-motion`.
+    **Sin botón de pausa** (se puso y el usuario lo quitó: «sobra»).
+    **Tocar la tarjeta que asoma cortada la trae a la vista** (dic 2026,
+    decisión del usuario: no todo el mundo sabe que se desliza), también
+    sobre su «Adquirir»: no abre nada hasta que está entera. Con teclado no
+    se intercepta. `aria-live` en `off` mientras avanza. El destacado va primero en el DOM, no con `order`,
+    para que puntos y flechas cuenten igual que se ve. La pista lleva
+    `data-lenis-prevent-horizontal`: el gesto lateral es suyo, no de Lenis.
+  - La tarjeta es la del área de cliente (`TarjetaPlanCliente`), y el precio,
+    la oferta y el mensaje salen de **`aTarjetaPlan()`**
+    (`lib/cliente/planes.ts`), la misma que usa `/mi-cuenta/planes`.
+    «Adquirir» abre WhatsApp: «Hola, me interesa el plan Origen de Mat (8 de
+    Mat, $260.000). ¿Me ayudas a activarlo?». Si corre la campaña de
+    apertura, los planes que entran salen con su precio de apertura (quien
+    mira la portada no ha comprado nada).
+  - **Sin sesión no se lee la tabla `planes`** (y da «permission denied»,
+    no vacío). La portada los pide a **`planes_publicos()`** (migración
+    `20261209120000`, `security definer`, EXECUTE a `anon`): solo los que se
+    venden y lo que pinta la tarjeta. `lib/planesPublicos.ts` va sin cookies
+    (la portada sigue `○`, 1 min) y **no lanza**: sin variables o con la
+    base caída, la sección no se pinta. Cambiar un plan revalida `/`
+    (`revalidarPlanes()`). El mapeo fila → plan vive en
+    `lib/admin/planesVenta.ts` (`aPlanALaVenta`), para el panel y la portada.
   - **Hero:** logo oficial + eyebrow + titular + párrafo + 2 CTAs, y nada más. Se
     quitaron los highlights (Grupos reducidos · Reformer premium · Acompañamiento
     personalizado) porque **repetían los 3 pilares** de más abajo y saturaban el
@@ -297,7 +341,7 @@ En `src/components/`:
     reformestudiopilates.com y recortado a su caja opaca → 554×328). El PNG viene
     con el trazo en verde sobre fondo transparente, así que se pinta en blanco con
     `filter: brightness(0) invert(1)` — igual que hace su web.
-    ⚠️ **Gotcha:** ese filtro va **inline**, no con utilidades Tailwind: `filter` es
+    **Gotcha:** ese filtro va **inline**, no con utilidades Tailwind: `filter` es
     una sola propiedad CSS y `brightness-0 invert` no se combinaba con el
     `drop-shadow-[...]` arbitrario → el logo salía verde sobre verde, invisible.
     Móvil: centrado encabezando el
@@ -320,10 +364,10 @@ En `src/components/`:
 
 ### Panel administrativo (`/admin`)
 
-> ⚠️ **Desde oct 2026 el panel lee y guarda en Supabase**, salvo la agenda de
+> **Desde oct 2026 el panel lee y guarda en Supabase**, salvo la agenda de
 > Clases. Muchas notas de esta sección son de julio, cuando todo salía de
 > `mock.ts`: se conservan como historia de cada decisión, y cada pantalla
-> lleva al principio un recuadro ✅ con lo que cambió. **La foto actual está
+> lleva al principio un recuadro con lo que cambió. **La foto actual está
 > en §7.**
 
 - Secciones: **Dashboard**, **Usuarios**, **Clases**, **Planes** y
@@ -332,7 +376,7 @@ En `src/components/`:
   cabecera fija + pastillas con scroll horizontal en móvil. **No usa el Navbar ni
   el Footer públicos**: son dos productos distintos, y aquí los efectos
   (grano, parallax, smooth scroll) estorbarían.
-  - ⚠️ **`AppSidebar` es verde de marca (`bg-verde`) con `HeroFX`** (motas
+  - **`AppSidebar` es verde de marca (`bg-verde`) con `HeroFX`** (motas
     doradas, `goteo={false}`). Estuvo un tiempo en blanco y se devolvió al verde
     en jul 2026 (decisión del usuario: «utiliza más el color verde»). Es la
     única superficie del panel que está **siempre** en pantalla, así que es
@@ -340,11 +384,11 @@ En `src/components/`:
     datos, que se quedan blancas. El canvas va a `-z-10` con `isolate` en el
     `<aside>`, **no envolviendo a los hijos**: envolverlos rompería el
     `flex-col` y el `flex-1` del `<nav>`. Mismo montaje que `Card` con `fx`.
-  - La lateral es `lg:sticky lg:top-0 lg:h-[100svh]`. ⚠️ El **alto explícito no
+  - La lateral es `lg:sticky lg:top-0 lg:h-[100svh]`. El **alto explícito no
     es opcional**: como hijo flex, el `stretch` por defecto la haría tan alta como
     toda la página y `sticky` no tendría recorrido por el que pegarse — se quedaba
     quieta y desaparecía al bajar.
-  - La columna de contenido lleva **`min-w-0`**. ⚠️ Tampoco es cosmético: un hijo
+  - La columna de contenido lleva **`min-w-0`**. Tampoco es cosmético: un hijo
     flex tiene `min-width: auto` y no se encoge por debajo de su contenido, así
     que una rejilla ancha la desbordaría y el `ResizeObserver` de los gráficos
     mediría un ancho inflado → volvería el bug del estiramiento.
@@ -352,20 +396,20 @@ En `src/components/`:
     (`components/admin/secciones.tsx`) que pinta la navegación: así el menú y el
     título no se pueden desincronizar. Por eso `SeccionPendiente` ya no lleva
     `titulo` — salían dos encabezados iguales, uno encima de otro.
-  - ⚠️ **La cuenta vive en la BARRA LATERAL, no en la cabecera** (decisión del
+  - **La cuenta vive en la BARRA LATERAL, no en la cabecera** (decisión del
     usuario, 18 oct 2026): iniciales + nombre + rol **encima de las secciones**,
     y el bloque es un enlace a **Configuración → Mi perfil**. En el pie, solo
     «Ver web pública». Antes era una pastilla dorada con desplegable
     (`MenuCuenta.tsx`) en la esquina de la topbar; se borró. En móvil se ve al
     abrir el cajón.
-    - ⚠️ **«Cambiar contraseña» y «Cerrar sesión» viven en Configuración → Mi
+    - **«Cambiar contraseña» y «Cerrar sesión» viven en Configuración → Mi
       perfil** (`configuracion/MiPerfil.tsx`), que tiene CADA rol. Estuvieron
       un momento en el pie de la barra y el usuario los quiso allí.
-    - ⚠️ **La campana VOLVIÓ el 21 nov 2026, con otro contenido**: ahora
+    - **La campana VOLVIÓ el 21 nov 2026, con otro contenido**: ahora
       avisa de reservas, cancelaciones y cambios, y va en la barra lateral
       bajo la cuenta, no en la cabecera. Ver «Actividad de reservas». Lo que
       sigue es la campana vieja.
-    - ⚠️ **Sin campana de avisos** (misma decisión): `Campana.tsx`,
+    - **Sin campana de avisos** (misma decisión): `Campana.tsx`,
       `getNotificaciones()`, el tipo `Notificacion` y `mock.ts` (solo guardaba
       sus dos avisos de ejemplo) se borraron. Las membresías por vencer ya
       salen en el dashboard («Por vencer · 7 días»). Además, la campana
@@ -375,7 +419,7 @@ En `src/components/`:
       no un enlace: un GET que cierra sesión lo dispararía cualquier precarga.
     - El usuario sale de **`getUsuarioActual()`** (`queries.ts`). Se resuelve
       en el **layout, que es servidor**, y baja como prop a `AppSidebar`.
-    - ⚠️ **La topbar tiene dos caras** (decisión del usuario, 18 oct 2026):
+    - **La topbar tiene dos caras** (decisión del usuario, 18 oct 2026):
       en **móvil** es una barra de marca **verde con las motas** de la
       lateral (`HeroFX`, sin goteo): ☰ sin borde a la izquierda y el logo
       (24 px) a la derecha. Sin «Volver», sin «Panel administrativo» ni
@@ -385,7 +429,7 @@ En `src/components/`:
       - Se probó quitar la barra de escritorio y poner en cada página un
         título con descripción (al estilo de JainSportBox); el usuario se
         arrepintió y se volvió a esta. No repetirlo sin preguntar.
-      - ⚠️ Gotchas: `hidden` + `inline-flex` en la misma clase base → gana
+      - Gotchas: `hidden` + `inline-flex` en la misma clase base → gana
         `inline-flex` y el botón no se oculta; el `display` va en cada botón,
         no en la constante `BOTON`. Y el bloque del título es `sr-only`
         ENTERO en móvil (no solo el `<h1>`): si ocupara su hueco vacío, el
@@ -421,14 +465,14 @@ Y fuera de `admin/`, porque no es solo del panel:
   `edad`, `hoyLocalIso`, `normalizarTelefonoPegado`, `esMovilCO`. Aquí dejaron de
   estar duplicadas la regex de correo (estaba inline en `/registro`) y
   `normalizar`/`soloDigitos` (estaban dentro de `PanelUsuarios`).
-  ⚠️ **`hoyLocalIso()` no usa `toISOString()`**: da UTC, y en Colombia (UTC−5) a
+  **`hoyLocalIso()` no usa `toISOString()`**: da UTC, y en Colombia (UTC−5) a
   partir de las 19:00 devolvería ya mañana. Y **`edad()` compara mes y día**, no
   milisegundos partidos por 365,25, que falla con los bisiestos justo el día del
   cumpleaños.
 
 **Gráficos — SVG propio, sin dependencias** (`components/admin/charts/`):
 `LineChart` (cruceta + tooltip), `GroupedBars`, `Donut`, `HBars`.
-- ⚠️ **Gotcha:** los gráficos son componentes de cliente y las páginas de
+- **Gotcha:** los gráficos son componentes de cliente y las páginas de
   servidor. React **no deja pasar funciones** por esa frontera → no se les pasa un
   formateador, sino el **nombre** del formato (`FormatoValor`) y lo resuelven
   dentro. Mismo motivo por el que `Donut` no acumula ángulos en una variable
@@ -436,7 +480,7 @@ Y fuera de `admin/`, porque no es solo del panel:
 - Cada gráfico va dentro de `ChartCard`, que incluye **tabla de datos** en un
   `<details>`. No es opcional: ver la nota de contraste abajo.
 
-> ✅ **Desde oct 2026 el dashboard es una COPIA del de JainSportBox**
+> **Desde oct 2026 el dashboard es una COPIA del de JainSportBox**
 > (`../JainSportBox/frontend/src/views/DashboardView.vue` + `SesionesPanel` +
 > `BloqueCard`), con los colores de Reforme: el rojo de Jain es el dorado, el
 > negro el verde de marca y el gris el verde grisáceo. Decisión del usuario:
@@ -459,15 +503,15 @@ Y fuera de `admin/`, porque no es solo del panel:
 >   y las clases del día seleccionado**, desplegables con quién reservó y un
 >   buscador por nombre (`AgendaReservas`). Deja ir al mes anterior y al
 >   siguiente: solo viaja ese tramo de la agenda.
-> - ⚠️ **Son RESERVAS, no asistencias**: Reforme no registra quién viene.
-> - ⚠️ **Participación cuenta solo ACTIVOS que reservaron.** El mostrador puede
+> - **Son RESERVAS, no asistencias**: Reforme no registra quién viene.
+> - **Participación cuenta solo ACTIVOS que reservaron.** El mostrador puede
 >   apuntar a alguien sin plan vigente (con aviso), y contarlo daba «125 %».
 > - **Promedio diario** divide entre días CON clases: un domingo cerrado no es
 >   un día con cero reservas.
 > - Sin la pestaña «Enviados» de Jain (no hay tabla donde guardarlo; decisión
 >   del usuario). La persona sigue en la lista hasta que renueve.
-> - ⚠️ **Sin dinero**, como Jain: vive en Finanzas. El dashboard es igual para
->   los tres roles. ⚠️ La gráfica de **ingresos frente a gastos por mes no
+> - **Sin dinero**, como Jain: vive en Finanzas. El dashboard es igual para
+>   los tres roles. La gráfica de **ingresos frente a gastos por mes no
 >   está en NINGUNA pantalla**: se mudó un momento a Finanzas y el usuario la
 >   quiso fuera («gráficas feas sin sentido»). No volver a ponerla.
 > - WhatsApp (`lib/admin/whatsapp.ts`): abre el chat con el mensaje escrito,
@@ -476,11 +520,11 @@ Y fuera de `admin/`, porque no es solo del panel:
 > - Copiado también lo que tiene de menos: los botones de las listas miden
 >   ~28px como en Jain, por debajo de los 44px del resto del panel.
 > - La tabla de la gráfica va `sr-only`: Jain no la enseña, pero el gráfico
->   no puede quedarse sin texto para quien no lo ve. ⚠️ **El `sr-only` va en un
+>   no puede quedarse sin texto para quien no lo ve. **El `sr-only` va en un
 >   `<div>` que envuelve la tabla, nunca en la `<table>`**: una tabla no
 >   respeta el alto de 1px y, en posición absoluta, estiraba la página ~300px
 >   de vacío por debajo del dashboard (lo vio el usuario al hacer scroll).
-> - ⚠️ **Gotcha de pruebas**: en `next dev`, entrar por `127.0.0.1` en vez de
+> - **Gotcha de pruebas**: en `next dev`, entrar por `127.0.0.1` en vez de
 >   `localhost` bloquea los recursos de desarrollo y la página NO se hidrata
 >   (pestañas muertas, gráficas a 720px). No es un fallo del código.
 
@@ -491,7 +535,7 @@ módulos que ya existían** — nada de buscador, campana, feed de actividad ni
 agenda: no hay datos para eso y no se inventan. (El **avatar sí llegó después**,
 pero como menú de cuenta en la cabecera, no como bloque del dashboard: ver
 `MenuCuenta` más arriba.)
-- Rejilla única `grid-cols-1 md:grid-cols-6 xl:grid-cols-12`. ⚠️ **12 columnas
+- Rejilla única `grid-cols-1 md:grid-cols-6 xl:grid-cols-12`. **12 columnas
   solo en `xl`, saltándose `lg` a propósito:** en `lg` ya está la lateral de 256px
   y al contenido le quedan ~700px — el tramo más estrecho de todo el escritorio.
   Doce columnas ahí darían tarjetas de 55px, así que `lg` hereda el reparto de `md`.
@@ -508,17 +552,17 @@ pero como menú de cuenta en la cabecera, no como bloque del dashboard: ver
 - **No usar `grid-flow-dense`:** reordena visualmente sin reordenar el DOM y rompe
   el orden de tabulación.
 
-> ✅ **El Dashboard lee de Supabase desde oct 2026** (paso 5). Una sola ida a
+> **El Dashboard lee de Supabase desde oct 2026** (paso 5). Una sola ida a
 > la base (`getDatosDashboard()` en `queries.ts`) y el cálculo en funciones
 > puras (`lib/admin/dashboard.ts`). Verificado tarjeta por tarjeta contra un
 > cálculo SQL independiente. Lo que cambió respecto a lo que se describe
 > abajo (que es de la época del mock):
-> - ⚠️ **Las tarjetas de dinero son solo para Administración** (ingresos,
+> - **Las tarjetas de dinero son solo para Administración** (ingresos,
 >   utilidad, ingresos por plan, cómo pagan, vista contable). RLS no da gastos
 >   a Recepción ni pagos a Instructora y las consultas devuelven vacío, no
 >   error: sin el filtro saldrían cifras falseadas. Sin ellas, renovación y
 >   altas/bajas se reparten la fila a medias.
-> - ⚠️ **«Clientes activos» = membresía vigente** (inactivos incluidos). Antes
+> - **«Clientes activos» = membresía vigente** (inactivos incluidos). Antes
 >   contaba «Activa + Por vencer» y el texto de debajo hablaba de inactivos que
 >   no estaban dentro. Ahora se compara con hace 30 días, porque «vigente» se
 >   sabe para cualquier fecha y la inactividad no.
@@ -535,7 +579,7 @@ pero como menú de cuenta en la cabecera, no como bloque del dashboard: ver
 >   uniría meses no consecutivos.
 > - Con todo a cero, donut y barras enseñan un texto en vez de dividir por
 >   cero (`HBars` además acota su máximo a ≥ 1).
-> - ⚠️ **«Reservas por día de la semana» sigue en `mock.ts`** (no hay tabla de
+> - **«Reservas por día de la semana» sigue en `mock.ts`** (no hay tabla de
 >   clases, paso 9) y lleva la pastilla **«▲ Datos de ejemplo»**: con el resto
 >   del dashboard real, callarlo haría pasar por verdad reservas inventadas.
 > - La **campana** cuenta las membresías por vencer de la base, con la misma
@@ -556,20 +600,20 @@ pero como menú de cuenta en la cabecera, no como bloque del dashboard: ver
 
 **«Reservas por día de la semana»** (jul 2026, a petición del usuario) —
 `getReservasPorDiaSemana()`:
-- ⚠️ **Agrupa por día de la semana, NO por fecha.** Un lunes suelto no dice
+- **Agrupa por día de la semana, NO por fecha.** Un lunes suelto no dice
   nada; catorce lunes sí. Responde a «¿qué días llena el estudio?», que es lo
   que decide dónde añadir clases y dónde quitarlas — y es la primera pregunta
   del dashboard que no es de plata.
-- ⚠️ **Son RESERVAS, no asistencias verificadas.** No existe el registro de
+- **Son RESERVAS, no asistencias verificadas.** No existe el registro de
   quién apareció: `Clase.reservas` es cuánta gente apartó cupo. El título lo
   dice con esa palabra a propósito. **Esta es la tarjeta donde entrará la
   asistencia como segunda serie** el día que el registro exista, y es lo que
   hará visible el «reserva y no viene», hoy invisible.
-- ⚠️ **Solo cuenta clases ya pasadas** (`fecha < hoy`, la misma frontera que
+- **Solo cuenta clases ya pasadas** (`fecha < hoy`, la misma frontera que
   `Finalizada`) **y no canceladas**. Con las futuras dentro, el reparto
   mezclaría lo ocurrido con lo que aún puede cambiar, y los días que caen más
   adelante en la ventana saldrían flojos solo por estar más lejos.
-- ⚠️ **Salen los siete días aunque el domingo sea cero.** El hueco es
+- **Salen los siete días aunque el domingo sea cero.** El hueco es
   información —el estudio cierra— y quitarlo haría que la gráfica dijera que la
   semana tiene seis días. En la tabla, su ocupación es «—» y no «0 %»: sin
   clases la pregunta no aplica. Mismo criterio que el margen de Finanzas con
@@ -588,10 +632,10 @@ pero como menú de cuenta en la cabecera, no como bloque del dashboard: ver
 
 Dos cambios en `GroupedBars` para poder reutilizarlo aquí, los dos compatibles
 con la llamada que ya existía:
-- ⚠️ **`categoria` (por defecto `"mes"`) parametriza el nombre accesible.**
+- **`categoria` (por defecto `"mes"`) parametriza el nombre accesible.**
   Estaba escrito «por mes» a fuego dentro del `aria-label`: quien usa lector de
   pantalla habría oído «Reservas por mes» sobre un eje de lunes a domingo.
-- ⚠️ **Con UNA sola serie la leyenda desaparece.** No hay nada que distinguir de
+- **Con UNA sola serie la leyenda desaparece.** No hay nada que distinguir de
   nada, y una leyenda de un elemento solo repite el título de la tarjeta. El
   nombre de la serie no se pierde: sigue en el tooltip y en el `aria-label`.
 
@@ -607,7 +651,7 @@ con la llamada que ya existía:
   sobre si la acción se registró. La web pública (landing, `AuthShell`,
   `Footer`) mantiene el goteo.
 - **Las tarjetas encienden el borde en dorado** al `hover` y al
-  `focus-within` (para quien navega con teclado). ⚠️ El grosor extra lo pone un
+  `focus-within` (para quien navega con teclado). El grosor extra lo pone un
   **`ring`, no un `border-2`**: cambiar el ancho del borde en hover desplazaría
   1px todo el contenido y se vería como un temblor. Por eso la transición es
   `transition-[border-color,box-shadow]` y no `transition-colors`.
@@ -615,7 +659,7 @@ con la llamada que ya existía:
   llevan además `sheen`: la estela diagonal `.card-sheen` de la web pública. Son
   las únicas tarjetas sin tooltip ni contenido que se salga del marco, así que
   son las únicas donde se puede recortar con `overflow-hidden` sin romper nada.
-- ⚠️ **Lenis (`SmoothScroll`) está DESACTIVADO en `/admin`.** No es solo criterio:
+- **Lenis (`SmoothScroll`) está DESACTIVADO en `/admin`.** No es solo criterio:
   era un **bug**. Lenis cachea la altura desplazable, y los `<details>` de «Ver
   datos en tabla» hacen crecer la página al abrirse; Lenis no se enteraba y
   dejaba el tope de scroll en la altura vieja, así que **no se podía bajar a ver
@@ -625,7 +669,7 @@ con la llamada que ya existía:
 - **`Card` con `fx`** monta `HeroFX` (motas, estela y goteo de la web pública)
   dentro de la tarjeta. Solo en tono `oscuro`: sobre fondo claro el dorado no se
   ve, y en las tarjetas de datos competiría con el hover de los gráficos.
-  ⚠️ El canvas va **detrás del texto con `isolate` + `-z-10`**, no envolviendo
+  El canvas va **detrás del texto con `isolate` + `-z-10`**, no envolviendo
   los hijos: envolverlos rompería los `flex-col`, `mt-auto` y `self-start` que
   las tarjetas reciben desde fuera.
 - **Sombras: `--shadow-card`, no `shadow-soft`.** La web pública se queda con
@@ -639,11 +683,11 @@ con la llamada que ya existía:
   grande lo dice `detalle` ("Jul 2026 · frente a Jun").
   - Desplegable con **atajos** (12 · 6 · 3 meses) y **rango exacto**
     (`desde` / `hasta` con `<select>` agrupados por año con `<optgroup>`).
-  - ⚠️ **Una sola fuente de verdad: el par `[desde, hasta]`.** Los atajos no son
+  - **Una sola fuente de verdad: el par `[desde, hasta]`.** Los atajos no son
     un modo aparte, solo escriben ese par — así es imposible que el atajo diga
     una cosa y el rango explícito otra. La etiqueta del botón muestra siempre lo
     que se está viendo (`12 meses` o `Ago 25 – Jul 26`), nunca "Personalizado".
-  - ⚠️ **Los rangos imposibles no se validan: no se pueden elegir.** Cada
+  - **Los rangos imposibles no se validan: no se pueden elegir.** Cada
     `<select>` solo ofrece los meses que respetan el mínimo de 2 puntos, así que
     no hay ningún mensaje de error que mostrar ni estado inválido que gestionar.
   - Va **superpuesto** (`absolute`) en la esquina superior derecha de la
@@ -670,7 +714,7 @@ con la llamada que ya existía:
   cifra de cabecera), «Pagos vencidos por antigüedad» y el aviso de datos de
   ejemplo. **Movidos a `/admin/finanzas`:** «Ingresos frente a gastos» y «Gastos
   por categoría» — son detalle contable, no resumen de negocio.
-- ⚠️ **Ya no hay ningún aviso en pantalla de que las cifras son inventadas.** Se
+- **Ya no hay ningún aviso en pantalla de que las cifras son inventadas.** Se
   quitó por decisión del usuario. Sigue siendo verdad: todo sale de `mock.ts`.
 
 #### Usuarios (`/admin/usuarios`) — construido jul 2026
@@ -678,7 +722,7 @@ con la llamada que ya existía:
 Listado de personas del estudio, con su ficha individual
 (`/admin/usuarios/[id]`).
 
-> ✅ **Los CLIENTES leen de Supabase desde oct 2026** (vista
+> **Los CLIENTES leen de Supabase desde oct 2026** (vista
 > `clientes_vigentes`, 20 de ejemplo): listado, ficha, pastillas de recuento y
 > el aviso de duplicados del alta. **El Equipo sigue en `mock.ts`**, y el
 > dashboard también (paso 5 del plan): hasta entonces sus cifras no coinciden
@@ -714,7 +758,7 @@ Listado de personas del estudio, con su ficha individual
     como una fila de datos sin sentido. Quien navega con lector recibe la
     información por los **`md:sr-only`** de cada fila, adosados al dato («Vence
     25 jul»). Por eso esos prefijos son `sr-only` y no `hidden`.
-  - ⚠️ **`rejilla.ts` declara la plantilla de columnas en un solo sitio** y la
+  - **`rejilla.ts` declara la plantilla de columnas en un solo sitio** y la
     consumen cabecera y filas. Cabecera y fila son rejillas **independientes** —
     no comparten contexto de tamaño como las celdas de una `<table>` —, así que
     **ninguna columna puede ser `auto`**: cada una mediría su propio contenido y
@@ -723,7 +767,7 @@ Listado de personas del estudio, con su ficha individual
     pastilla «▲ Por vencer»; `5rem` = «25 jul»; `6rem` = «5 feb 2024»).
     Corolario: **las filas ya no fijan el ancho de su celda de fecha** — lo hace
     la columna.
-  - ⚠️ **La columna «Desde» usa `fechaCompacta()`, no `fecha(iso, true)`.** `es-CO`
+  - **La columna «Desde» usa `fechaCompacta()`, no `fecha(iso, true)`.** `es-CO`
     compone la fecha larga como «5 **de** feb **de** 2024», casi el doble de
     ancho, y era lo que desbordaba la columna. `fechaCompacta` la reconstruye
     desde `formatToParts` descartando los `literal` — no con
@@ -732,18 +776,18 @@ Listado de personas del estudio, con su ficha individual
     `letter-spacing: 0.32em` desborda las columnas estrechas como «Vence».
 - **Filas amplias con avatar** (`min-h-[72px]`), no tabla densa ni rejilla de
   tarjetas. La densidad la aporta la paginación (12 por página), no el
-  apretujamiento. ⚠️ **Un solo DOM para móvil y escritorio**: la fila es un grid
+  apretujamiento. **Un solo DOM para móvil y escritorio**: la fila es un grid
   que cambia de plantilla (`md:contents` en los bloques internos), no dos
   versiones con `hidden`/`md:block` — duplicar el marcado duplicaría el
   contenido para los lectores de pantalla.
 - **La fila entera es un `<Link>`**, no una fila con un botón dentro: evita
   interactivos anidados y da un objetivo táctil enorme en móvil.
-- ⚠️ **La tarjeta del listado va con `resalte={false}`** (decisión del usuario):
+- **La tarjeta del listado va con `resalte={false}`** (decisión del usuario):
   es la única `Card` del panel que no enciende el borde en dorado al hover.
   Ocupa casi toda la pantalla y el cursor está siempre dentro, así que no
   señalaba nada — solo enmarcaba la página entera en dorado. `Card` estrena esa
   prop, `true` por defecto: el resto del panel no cambia.
-- ⚠️ **La paginación NO pinta números en móvil**, solo `‹ 4 / 10 ›`. El motivo es
+- **La paginación NO pinta números en móvil**, solo `‹ 4 / 10 ›`. El motivo es
   aritmético, no estético: con 10 páginas son **nueve objetivos táctiles de 44px
   = ~430px**, y un móvil tiene 375 — se desbordaba con scroll horizontal. No se
   arregla apretando los botones, porque 44px es el mínimo táctil del panel; se
@@ -751,7 +795,7 @@ Listado de personas del estudio, con su ficha individual
   37–48 de 118» de al lado ya dice dónde estás. En `sm` y arriba vuelven los
   números (`hidden sm:flex`), y ahí van apretados a propósito (`gap-0.5`,
   `px-2`): con nueve botones, cada 4px de más son 36px de fila.
-- ⚠️ **La tira de números tiene SIEMPRE el mismo ancho: 7 ranuras fijas**
+- **La tira de números tiene SIEMPRE el mismo ancho: 7 ranuras fijas**
   (`RANURAS` en `Paginacion.tsx`). Antes crecía y encogía al cambiar de página
   —en la 1 salían 5 huecos (`1 2 … 10`) y en la 3 salían 7 (`1 2 3 4 … 10`)—, y
   como la barra alinea a la derecha, los botones **se desplazaban bajo el cursor
@@ -765,19 +809,19 @@ Listado de personas del estudio, con su ficha individual
   - Los botones de número llevan **`border border-transparent` siempre** y solo
     cambian de color al hover: encender un borde que antes no ocupaba sitio
     movería la tira 1px. Misma regla que las tarjetas y las pestañas.
-  - ⚠️ **Se evaluó y se DESCARTÓ un selector de filas por página (12/24/48)**
+  - **Se evaluó y se DESCARTÓ un selector de filas por página (12/24/48)**
     para acortar la tira (decisión del usuario). El problema nunca fue la
     longitud, sino que la tira cambiaba de tamaño; con las ranuras fijas, un
     control más que mantener no aporta nada. `POR_PAGINA = 12` sigue siendo una
     constante.
-- ⚠️ **`CLIENTES` (en `mock.ts`) es ahora la fuente de verdad** de lo que ya
+- **`CLIENTES` (en `mock.ts`) es ahora la fuente de verdad** de lo que ya
   pintaba el dashboard: `MEMBRESIAS_POR_VENCER` y los dos recuentos de `RESUMEN`
   **se derivan** de él. Si fueran listas aparte, el dashboard y Usuarios
   acabarían diciendo cosas distintas. Verificado: el dashboard sigue en 94
   activos, 12 inactivos y $1.400.000 / 5 clientes por vencer.
-- ⚠️ **`HOY = "2026-07-25"` es una constante**, no `Date.now()`: el panel se
+- **`HOY = "2026-07-25"` es una constante**, no `Date.now()`: el panel se
   renderiza en servidor y los días restantes cambiarían en cada build.
-- ⚠️ **«Activa» en el listado (87) no es «Clientes activos» del dashboard (94).**
+- **«Activa» en el listado (87) no es «Clientes activos» del dashboard (94).**
   El dashboard cuenta `Activa + Por vencer` — un cliente que vence el viernes
   sigue siendo cliente —, mientras la pastilla es el estado exacto para poder
   filtrar por él, y las cinco tienen que sumar 118. Es deliberado, pero es la
@@ -793,7 +837,7 @@ Listado de personas del estudio, con su ficha individual
   ahora `identificacion`, y **la fila muestra `C.C. 1.045.678.912` en vez del
   correo** — un resultado de búsqueda que no muestra lo que buscaste no se puede
   verificar de un vistazo. El correo pasa a la ficha `[id]`.
-  - ⚠️ **La cédula se guarda en crudo (solo dígitos) y los puntos los pone
+  - **La cédula se guarda en crudo (solo dígitos) y los puntos los pone
     `documento()` al pintar.** Si se guardara formateada, buscar «1045» no
     encontraría a «1.045.678.912». `documento()` agrupa con regex y **no** con
     `Intl`: un documento es una cadena de dígitos, no una cantidad — pasarlo por
@@ -808,7 +852,7 @@ Listado de personas del estudio, con su ficha individual
 - **Búsqueda sin tildes y sin `debounce`**: normaliza con `NFD` +
   `\p{Diacritic}` (quien escribe «Gutierrez» en el móvil espera a «Gutiérrez») y
   no hay petición que ahorrar — filtra un array en memoria.
-- ⚠️ **Cualquier cambio de filtro vuelve a la página 1**, y la página se acota al
+- **Cualquier cambio de filtro vuelve a la página 1**, y la página se acota al
   vuelo con `Math.min(pagina, totalPaginas)`, **no con un `useEffect`**: así no
   hay un render intermedio pintando una página que ya no existe.
 - **Sin `HeroFX` y sin goteo**, como el resto del panel: es una pantalla de
@@ -818,11 +862,11 @@ Listado de personas del estudio, con su ficha individual
   (`.control-sheen`), **no un relleno de fondo** (decisión del usuario, que
   descartó el relleno beige que se probó antes). Lo llevan pestañas, pastillas de
   estado, «Nuevo cliente» y paginación.
-  - ⚠️ **No es `.card-sheen` reutilizado: 0,55 s frente a 1,3 y 0,28 de opacidad
+  - **No es `.card-sheen` reutilizado: 0,55 s frente a 1,3 y 0,28 de opacidad
     frente a 0,22.** Es cuestión de tamaño: una pastilla mide ~100px, y a 1,3 s el
     barrido se arrastraría mucho después de haber movido el cursor; en tan poco
     recorrido, en cambio, un dorado más tenue no se llega a ver.
-  - ⚠️ **El dash NO basta como respuesta al hover: es un gesto que pasa y se va,
+  - **El dash NO basta como respuesta al hover: es un gesto que pasa y se va,
     no un estado.** Las pestañas Clientes/Equipo eran solo texto sin borde y no
     se leían como controles (feedback del usuario: «pasa muy rápido y no se
     bordea ni se preselecciona»). Ahora la pestaña inactiva lleva **borde
@@ -837,7 +881,7 @@ Listado de personas del estudio, con su ficha individual
     control de 120-160px el recorrido es más largo y a 0,55 s el barrido termina
     antes de que el ojo lo registre; las pastillas y la paginación, más
     pequeñas, se quedan en 0,55 s.
-  - ⚠️ **El disparador `.control-fx` va en el propio control, no en un `.group`
+  - **El disparador `.control-fx` va en el propio control, no en un `.group`
     ancestro.** Con el grupo, pasar por *cualquier* pastilla barrería las cinco.
   - `:hover` y **`:focus-visible`**, no `:focus`: al pulsar con el ratón el botón
     también recibe foco y el barrido saltaría dos veces por un solo clic.
@@ -845,12 +889,12 @@ Listado de personas del estudio, con su ficha individual
     dorado un dorado al 28 % no se ve, y ya está señalado por su relleno) ni en
     las flechas de paginación deshabilitadas (barrer algo que no hace nada dice
     lo contrario de lo que pasa).
-  - ⚠️ **Los `<select>` son la excepción y no pueden llevarlo:** un `<select>`
+  - **Los `<select>` son la excepción y no pueden llevarlo:** un `<select>`
     nativo solo admite `<option>` como hijos, así que no hay dónde colgar el
     `<span>`. Se quedan con el borde dorado. No se cambia por un desplegable
     propio a propósito — ver más arriba por qué el nativo se eligió.
   - Apagado por `prefers-reduced-motion`, junto a `.card-sheen` y `.btn-sheen`.
-- ⚠️ **El estado seleccionado es `bg-dorado text-verde-900`, el mismo que la
+- **El estado seleccionado es `bg-dorado text-verde-900`, el mismo que la
   sección activa de `AdminNav`** (decisión del usuario), en las tres cosas que se
   pueden seleccionar: pestaña, pastilla de filtro y página actual. Antes era
   `bg-verde text-arena`.
@@ -859,7 +903,7 @@ Listado de personas del estudio, con su ficha individual
     encima (motas doradas + profundidad radial), no por el color.
   - Las tres van juntas: si la página actual siguiera en verde, en la misma
     pantalla habría dos idiomas para «esto es lo seleccionado».
-  - ⚠️ **El recuento de la pastilla activa pasó de `dorado-light` a `verde-900`
+  - **El recuento de la pastilla activa pasó de `dorado-light` a `verde-900`
     sólido.** Sobre dorado, `dorado-light` desaparece; y `verde-900/70` cae a
     ~3,3:1, por debajo del 4,5 de AA para texto pequeño. Sólido da los **5,47:1**
     documentados en la nota de accesibilidad. La jerarquía la marca el tamaño.
@@ -875,28 +919,28 @@ Listado de personas del estudio, con su ficha individual
     de pestaña y descargar dos veces. Mismo patrón que el selector de periodo del
     dashboard: `absolute` para no empujar la fila de pestañas al abrirse, cierre
     al pulsar fuera y con `Escape`, y el foco vuelve al botón al cerrar.
-  - ⚠️ **Marcar los dos da DOS archivos, no uno.** Clientes y Equipo tienen
+  - **Marcar los dos da DOS archivos, no uno.** Clientes y Equipo tienen
     columnas distintas (plan y vencimiento frente a rol y clases por semana): en
     la misma hoja, la mitad de las celdas quedarían vacías y no se podría ordenar
     ni sumar. Son dos tablas. El menú **lo avisa antes** de descargar: dos
     archivos donde esperabas uno parece un fallo si nadie lo dice.
-  - ⚠️ **Los recuentos van en las etiquetas de las casillas** («Clientes 118»).
+  - **Los recuentos van en las etiquetas de las casillas** («Clientes 118»).
     No es decoración: los filtros de estado y plan **se ocultan** en la pestaña de
     Equipo pero siguen puestos, así que se puede exportar Clientes con un filtro
     que no está a la vista. El número es lo que evita la sorpresa.
-  - ⚠️ **Exporta la lista filtrada completa, no la página visible.** Si filtras
+  - **Exporta la lista filtrada completa, no la página visible.** Si filtras
     «Por vencer» esperas los 7, no los 7 de la página 1; y exporta el filtro y no
     la base entera porque, si no, los filtros no servirían para sacar datos.
-  - ⚠️ **El separador es `;`, no `,`.** Excel en español lee la coma como
+  - **El separador es `;`, no `,`.** Excel en español lee la coma como
     separador decimal: con `,` el archivo abre entero apelotonado en la columna A.
-  - ⚠️ **El BOM `﻿` no es opcional.** Sin él, Excel en Windows abre el CSV
+  - **El BOM `﻿` no es opcional.** Sin él, Excel en Windows abre el CSV
     con la codificación del sistema y «Gutiérrez» sale «GutiÃ©rrez». En este
     listado los tildes son la mayoría, no un caso raro.
   - **Las fechas van en ISO y los importes sin `$` ni comillas**: así Excel los
     entiende como fecha y como número. Formateados serían texto y no se podrían
     ordenar ni sumar. Solo se entrecomilla lo que puede romper la fila
     (`"`, `;`, salto de línea), doblando las comillas internas.
-  - ⚠️ Dos detalles de la descarga, los dos por el caso de **dos archivos
+  - Dos detalles de la descarga, los dos por el caso de **dos archivos
     seguidos**: el `<a>` se **inserta en el DOM** antes de pulsarlo (uno suelto en
     memoria no dispara la descarga en todos los navegadores) y
     `URL.revokeObjectURL` va **diferido 1 s**, no en el mismo tick que el
@@ -915,23 +959,23 @@ Listado de personas del estudio, con su ficha individual
   deshabilitado de verdad no recibe foco, así que nadie llegaría a leer el porqué
   en el `role="status"`. Ese aviso va **en su propia línea** bajo la fila: en la
   esquina no le queda ancho y al aparecer empujaría las pestañas.
-- ⚠️ **`Card` no acepta atributos ARIA arbitrarios** (sus props son `tono`,
+- **`Card` no acepta atributos ARIA arbitrarios** (sus props son `tono`,
   `densidad`, `fx`, `sheen`, `resalte`, `as`, `className`, `id`). El
   `role="tabpanel"` va en
   un `<div>` que la envuelve, en vez de abrir su API por un solo uso.
 
 #### Alta de cliente (`/admin/usuarios/nuevo`) — construido jul 2026
 
-> ✅ **GUARDA en Supabase desde oct 2026** (paso 6). Lo que sigue en esta
+> **GUARDA en Supabase desde oct 2026** (paso 6). Lo que sigue en esta
 > sección sobre «no guarda», `FichaAlta` y la descarga en CSV es historia: se
 > sustituyó así —
-> - Server action **`crearCliente`** (`lib/admin/acciones.ts`). ⚠️ **Vuelve a
+> - Server action **`crearCliente`** (`lib/admin/acciones.ts`). **Vuelve a
 >   validar todo y comprueba el rol**: una server action es un endpoint
 >   público y se puede llamar sin el formulario. La minoría de edad la decide
 >   con la fecha del servidor. RLS (`es_mostrador()`) lo vuelve a impedir.
-> - ⚠️ **Teléfonos en dígitos crudos.** El formulario los formateaba
+> - **Teléfonos en dígitos crudos.** El formulario los formateaba
 >   («+57 320…») para el CSV; la base solo acepta `^3\d{9}$` y los rechazaba.
-> - ⚠️ **Documento repetido lo frena la BASE** (`unique`), no solo el aviso del
+> - **Documento repetido lo frena la BASE** (`unique`), no solo el aviso del
 >   formulario: ese usa la lista de cuando se abrió la página, y otra
 >   recepcionista pudo dar de alta a la misma persona entre medias. El error
 >   (`23505`) vuelve al campo y al resumen. Probado con dos pestañas.
@@ -946,16 +990,16 @@ Listado de personas del estudio, con su ficha individual
 >   `revalidatePath` de `/admin/usuarios` y `/admin`.
 > - **Se borraron `csvFicha` y `FichaAlta`**: la descarga era el apaño de
 >   cuando no se guardaba.
-> - ⚠️ **Instructora**: la página le dice que el alta es de recepción ANTES del
+> - **Instructora**: la página le dice que el alta es de recepción ANTES del
 >   formulario, no tras rellenar catorce campos.
-> - ✅ **Asignar plan y cobrar** existe desde oct 2026: ver «Asignar plan y
+> - **Asignar plan y cobrar** existe desde oct 2026: ver «Asignar plan y
 >   cobrar» más abajo.
 
 Primera pantalla de **captura** de datos del panel. Antes de esto no había ni un
 formulario en `/admin`, ni utilidad de validación, ni componente de campo que
 sirviera: además de la página, funda el vocabulario de formularios del panel.
 
-- ⚠️ **El formulario NO produce un `Cliente`, produce una `FichaAlta`.** Un
+- **El formulario NO produce un `Cliente`, produce una `FichaAlta`.** Un
   `Cliente` exige plan, estado, vencimiento e importe, y **el alta no pregunta por
   el plan** (decisión del usuario: se asigna después). Como además no hay backend
   ni mutador, nada de esto entra en `CLIENTES`, así que **no hace falta tocar
@@ -965,28 +1009,28 @@ sirviera: además de la página, funda el vocabulario de formularios del panel.
 - **La minoría de edad se DERIVA de la fecha de nacimiento, no se pregunta.** No
   hay casilla «¿es menor?»: el bloque del acudiente aparece solo. Misma doctrina
   que «los rangos imposibles no se validan, no se pueden elegir».
-  - ⚠️ `esMenor` es **`boolean | null`**. Mientras no se sepa la fecha de hoy la
+  - `esMenor` es **`boolean | null`**. Mientras no se sepa la fecha de hoy la
     edad es **desconocida**, no «mayor»: nunca se afirma que alguien es adulto
     desde un valor que aún no se tiene.
-  - ⚠️ **Al corregir la fecha de menor a adulto se BORRAN los errores del
+  - **Al corregir la fecha de menor a adulto se BORRAN los errores del
     acudiente.** Si no, quedarían huérfanos y bloquearían el envío desde campos
     que ya no están en pantalla. Los *valores* se conservan por si la corrección
     fue el error.
-- ⚠️ **`hoy` se obtiene con `useSyncExternalStore`, no en el render ni con
+- **`hoy` se obtiene con `useSyncExternalStore`, no en el render ni con
   `useEffect`.** La ruta es `○ Static`: aunque el componente sea de cliente se
   prerenderiza en el build, así que un `new Date()` en el cuerpo quedaría
   congelado con la fecha del build → desajuste de hidratación y un `max` de
   calendario que envejece sin redesplegar. Un `useEffect` + `setState` lo
   arreglaría, pero **el lint de React 19 lo prohíbe** (renders en cascada) y
   además da un render intermedio.
-- ⚠️ **`hoyLocalIso()` no usa `toISOString()`.** `toISOString` da UTC y Colombia
+- **`hoyLocalIso()` no usa `toISOString()`.** `toISOString` da UTC y Colombia
   va a UTC−5: a partir de las 19:00 devolvería ya mañana, el calendario dejaría
   elegir el día siguiente y la edad saldría corrida. Se construye con los getters
   locales. Es el mismo tipo de bug que `format.ts` ya evita con `timeZone: "UTC"`.
 - **`edad()` compara mes y día**, no milisegundos partidos por 365,25: con la
   división, quien cumple años hoy sale de 17 por los bisiestos. La regla es la
   legal: **cumplir 18 hoy ya es ser mayor de edad.**
-- ⚠️ **Nunca `type="number"` en documento ni teléfono**, aunque sean numéricos:
+- **Nunca `type="number"` en documento ni teléfono**, aunque sean numéricos:
   admite `e`/`+`/`-`, **ignora `maxLength`**, pierde ceros iniciales, tiene flechas
   y devuelve cadena vacía cuando su contenido es inválido. Va `type="text"` +
   `inputMode="numeric"` + `pattern="\d*"` + **filtrado a dígitos en el
@@ -996,7 +1040,7 @@ sirviera: además de la página, funda el vocabulario de formularios del panel.
   - **Pegar «+57 320 907 8814» funciona**: `normalizarTelefonoPegado` quita el
     `57` sobrante. Sin eso saldrían 12 dígitos y un error incomprensible justo
     después de pegar un teléfono correcto.
-  - ⚠️ **El estado guarda dígitos crudos, sin formato.** Formatear dentro de un
+  - **El estado guarda dígitos crudos, sin formato.** Formatear dentro de un
     input controlado descoloca el cursor al editar por el medio. El formato va en
     el eco de debajo (`documento()`) y al guardar (`telefonoCO()`).
 - **Lo mismo al revés en los NOMBRES: `sinDigitos()` los filtra al teclear**, en
@@ -1005,7 +1049,7 @@ sirviera: además de la página, funda el vocabulario de formularios del panel.
   emergencia no validaba nada y se guardaba con dígitos — era un fallo. Al
   filtrar, el mensaje «el nombre no lleva números» pasó a ser **código muerto y
   se borró**: no hay forma de llegar a ese estado.
-- ⚠️ **Documento repetido = ERROR que bloquea. Nombre repetido = AVISO que no
+- **Documento repetido = ERROR que bloquea. Nombre repetido = AVISO que no
   bloquea.** No es una incoherencia: dos clientes con la misma cédula son la
   misma persona metida dos veces, pero **dos personas distintas sí pueden
   llamarse igual** —en Florencia habrá más de una María Rodríguez—, así que
@@ -1018,12 +1062,12 @@ sirviera: además de la página, funda el vocabulario de formularios del panel.
   campo tiene contenido** (tabular por un campo vacío que ibas a rellenar luego no
   debe castigarte); el envío valida todo. Una sola función `errorDe()` para los
   tres momentos, así el mensaje del blur y el del envío no pueden diferir.
-- ⚠️ **Al fallar el envío el foco va al RESUMEN de errores, no al primer campo
+- **Al fallar el envío el foco va al RESUMEN de errores, no al primer campo
   inválido.** Enfocar el primer campo esconde cuántos problemas hay: arreglas
   uno, envías, aparece otro — tortura por goteo con catorce campos.
   `ResumenErrores` es `role="alert"` + `tabIndex={-1}`, y sus ítems son botones
   que llevan a cada campo.
-- ⚠️ **`role="alert"` existe UNA sola vez**, en el resumen. Cinco a la vez, uno
+- **`role="alert"` existe UNA sola vez**, en el resumen. Cinco a la vez, uno
   por campo, son un grito ininteligible en un lector de pantalla; los campos se
   comunican con `aria-describedby` + `aria-invalid`.
 - **`aria-describedby` no existía en NINGÚN sitio del proyecto** antes de esto: el
@@ -1040,7 +1084,7 @@ sirviera: además de la página, funda el vocabulario de formularios del panel.
   una vez.** Copiando, editar después el contacto de emergencia dejaría el dato
   del acudiente obsoleto en silencio. Solo se guarda el valor *propio*; el
   efectivo se calcula en cada render. Misma doctrina que el par `[desde, hasta]`.
-  - ⚠️ Los campos espejados van **`readOnly`, no `disabled`**: un campo
+  - Los campos espejados van **`readOnly`, no `disabled`**: un campo
     deshabilitado sale del orden de tabulación y su valor desaparece del árbol de
     accesibilidad, así que quien usa lector no podría leer qué se copió.
   - El bloque del acudiente va **después** del contacto de emergencia: los «mismo
@@ -1053,19 +1097,19 @@ sirviera: además de la página, funda el vocabulario de formularios del panel.
   acudiente (decisión del usuario, frente a pedirlos solo a los menores): un
   adulto también debe aceptarlos, y así ningún alta queda sin constancia.
   - **«términos y condiciones» es un enlace** al PDF (`URL_TERMINOS` en
-    `catalogos.ts`), en **azul** por decisión del usuario. ⚠️ Es el **único azul
+    `catalogos.ts`), en **azul** por decisión del usuario. Es el **único azul
     de todo el sitio** y rompe la paleta —los demás enlaces sobre claro usan
     `dorado-dark`—, pero tiene un argumento a favor: `dorado-dark` da **3,81:1**
     sobre blanco y **no llega al 4,5 de AA**, mientras el `blue-700` da 6,70:1.
     Si algún día se unifica, lo correcto es llevar el de `/registro` a azul, no
     este a dorado.
-  - ⚠️ **El `<a>` va DENTRO del `<label>` y aun así no marca la casilla.** El
+  - **El `<a>` va DENTRO del `<label>` y aun así no marca la casilla.** El
     estándar excluye del comportamiento de la etiqueta los clics sobre contenido
     interactivo descendiente, así que **no hace falta parar la propagación** — no
     «arreglarlo» luego.
   - `target="_blank"` y no `download`: así no se pierde un formulario a medio
     llenar, y desde el visor del PDF se puede guardar igual.
-  - ⚠️ **El PDF no existe todavía**: el enlace da 404 hasta que se deje el
+  - **El PDF no existe todavía**: el enlace da 404 hasta que se deje el
     archivo en `public/terminos-y-condiciones.pdf`. No se inventa: es un
     documento legal del estudio.
 - **Contenedor `max-w-5xl`** (1024px). Ni el `max-w-[1440px]` del resto del panel
@@ -1075,7 +1119,7 @@ sirviera: además de la página, funda el vocabulario de formularios del panel.
   ~490px. **Una `Card` por sección**, no una tarjeta con separadores, porque
   `Card` ya enciende el borde con `focus-within`: la sección que se edita se
   resalta sola.
-- ⚠️ **La rejilla es de 2 columnas pero casi todos los campos ocupan las dos.** Un
+- **La rejilla es de 2 columnas pero casi todos los campos ocupan las dos.** Un
   formulario a dos columnas de verdad rompe el recorrido vertical: al terminar el
   campo 1 el ojo no sabe si sigue por el 2 o por el 3. Solo se emparejan los
   campos que son un mismo dato (tipo y número de documento) o que se leen juntos.
@@ -1088,7 +1132,7 @@ sirviera: además de la página, funda el vocabulario de formularios del panel.
   suyos. Excepción: `bday` en la fecha, que no tiene ese riesgo.
 - **Al guardar no se guarda nada, y se dice sin eufemismos.** El panel de éxito
   ofrece **descargar la ficha en CSV** (`csvFicha`), que es la única acción real
-  posible hoy. ⚠️ `csvFicha` va en **dos columnas, campo y valor**, y **no añade
+  posible hoy. `csvFicha` va en **dos columnas, campo y valor**, y **no añade
   columnas a `csvClientes`**: una ficha de admisión tiene EPS, acudiente y
   contacto de emergencia, datos que los 118 clientes no tienen; mezclarlas dejaría
   118 filas medio vacías y rompería cualquier plantilla de Excel guardada.
@@ -1104,7 +1148,7 @@ sirviera: además de la página, funda el vocabulario de formularios del panel.
   tocar la web pública por un formulario del panel — la misma razón por la que
   `/admin` no usa Navbar ni Footer. Además su estética es la pública
   (`rounded-xl`, `bg-white/60`) y aquí manda la del panel.
-  - ⚠️ **Nada de `forwardRef`:** esto es React 19, donde `ref` es una prop normal.
+  - **Nada de `forwardRef`:** esto es React 19, donde `ref` es una prop normal.
   - El rojo de error sale de **`--color-estado-grave`**, no del `red-600` de
     Tailwind que usa la web pública: así el error habla el mismo idioma que las
     pastillas de estado del listado.
@@ -1119,25 +1163,25 @@ sirviera: además de la página, funda el vocabulario de formularios del panel.
 
 #### Clases (`/admin/clases`) — construido jul 2026
 
-> ✅ **Desde oct 2026 (paso 9) la agenda lee y GUARDA en Supabase**: tablas
+> **Desde oct 2026 (paso 9) la agenda lee y GUARDA en Supabase**: tablas
 > `clases` y `reservas` (migración `20261002120000`). Lo que sigue en esta
 > sección sobre `mock.ts`, `CLASES`, `getHoy()` y «no guarda» es historia.
-> - ⚠️ **Una instructora no puede tener dos clases a la vez, y lo impide la
+> - **Una instructora no puede tener dos clases a la vez, y lo impide la
 >   BASE** (restricción de exclusión `clases_instructora_sin_solapes`, con
 >   `btree_gist`), no solo el formulario. Rango `[)`: encadenar 07:00–07:50 y
 >   07:50–08:40 sí se puede. Las canceladas no cuentan. Si la base lo rechaza
 >   (`23P01`), el error vuelve al campo de instructora.
-> - ⚠️ **Aforo**: nunca más reservas que cupos (trigger `reservas_respetan_aforo`,
+> - **Aforo**: nunca más reservas que cupos (trigger `reservas_respetan_aforo`,
 >   que BLOQUEA la clase mientras cuenta, para que dos reservas simultáneas al
 >   último cupo no entren las dos) y el aforo no baja de las reservas hechas.
-> - ⚠️ **Una clase con reservas no se borra, se cancela** (`on delete restrict`):
+> - **Una clase con reservas no se borra, se cancela** (`on delete restrict`):
 >   se queda con sus reservas para saber a quién avisar.
 > - `reservas` ya no es un número inventado: son filas. Cada clase tiene
 >   **«Reservas» / «Quién reservó»**, con la lista; el mostrador apunta y quita
 >   gente desde ahí (aviso si el cliente no tiene plan vigente, sin bloquear).
 > - Las **instructoras salen de la tabla `equipo`**. La agenda la programa el
 >   mostrador; las instructoras la consultan sin botones.
-> - ⚠️ **«Finalizada» se decide por la HORA de Bogotá** (`horaEnBogota()`), no
+> - **«Finalizada» se decide por la HORA de Bogotá** (`horaEnBogota()`), no
 >   solo por la fecha: ya no hay `getHoy()` congelado ni prerenderizado.
 > - Viaja una ventana de 5 semanas atrás y 13 adelante (`getClases`).
 > - La tarjeta «Reservas por día de la semana» del dashboard lee estas tablas
@@ -1166,22 +1210,22 @@ nadie que reserve.
   `searchParams`** — mismo motivo que las pestañas de Usuarios: leer la URL
   volvería la página dinámica y dejaría de compilar `○ Static`. El precio es el
   mismo: un día concreto no se puede compartir por enlace.
-- ⚠️ **Los números de la tira siguen al filtro.** Si el filtro dijera 7 y el día
+- **Los números de la tira siguen al filtro.** Si el filtro dijera 7 y el día
   abierto enseñara 2, el que mentiría sería el número. Las canceladas no se
   cuentan: no van a ocurrir.
 
 **Lo que no se puede escribir:**
 
-- ⚠️ **La hora de fin NO es un campo: se calcula** (`finDe()`). Editable, inicio,
+- **La hora de fin NO es un campo: se calcula** (`finDe()`). Editable, inicio,
   duración y fin podrían contradecirse entre sí.
-- ⚠️ **El estado tampoco se guarda, se deriva** (`estadoDeClase()`) — misma
+- **El estado tampoco se guarda, se deriva** (`estadoDeClase()`) — misma
   doctrina que `estado_de_membresia()` en la base de datos. **El orden de las
   comprobaciones ES la definición**: `Cancelada` gana incluso a una fecha pasada
   (para quien la tenía reservada, lo que cuenta es que se anuló) y `Finalizada`
   gana a `Llena` (una clase de ayer no admite reservas porque terminó, no porque
   esté completa). La excepción es `cancelada`, que **sí se guarda**: que algo se
   anulara es un hecho, y hay gente a la que avisar.
-- ⚠️ **«Finalizada» se decide por FECHA, no por hora.** No hay reloj del que
+- **«Finalizada» se decide por FECHA, no por hora.** No hay reloj del que
   fiarse: `getHoy()` es una constante congelada y el panel se prerenderiza, así
   que comparar contra la hora real haría que servidor y navegador pintaran
   estados distintos. Con backend, el reloj del servidor lo afina a la hora.
@@ -1190,13 +1234,13 @@ nadie que reserve.
 
 **Lo que impide horarios imposibles:**
 
-- ⚠️ **Una instructora no puede estar en dos sitios a la vez.** Es la validación
+- **Una instructora no puede estar en dos sitios a la vez.** Es la validación
   que da sentido al módulo: al elegir fecha, hora, duración e instructora se
   busca solapamiento y, si lo hay, se dice **con qué clase choca** y no se deja
   guardar. `seSolapan()` compara **estricto en los dos extremos**: de 07:00 a
   07:50 y de 07:50 a 08:40 **no** se pisan — con `<=` nadie podría encadenar dos
   clases seguidas, que es lo que se hace todo el día.
-- ⚠️ **Ese choque se calcula EN VIVO, no al enviar**, rompiendo a propósito el
+- **Ese choque se calcula EN VIVO, no al enviar**, rompiendo a propósito el
   «premia pronto, castiga tarde» del alta de cliente: los cuatro campos que lo
   producen son desplegables, así que no hay nada a medio escribir que castigar.
   En cuanto los cuatro tienen valor, o chocan o no; esconderlo hasta pulsar
@@ -1205,7 +1249,7 @@ nadie que reserve.
   bloquea** (hacen falta dos salas, pero es legítimo). Tercera categoría del
   proyecto, la misma que «el teléfono de emergencia es el mismo del cliente».
   Se calla si hay choque: manda el que impide guardar.
-- ⚠️ **El aforo no puede bajar por debajo de las reservas ya hechas.** Esas
+- **El aforo no puede bajar por debajo de las reservas ya hechas.** Esas
   personas tienen su sitio confirmado y el sistema no puede dejarlas fuera sin
   que nadie decida a quién.
 - **Hora y duración son `<select>`, no campos numéricos**, y eso **borra una
@@ -1217,7 +1261,7 @@ nadie que reserve.
 
 **Otras decisiones:**
 
-- ⚠️ **Cancelar y eliminar NO son la misma acción**, y lo que las separa es si
+- **Cancelar y eliminar NO son la misma acción**, y lo que las separa es si
   hay alguien apuntado. Con reservas se **cancela**: el registro se queda
   marcado «Cancelada» porque hay personas a las que avisar (y el diálogo dice
   que hay que llamarlas una a una, porque el sistema no manda nada). Vacía es un
@@ -1240,7 +1284,7 @@ nadie que reserve.
 - **La barra de ocupación va `aria-hidden`**: la cifra exacta («6 / 8 reservas»)
   está justo encima. Codificar la ocupación solo con longitud dejaría fuera a
   quien no la ve — misma regla que `Variacion` y `EstadoBadge`.
-- ⚠️ **Solo se pintan DOS de los cuatro estados: «Cancelada» y «Finalizada»**
+- **Solo se pintan DOS de los cuatro estados: «Cancelada» y «Finalizada»**
   (decisión del usuario). «Programada» es lo normal y una pastilla que sale en
   todas las filas no distingue ninguna; «Llena» ya lo dice el cupo de al lado
   con todas las letras («8 / 8 reservas · Sin cupos libres»), así que la pastilla
@@ -1254,14 +1298,14 @@ nadie que reserve.
   se separa así del bloque donde está el dato; con toda la tarjeta blanca, el
   selector y las filas pesaban igual. El recorte lo hace el `overflow-hidden`
   que ya trae `Card` con `densidad="plana"`.
-  - ⚠️ El **día seleccionado no cambia**: sigue en `bg-dorado text-verde-900`,
+  - El **día seleccionado no cambia**: sigue en `bg-dorado text-verde-900`,
     el mismo par que la sección activa de la lateral y las pastillas de filtro.
     Lo que cambia es el reposo, de blanco a `verde-700/60` con texto beige.
-  - ⚠️ El recuento pasa a **`dorado-light`**: sobre verde, el `dorado-dark` se
+  - El recuento pasa a **`dorado-light`**: sobre verde, el `dorado-dark` se
     apaga hasta confundirse con el fondo. Mismo par que las tarjetas oscuras.
   - El `<input type="date">` se queda **blanco** a propósito: es un control con
     calendario nativo, y en oscuro el icono del navegador deja de verse.
-  - ⚠️ **El rótulo «Ir al día» es `sr-only`, no se borró** (decisión del
+  - **El rótulo «Ir al día» es `sr-only`, no se borró** (decisión del
     usuario: quitarlo de la vista). Visualmente competía con las flechas de
     semana y un calendario ya se reconoce solo; pero un campo sin nombre
     accesible se anuncia como «editar texto» y nadie sabe para qué sirve.
@@ -1272,36 +1316,36 @@ nadie que reserve.
   es como funciona un estudio de verdad y como acabará funcionando la tabla real.
   Ventana de dos semanas atrás (para que «Finalizada» tenga algo que enseñar) y
   tres por delante. Domingo cerrado.
-- ⚠️ **Nada usa `Math.random()`.** El panel se prerenderiza: con azar, cada build
+- **Nada usa `Math.random()`.** El panel se prerenderiza: con azar, cada build
   daría un horario distinto y el HTML del servidor no coincidiría con el del
   cliente. Lo que parece variedad (las reservas, las 4 clases anuladas) sale de
   un hash FNV-1a del id.
-- ⚠️ **Las instructoras se reparten por índice de ranura**, y eso es lo que
+- **Las instructoras se reparten por índice de ranura**, y eso es lo que
   impide generar un horario imposible: dos ranuras consecutivas nunca reciben la
   misma persona, y las únicas clases simultáneas de la plantilla —las dos de las
   18:00— están justamente en posiciones consecutivas. Sin eso, los datos de
   ejemplo contradirían la validación del propio formulario. **Verificado**: 0
   solapamientos, 0 ids repetidos, 0 reservas por encima del aforo.
-- ⚠️ **`IDS_INSTRUCTORAS` se DERIVA de `EQUIPO`**, no es una lista aparte:
+- **`IDS_INSTRUCTORAS` se DERIVA de `EQUIPO`**, no es una lista aparte:
   escrita a mano, dar de baja a alguien en Usuarios la dejaría dando clases
   aquí. Misma regla que `MEMBRESIAS_POR_VENCER` sobre `CLIENTES`.
 - **Las horas se guardan y se pintan en 24 h** (`"07:00"`). Se descartó el
   `7:00 a. m.` de `es-CO`: en una agenda que se lee en vertical, `a. m.`/`p. m.`
   ensancha la columna un 60 % para desambiguar algo que en 24 h no es ambiguo, y
   `"18:00"` se ordena alfabéticamente igual que cronológicamente.
-- ⚠️ **`TipoClase` (Reformer · Mat · Privada) es PROVISIONAL: lo tiene que
+- **`TipoClase` (Reformer · Mat · Privada) es PROVISIONAL: lo tiene que
   confirmar el estudio.** Cerrada y no texto libre por lo mismo que la EPS del
   alta: a mano, la base acumularía «Reformer», «reformer» y «Reformer grupal»
   como tres modalidades y no se podría contar por modalidad nunca.
 - **`lib/admin/horario.ts`** — funciones puras de días y horas (`aMinutos`,
-  `finDe`, `seSolapan`, `sumarDias`, `lunesDe`, `diaRelativo`…). ⚠️ `sumarDias`
+  `finDe`, `seSolapan`, `sumarDias`, `lunesDe`, `diaRelativo`…). `sumarDias`
   **se mudó aquí desde `mock.ts`**: ese archivo es el único que se tira el día
   que haya base de datos, y un ayudante de fechas que usan media docena de
   pantallas no puede irse con él. Todo opera en UTC, como `format.ts`: con los
   getters locales, `"2026-07-25"` caería en el 24 en Colombia y la semana entera
   saldría corrida.
 
-⚠️ **Tampoco guarda nada**, y las tres acciones lo dicen con un aviso `warning`.
+**Tampoco guarda nada**, y las tres acciones lo dicen con un aviso `warning`.
 
 #### Finanzas (`/admin/finanzas`) — rediseñada oct 2026, desde Supabase
 
@@ -1310,33 +1354,33 @@ otro proyecto del usuario, decisión suya): periodo arriba → cifras → de dó
 entra y a dónde se va → libro. **Solo la estructura**: su rojo, gris y letra
 muy gruesa son de un box de crossfit; aquí manda la marca.
 
-- ⚠️ **Solo Administración.** RLS solo le da `gastos` y `presupuestos` a ese
+- **Solo Administración.** RLS solo le da `gastos` y `presupuestos` a ese
   rol. Recepción vería los cobros sin los gastos y una utilidad inflada, sin
   que nada lo avisara; la página le dice que no en vez de mentirle.
-- ⚠️ **Un periodo manda en TODA la pantalla** (`SelectorPeriodo`): Este mes ·
+- **Un periodo manda en TODA la pantalla** (`SelectorPeriodo`): Este mes ·
   Mes anterior · Por mes (rejilla de 12 meses) · Rango. Es un par
   `[desde, hasta]` en `PanelFinanzas` y los atajos solo lo escriben
   (`lib/admin/periodo.ts`); qué chip va encendido se deduce del par. Meses
   futuros deshabilitados y calendarios con `min`/`max` cruzados: lo imposible
   no se elige. Al teclear una fecha el navegador se salta `min`/`max`, así que
   además se ignora lo que no cuadre.
-- ⚠️ **La comparación es con el MISMO TRAMO del mes anterior**
+- **La comparación es con el MISMO TRAMO del mes anterior**
   (`periodoAnterior`): el 1 de octubre, «este mes» es un día y se compara con
   el 1 de septiembre, no con septiembre entero (daría siempre «▼ −97 %»). Un
   mes entero se compara con el anterior entero. La etiqueta lo dice: «frente a
   1 sep 2026», no «septiembre».
-  ⚠️ **Con «Rango» NO se compara** (2 dic 2026, decisión del usuario): con
+  **Con «Rango» NO se compara** (2 dic 2026, decisión del usuario): con
   fechas libres salía «frente a 30 sep – 31 oct» y no se entendía. Utilidad,
   Ingresos y Gastos enseñan solo la cifra y, debajo, el rango elegido.
   `esRangoLibre()` (`periodo.ts`) decide, la misma que enciende el chip.
 - **Utilidad es la cifra principal** (tarjeta verde con motas); Ingresos y
   Gastos al lado. El margen se compara en **puntos**, no en % relativo.
 - **«De dónde entra»**: cobros por plan con barra de %, a ancho completo.
-- ⚠️ **«A dónde se va» (gastos frente a presupuesto) se QUITÓ** en oct 2026
+- **«A dónde se va» (gastos frente a presupuesto) se QUITÓ** en oct 2026
   por decisión del usuario, junto con `DesgloseGastos`, `getPresupuestos()` y
   el tipo `Presupuesto`. La tabla `presupuestos` sigue en la base, sin
   pantalla que la lea. No volver a ponerlo.
-- ⚠️ **«Historial de movimientos» es COPIA del de JainSportBox** (oct 2026,
+- **«Historial de movimientos» es COPIA del de JainSportBox** (oct 2026,
   decisión del usuario; `LibroMovimientos`): tabla de verdad con Fecha · Tipo
   (Ingreso/Egreso) · Concepto (con el cliente debajo, que enlaza a su ficha) ·
   Categoría · Método · Monto, y paginación numerada de 15 en 15. Los mismos
@@ -1349,27 +1393,27 @@ muy gruesa son de un box de crossfit; aquí manda la marca.
   - Lo que no copia por datos: Reforme no tiene ventas de tienda ni botón de
     borrar (los cobros no se borran por diseño). «Comprobante» abre la
     factura de los gastos que la tienen.
-  - ⚠️ El contenedor lleva `min-w-0`: sin él, la tabla ensanchaba la rejilla
+  - El contenedor lleva `min-w-0`: sin él, la tabla ensanchaba la rejilla
     hasta 800px en móvil. En móvil la tabla se desplaza dentro de su caja,
     como en Jain; la página no.
   - Categorías y métodos salen de `catalogos.ts` (`CATEGORIAS_GASTO`,
     `METODOS_PAGO`), que antes estaban escritos a mano en tres sitios.
 - **Exportar** baja lo que el libro tiene filtrado, con el importe **con
   signo** (gastos en negativo) para que `=SUMA()` dé el neto.
-- ⚠️ **Todo se calcula en el cliente** sobre los movimientos ya cargados:
+- **Todo se calcula en el cliente** sobre los movimientos ya cargados:
   cambiar de periodo es instantáneo. Cuando sean miles, `getMovimientos()`
   recibirá el rango y esto pasa al servidor.
-- ⚠️ **«Hoy» es la fecha real de Bogotá** (`hoyEnBogota()` en `horario.ts`),
+- **«Hoy» es la fecha real de Bogotá** (`hoyEnBogota()` en `horario.ts`),
   no la `getHoy()` congelada del mock. Ni `toISOString()` (UTC) ni getters
   locales: en Vercel el servidor corre en UTC.
-- ⚠️ **La base de datos estaba en UTC** y se pasó a `America/Bogota`
+- **La base de datos estaba en UTC** y se pasó a `America/Bogota`
   (migración `20261001130000`): `current_date` daba mañana desde las 19:00 de
   Colombia. Se vio aquí, con gastos de la semilla fechados en el «futuro».
-- ✅ **Registrar gasto GUARDA** (paso 7, oct 2026): server action
+- **Registrar gasto GUARDA** (paso 7, oct 2026): server action
   `registrarGasto`, solo Administración. El **comprobante** (foto o PDF,
   ≤ 3,5 MB) se sube al bucket privado `comprobantes` y se guarda su RUTA, no
   una URL (las firmadas caducan). Si el `insert` falla, el archivo se borra.
-  - ⚠️ `serverActions.bodySizeLimit: "4mb"` en `next.config.ts`: por defecto
+  - `serverActions.bodySizeLimit: "4mb"` en `next.config.ts`: por defecto
     Next corta en 1 MB y una foto de móvil pasa de eso. No más de 4: Vercel
     rechaza peticiones de más de 4,5 MB. El tamaño se avisa al ELEGIR el
     archivo, no al enviar.
@@ -1377,18 +1421,18 @@ muy gruesa son de un box de crossfit; aquí manda la marca.
     pestaña se abre ANTES del `await`: abierta después, el navegador la trata
     como ventana emergente y la bloquea.
   - Guarda `registrado_por` (quién lo registró).
-- ✅ **Corregir movimientos** (2 dic 2026, pedido del usuario): a veces un
+- **Corregir movimientos** (2 dic 2026, pedido del usuario): a veces un
   plan se vende POR FUERA con un descuento que la web no tiene, y Finanzas
   decía que entró más de lo real. En el libro, cada fila tiene **«Corregir»**
   (cobros) o **«Editar»** (gastos) → `EditarMovimiento.tsx`.
   - Cobro: importe, método, fecha y **motivo obligatorio**. Se probaron
     atajos −5/10/15/20 % y se quitaron (decisión del usuario). Lo hace la función de base
     **`corregir_cobro`** (migración `20261202120000`, solo Administración,
-    `security definer` con `coalesce(es_admin(), false)`). ⚠️ **Sigue sin
+    `security definer` con `coalesce(es_admin(), false)`). **Sigue sin
     haber política de UPDATE sobre `pagos`**: esa función es la única puerta.
   - Guarda `importe_original` (el de la PRIMERA vez), `corregido_por/_en/
     _motivo`. En el libro: el importe de antes tachado y «✎ motivo · quién».
-  - ⚠️ **La membresía se mueve lo mismo que el cobro** (`importe + diferencia`):
+  - **La membresía se mueve lo mismo que el cobro** (`importe + diferencia`):
     si solo bajara el pago, el cliente saldría «Debe $X» por el descuento.
     Una membresía con deuda vieja conserva la misma deuda.
   - **Un cobro corregido puede quedar en $0** (plan regalado; migración
@@ -1398,12 +1442,12 @@ muy gruesa son de un box de crossfit; aquí manda la marca.
   - Gasto: categoría, concepto, importe, fecha y método (RLS ya daba el
     UPDATE a Administración); el comprobante no se cambia.
   - 14 tests de base (200).
-- ✅ **Ingresos sueltos** (2 dic 2026, pedido del usuario): alguien que viene
+- **Ingresos sueltos** (2 dic 2026, pedido del usuario): alguien que viene
   a UNA clase y no tiene sentido darlo de alta. **«+ Registrar ingreso»**
   junto a «Registrar gasto» (`RegistrarIngreso.tsx`): qué se cobró (Clase
   suelta · Otro), detalle opcional («Laura · Reformer 7:00»), importe, fecha
   y método. Migración `20261202140000_ingresos_sueltos`.
-  - ⚠️ **Tabla propia `ingresos`, NO `pagos`**: un pago es siempre de un
+  - **Tabla propia `ingresos`, NO `pagos`**: un pago es siempre de un
     cliente y de él cuelgan deuda, campaña y estadísticas por cliente.
     RLS solo Administración (como `gastos`); fecha no futura
     (`pago_no_futuro`), importe > 0.
@@ -1412,7 +1456,7 @@ muy gruesa son de un box de crossfit; aquí manda la marca.
     cuentan en Estadísticas ni en clientes: no hay cliente.
   - Movimiento `tipo: "ingreso"`; acciones `registrarIngreso` /
     `editarIngreso`. 7 tests de base (207).
-- ✅ **Por cobrar** (2 dic 2026, pedido del usuario): gente que va a pagar y
+- **Por cobrar** (2 dic 2026, pedido del usuario): gente que va a pagar y
   todavía no ha pagado. **Apuntes sueltos, sin cliente** (decisión del
   usuario, frente a volver a fiar planes: los planes se siguen cobrando
   enteros). Tarjeta `PorCobrar.tsx` bajo las cifras: total, «▲ N
@@ -1420,7 +1464,7 @@ muy gruesa son de un box de crossfit; aquí manda la marca.
   importe, «Anotado el…» y «Pagará el…» (opcional; pasado el día, en ámbar).
   Acciones «Cobrado» · «Editar» · «Quitar» (segunda pulsación).
   Migración `20261202150000_por_cobrar`.
-  - ⚠️ **No suma en Ingresos ni en Utilidad** y no obedece al periodo: no es
+  - **No suma en Ingresos ni en Utilidad** y no obedece al periodo: no es
     dinero que haya entrado, y se debe hoy.
   - **«Cobrado»** = `cobrar_cuenta(cuenta, método, fecha)`: en UNA
     transacción crea el ingreso suelto («Laura Pérez · Reformer martes») y
@@ -1429,7 +1473,7 @@ muy gruesa son de un box de crossfit; aquí manda la marca.
     antes.
   - Una cuenta cobrada no se borra (RLS de delete solo con `cobrado_en`
     nulo). Solo Administración. 10 tests de base (217).
-- ⚠️ **Sin gráfica de ingresos frente a gastos por mes** (decisión del
+- **Sin gráfica de ingresos frente a gastos por mes** (decisión del
   usuario, oct 2026: «gráficas feas sin sentido»). Estuvo un momento aquí al
   salir del Dashboard y se quitó.
 
@@ -1444,7 +1488,7 @@ cliente.
 
 - Cálculos puros en `lib/admin/estadisticas.ts` (con tests), datos de
   `getDatosEstadisticas()` + `getClases()`.
-- ⚠️ **A diferencia de la demo, NO se deduce nada de los pagos.** La demo no
+- **A diferencia de la demo, NO se deduce nada de los pagos.** La demo no
   guarda el historial de membresías y reconstruye a cada cliente desde sus
   pagos; Reforme sí lo guarda (`membresias`), así que los **tramos** salen
   exactos. Misma regla que la demo: renovar hasta **30 días** tarde
@@ -1460,7 +1504,7 @@ cliente.
   que deja de media (sus pagos). Por plan: vendidos (cada membresía es una
   venta), activos hoy y % que renueva (solo vencimientos de los últimos 12
   meses con el margen ya cumplido).
-- **3. Quiénes son**: dona de **edad** de los activos. ⚠️ **Sin género**: Reforme
+- **3. Quiénes son**: dona de **edad** de los activos. **Sin género**: Reforme
   no lo pregunta en el alta ni en el registro (la demo sí). Los clientes de
   ejemplo no tienen fecha de nacimiento y salen «Sin dato».
 - **4. Clases** (propio de Reforme, la demo no tiene agenda), últimas 4 semanas
@@ -1494,7 +1538,7 @@ no), y **lo que no se usa en los 30 días se pierde**.
   clase, con saldo en esa modalidad y que **vence antes**), bloqueándola para
   que dos reservas a la vez no gasten la misma última clase. Se llama así para
   correr ANTES que `reservas_respetan_aforo` (orden alfabético).
-- ⚠️ **Sin saldo no reserva nadie, tampoco recepción** (si no, el saldo dejaría
+- **Sin saldo no reserva nadie, tampoco recepción** (si no, el saldo dejaría
   de cuadrar). Solo las cargas del sistema sin sesión (semilla, migraciones)
   pueden insertar sin ligar.
 - Cancelar = borrar la reserva → el saldo vuelve solo. Una clase **cancelada
@@ -1530,7 +1574,7 @@ quién VINO.
 - Cada reserva tiene **`asistencia`** (`Asistió` · `No vino` · NULL = sin
   marcar), con **quién la marcó y cuándo** (`asistencia_marcada_por/_en`): es
   lo que se mira si un cliente dice «yo sí vine».
-- ⚠️ **Marcar NO toca el saldo.** La clase se descontó al reservar (paso 1) y
+- **Marcar NO toca el saldo.** La clase se descontó al reservar (paso 1) y
   faltar no la devuelve: es la regla del estudio.
 - Se marca con **`marcar_asistencia(reserva, valor)`** (security definer),
   que decide todo: **mostrador o la instructora DE ESA CLASE** (las demás no
@@ -1538,7 +1582,7 @@ quién VINO.
   fin: se pasa lista durante la clase) y **no cancelada**. `null` desmarca.
 - «Asistió» mueve **`clientes.ultima_asistencia`** (solo hacia delante): la
   regla de «Inactiva» funciona ya con asistencias de verdad.
-- ⚠️ **Fallo de seguridad cazado por un test, y arreglado en la misma
+- **Fallo de seguridad cazado por un test, y arreglado en la misma
   migración**: `es_mostrador()` y `mi_cliente_id()` devuelven **NULL** (no
   false) a quien no es del equipo o no es cliente, y `if not (NULL)` NO entra
   en el `if`. Así, un cliente podía marcar su propia asistencia, y una cuenta
@@ -1558,12 +1602,12 @@ quién VINO.
   instructora que mira.
 - **Ficha del cliente → «Clases»**: sus últimas 30 reservas con su estado
   (Próxima · Asistió · No vino · Sin marcar · Clase cancelada) y «Vino a X de
-  Y clases marcadas». ⚠️ «Sin marcar» va en **neutro**, no ámbar: ahí no se
+  Y clases marcadas». «Sin marcar» va en **neutro**, no ámbar: ahí no se
   puede resolver, y todo lo anterior a oct 2026 está sin marcar.
 - El aviso de «sin plan vigente» al apuntar a alguien ya no dice «se puede
   apuntar»: desde el paso 1 la base no deja (salvo privadas).
 - 7 tests nuevos en `reglas_test.sql` (40 en total).
-- ✅ **Vino sin reservar** (2 dic 2026, pedido del usuario: «a veces la gente
+- **Vino sin reservar** (2 dic 2026, pedido del usuario: «a veces la gente
   va pero no reserva en la web y hay que descontársela»). En el diálogo de
   una clase YA EMPEZADA (también finalizada), el mostrador tiene el buscador
   **«¿Vino alguien sin reservar?» → «Descontar clase»**: cada resultado dice
@@ -1572,9 +1616,9 @@ quién VINO.
   - Lo hace **`vino_sin_reservar(clase, cliente)`** (`security definer`,
     `coalesce(es_mostrador(), false)`, EXECUTE revocado a `anon`) en una
     transacción: crea la reserva y llama a `marcar_asistencia(…, 'Asistió')`.
-    ⚠️ **El descuento es el trigger de siempre** (`reservas_descuentan_clase`):
+    **El descuento es el trigger de siempre** (`reservas_descuentan_clase`):
     no hay una segunda cuenta de saldo. Sin saldo, no entra.
-  - ⚠️ **Se salta el AFORO** (la persona ya estuvo en la clase: si 8 de 8
+  - **Se salta el AFORO** (la persona ya estuvo en la clase: si 8 de 8
     reservaron y una no vino, quien ocupó su sitio también se descuenta).
     `reserva_con_cupo()` lo permite solo con la marca de transacción
     `reforme.sin_reserva`, que pone esta función.
@@ -1595,13 +1639,13 @@ del estudio).
 - Cada clase tiene **`sala`**. Reformer y Mat van **siempre** en la suya (el
   trigger `clases_sala_y_aforo` lo fuerza, no se pregunta); la **privada** en
   la que se elija, Reformer por defecto.
-- ⚠️ **Dos clases no pueden ocupar la misma sala a la vez**, y lo impide la
+- **Dos clases no pueden ocupar la misma sala a la vez**, y lo impide la
   base (`clases_sala_sin_solapes`, exclusión `[)` como la de instructora; las
   canceladas no cuentan). Reformer y Mat a la misma hora sí: son salas
   distintas. **El aviso ámbar «se puede, pero hacen falta dos salas» del
   formulario desapareció**: en la misma sala ahora es un bloqueo, y en salas
   distintas no hay nada que avisar.
-- ⚠️ **Los cupos no pasan de la capacidad de la sala** (mismo trigger, solo al
+- **Los cupos no pasan de la capacidad de la sala** (mismo trigger, solo al
   crear o al cambiar cupos, sala o tipo: una clase antigua con más gente se
   puede seguir cancelando). `CUPOS_SUGERIDOS` de Mat bajó de 12 a 8.
 - **Formulario**: la sala ocupada se dice EN VIVO bajo «Hora de inicio» («La
@@ -1613,17 +1657,17 @@ del estudio).
   que ya tenían más gente (8 pasadas y, en producción, **una futura: 9 oct
   18:00 con 9 personas**, que se queda en 9 hasta que se toque). Copia previa
   en `../respaldo-reforme-ngjy-2026-10-08-salas/`. La semilla siembra Mat con 8.
-- 5 tests nuevos en `reglas_test.sql` (45). ⚠️ El test anula las clases de
+- 5 tests nuevos en `reglas_test.sql` (45). El test anula las clases de
   hoy y mañana dentro de su transacción: en local la semilla podía ocupar la
   sala de la clase de prueba «dentro de una hora».
 
 #### Horario semanal (`/admin/clases/horario`) — oct 2026, paso 4
 
-> ⚠️ **Esta PANTALLA ya no existe** (migración `20261015120000`, ver
+> **Esta PANTALLA ya no existe** (migración `20261015120000`, ver
 > «Clases semanales desde la agenda»): la ruta redirige a la agenda. La
 > tabla `horario_semanal` y el relleno automático siguen debajo.
 >
-> ✅ **Desde la migración `20261010120000_agenda_automatica` ya no hay
+> **Desde la migración `20261010120000_agenda_automatica` ya no hay
 > «Generar clases»**: la agenda sigue al horario sola (ver «Clases más
 > intuitivas» justo debajo). Lo que se cuenta aquí de `generar_clases` y del
 > diálogo es historia; la tabla, la pantalla de franjas y «Copiar este día a…»
@@ -1641,7 +1685,7 @@ del 8 oct 2026): **lunes a viernes 07, 08, 09, 10 · pausa · 15, 16, 17, 18 y
 - **Pantalla** (botón «Horario semanal» en la agenda): pestañas por día con
   cuántas clases tiene cada uno, y por cada hora las dos salas con
   «+ Añadir» / «Se da» y la instructora. Cada cambio se guarda al momento.
-  ⚠️ Una instructora que ya da en la otra sala a esa hora sale
+  Una instructora que ya da en la otra sala a esa hora sale
   **deshabilitada** («· en la otra sala»): si no, «Generar» se saltaría la
   segunda clase sin decir por qué. «Copiar este día a…» (L–V marcados de
   entrada) copia hora por hora; las horas que el otro día no tiene (el
@@ -1649,14 +1693,14 @@ del 8 oct 2026): **lunes a viernes 07, 08, 09, 10 · pausa · 15, 16, 17, 18 y
 - **«Generar clases»** (desde · 1, 2, 4, 8 o 12 semanas) llama a
   `generar_clases(desde, hasta)`: solo franjas encendidas **con
   instructora**, nada en el pasado (ni horas de hoy que ya empezaron), como
-  mucho 3 meses. ⚠️ `on conflict do nothing` sobre las restricciones de
+  mucho 3 meses. `on conflict do nothing` sobre las restricciones de
   **exclusión** (sala e instructora): lo que ya está en la agenda no se
   repite, así que **se puede generar otra vez sin miedo**. Antes de pulsar
   anuncia cuántas saldrán; después dice creadas · ya estaban · sin
   instructora. Los cupos salen de la capacidad de la sala.
 - `copiar_dia_horario(desde, días)`. Las dos funciones, `security invoker`
   con `coalesce(es_mostrador(), false)` y EXECUTE revocado a `anon`.
-- ⚠️ La semilla vacía `equipo` con `truncate … cascade`, que **también vacía
+- La semilla vacía `equipo` con `truncate … cascade`, que **también vacía
   el horario**: por eso vuelve a sembrar las franjas al final (y en local
   enciende unas cuantas con instructora para probar).
 - **Producción (8 oct 2026)**: se **borró toda la agenda de ejemplo** (207
@@ -1675,7 +1719,7 @@ cambios, en la migración `20261010120000_agenda_automatica` y en la agenda:
   `semanas_por_delante` (4) y `agenda_generada_hasta`.
 - **`extender_agenda_interna()`** crea las clases del horario SOLO de los días
   nuevos (de `agenda_generada_hasta + 1` a hoy + 4 semanas) y mueve la marca.
-  ⚠️ Por eso **una clase borrada a mano no vuelve**. La llaman un **cron
+  Por eso **una clase borrada a mano no vuelve**. La llaman un **cron
   diario** (`pg_cron`, 08:00 UTC = 03:00 Bogotá) y la página de la agenda al
   abrirse (`extender_agenda()`, solo equipo), por si el cron fallara.
 - Cada clase generada guarda su **`franja_id`**, con un único `(franja_id,
@@ -1729,7 +1773,7 @@ aparece sin recargar), pero la pantalla no decía nada. Ahora:
 - Cada cambio confirma con un aviso lo que pasó en la agenda (`guardarFranja`
   devuelve cuántas quedan y hasta cuándo).
 
-⚠️ **Producción (7 oct 2026)**: al aplicar la migración ya había 5 franjas
+**Producción (7 oct 2026)**: al aplicar la migración ya había 5 franjas
 encendidas (L–V 07:00, Reformer, con una instructora de ejemplo) y 59 clases
 generadas con el «Generar» antiguo hasta el 29 dic, **sin `franja_id`**. Se
 enlazaron a su franja a mano (mismo día, hora, sala y duración) para que los
@@ -1758,12 +1802,12 @@ pasó al modelo del **calendario del móvil** (decisión del usuario). Migració
   repite. Lo hace `crear_clase_semanal` en UNA transacción: enciende (o crea)
   la franja con `desde` = ese día y sus `cupos`, y crea las clases hasta donde
   llega la agenda (o hasta ese día, si cae más lejos).
-  - ⚠️ **La primera clase tiene que poder crearse**; si la sala o la
+  - **La primera clase tiene que poder crearse**; si la sala o la
     instructora están ocupadas ese día, falla todo y no queda serie a medias.
     Las semanas siguientes que choquen se saltan, y el formulario lo avisa en
     ámbar ANTES de pulsar («una de las próximas semanas tiene la sala
     ocupada…»), con la agenda cargada.
-  - ⚠️ **`desde`**: sin él, crear «todos los miércoles» mirando el de la semana
+  - **`desde`**: sin él, crear «todos los miércoles» mirando el de la semana
     que viene creaba también el de esta. `crear_clases_de_horario` lo respeta.
   - La instructora es obligatoria: el estado «franja encendida sin
     instructora» ya no se puede producir desde la app.
@@ -1778,7 +1822,7 @@ pasó al modelo del **calendario del móvil** (decisión del usuario). Migració
   «Todas las próximas» (`quitar_clase_semanal`) borra las que nadie reservó
   y **cancela** las que tienen gente (antes se quedaban vivas esperando que
   alguien las cancelara una a una). Las pasadas no se tocan.
-- ⚠️ **Hoy, una hora que ya pasó no se programa** (14 nov 2026): el
+- **Hoy, una hora que ya pasó no se programa** (14 nov 2026): el
   formulario lo dice en vivo bajo «Hora de inicio» y `guardarClase` lo
   vuelve a impedir. Antes solo se bloqueaban los días pasados, y se pudo
   crear a las 12:48 una clase de las 08:00 que nació «Finalizada» y no salía
@@ -1787,7 +1831,7 @@ pasó al modelo del **calendario del móvil** (decisión del usuario). Migració
   miércoles» (`cadaSemana()` en `horario.ts`, con test: sábados, domingos).
 - Configuración: «Agenda creada por delante» pasó a **«Se puede reservar con
   antelación de»**. El número es el mismo (`semanas_por_delante`).
-- ⚠️ Las tres funciones son `security definer` con
+- Las tres funciones son `security definer` con
   `coalesce(es_mostrador(), false)` y EXECUTE revocado a `anon`.
 - 9 tests nuevos en `reglas_test.sql` (81). Arreglado por el camino: el test
   de «Agenda automática» usaba «mañana a las 07:00» y **fallaba los viernes
@@ -1796,7 +1840,7 @@ pasó al modelo del **calendario del móvil** (decisión del usuario). Migració
 - Probado en el navegador a 1280 y 390 px contra la base local: crear la
   serie (6 clases, una semana saltada por choque), cambiar todas, quitar
   todas; sin errores ni desplazamiento lateral.
-- ⚠️ `next dev` reescribe `AGENTS.md` (bloque `nextjs-agent-rules`): ese
+- `next dev` reescribe `AGENTS.md` (bloque `nextjs-agent-rules`): ese
   cambio no es de este trabajo.
 
 #### Dos instructoras por clase y sin bloqueo de horario (14 nov 2026)
@@ -1806,7 +1850,7 @@ dan **a la misma hora** y **las dos instructoras están en las dos clases**.
 Hasta aquí la base impedía que una instructora tuviera dos clases a la vez y
 cada clase llevaba una sola. Migración `20261114120000_dos_instructoras`.
 
-- ⚠️ **Se QUITÓ la restricción `clases_instructora_sin_solapes`** (decisión
+- **Se QUITÓ la restricción `clases_instructora_sin_solapes`** (decisión
   del usuario). Una instructora puede estar en Reformer y en Mat a las 7:00.
   La de **sala** (`clases_sala_sin_solapes`) sigue: dos clases en la misma
   sala a la vez no caben. El formulario dejó de calcular el «choque de
@@ -1826,7 +1870,7 @@ cada clase llevaba una sola. Migración `20261114120000_dos_instructoras`.
   (`horario.ts`) lo dice igual en la agenda, el diálogo de reservas, el
   dashboard y la ficha. En Estadísticas, una clase con dos instructoras
   **cuenta para las dos** (`ocupacionPor` admite varias claves).
-- ⚠️ **PostgREST**: `clases` tiene ahora DOS claves a `equipo`, así que todo
+- **PostgREST**: `clases` tiene ahora DOS claves a `equipo`, así que todo
   embebido lleva el nombre de la clave (`equipo!clases_instructora_id_fkey`,
   `segunda:equipo!clases_instructora2_id_fkey`). Sin él: «more than one
   relationship».
@@ -1852,11 +1896,11 @@ huecos vacíos.
   sala y siguen al filtro de instructora; los números de la tira de la semana
   siguen a los dos filtros. Pastillas con el idioma de Usuarios: la elegida
   en dorado, borde siempre presente y `ring` al hover, sin dash.
-- ⚠️ **La sala se RECUERDA por dispositivo** (`clases/useSalaRecordada.ts`,
+- **La sala se RECUERDA por dispositivo** (`clases/useSalaRecordada.ts`,
   `localStorage`): es una comodidad de quien mira, no un dato del estudio.
   `useSyncExternalStore` con «Todas» en el servidor, para no romper la
   hidratación; `try/catch` y respaldo en memoria si el navegador no deja guardar.
-- ⚠️ **«Todas» en el MÓVIL enseña solo las clases**, sin huecos, con el aviso
+- **«Todas» en el MÓVIL enseña solo las clases**, sin huecos, con el aviso
   «Elige una sala arriba para ver sus horas libres y programar». En
   escritorio, «Todas» sigue con las dos columnas y sus huecos. Todo con CSS
   (`hidden md:grid`, `md:contents`), un solo DOM, sin leer el ancho en JS.
@@ -1894,11 +1938,11 @@ del usuario: **serie con fecha de fin**. Migración `20261016120000_series_con_f
   decía «se añaden 5» y salían 4).
 - La tarjeta dice «↻ Todos los miércoles · hasta el 30 dic», y en la última
   clase, «· última de la serie» en ámbar.
-- ⚠️ **El relleno de cada noche (cron + `extender_agenda`) ya NO toca las
+- **El relleno de cada noche (cron + `extender_agenda`) ya NO toca las
   series con fin**: `crear_clases_de_horario` sin franja concreta solo crea
   franjas con `hasta` nulo (las antiguas). Así una clase quitada a mano no
   vuelve.
-- ⚠️ **Arreglo cazado por un test**: el trigger `horario_sincroniza_clases`
+- **Arreglo cazado por un test**: el trigger `horario_sincroniza_clases`
   volvía a crear las clases de la serie en CUALQUIER cambio de una franja
   encendida (p. ej. otra instructora), resucitando las quitadas a mano.
   Ahora solo crea al encenderla.
@@ -1914,7 +1958,7 @@ del usuario: **serie con fecha de fin**. Migración `20261016120000_series_con_f
 
 #### Configuración (`/admin/configuracion`) — oct 2026, paso 4
 
-Migración `20261011120000_configuracion`. ⚠️ **Desde el 18 oct 2026 la
+Migración `20261011120000_configuracion`. **Desde el 18 oct 2026 la
 página la abre todo el equipo**: arriba, **Mi perfil** (nombre, correo, rol,
 «Cambiar contraseña» y «Cerrar sesión»), para cada rol. Debajo, «Del
 estudio», solo Administración (RLS y la página: a los demás ni se les pide
@@ -1937,14 +1981,14 @@ pasó en la agenda.
   abrir devuelve las del horario (trigger `dias_cerrados_sincronizan_agenda`).
 - **Formas de pago**: **Daviplata** y **Otro** añadidas al enum
   `metodo_pago` y a `METODOS_PAGO` (y a la lista de «Asignar plan»).
-  ⚠️ La tarjeta que las listaba en Configuración **se quitó** (oct 2026,
+  La tarjeta que las listaba en Configuración **se quitó** (oct 2026,
   decisión del usuario: no se podía cambiar nada en ella).
 - **Reparto** (oct 2026, «se ven vacías y sin orden»): Reservas y Meta de
   clientes emparejadas, cada una con su campo y «Guardar» en una fila; Salas
-  a lo ancho con las dos salas lado a lado; Días cerrados debajo. ⚠️ Se
+  a lo ancho con las dos salas lado a lado; Días cerrados debajo. Se
   probó Salas como tercera columna en `xl`: era más alta y dejaba medio
   vacías a las otras dos.
-- ⚠️ **Arreglo importante que salió aquí**: Supabase tiene **`pg_safeupdate`**,
+- **Arreglo importante que salió aquí**: Supabase tiene **`pg_safeupdate`**,
   que por la API rechaza todo `UPDATE`/`DELETE` sin `WHERE`, **también dentro
   de una función**. `extender_agenda_interna` hacía `update ajustes set …` a
   secas: desde la app daba «UPDATE requires a WHERE clause» y la agenda NO se
@@ -1966,12 +2010,12 @@ Migración `20261012120000_lista_espera`.
 - Recepción la ve en el diálogo de la clase («Lista de espera · N», con
   «Quitar») y apunta gente con el mismo buscador («A la espera») cuando la
   clase está llena. La tarjeta de la agenda dice «· N en espera».
-- ⚠️ **El primero entra solo** al liberarse un cupo (alguien cancela, lo
+- **El primero entra solo** al liberarse un cupo (alguien cancela, lo
   quitan, lo mueven o sube el aforo): `promover_lista_espera`, desde los
   triggers `reservas_liberan_cupo` y `clases_aforo_libera_cupo`. Se le
   reserva y se le descuenta del plan; si no le quedan clases de esa
   modalidad, se le saca y pasa el siguiente.
-- ⚠️ **Solo si falta más que el plazo de cancelación** (Configuración): sin
+- **Solo si falta más que el plazo de cancelación** (Configuración): sin
   notificaciones todavía (paso 7), un cupo de última hora nadie lo ve a
   tiempo y le costaría la clase sin enterarse. Con notificaciones, revisar.
 - Quien consigue plaza por cualquier camino sale de la lista
@@ -1999,7 +2043,7 @@ dashboard la **meta de 60 clientes**, los **ingresos del mes** y los **pagos
 pendientes**; hasta aquí todo plan se cobraba entero al asignarlo, así que
 «pendiente» no existía.
 
-- ⚠️ **Los abonos se QUITARON el 7 nov 2026** (decisión del usuario: «siempre
+- **Los abonos se QUITARON el 7 nov 2026** (decisión del usuario: «siempre
   se debe pagar completo»): «Asignar plan / Renovar» ya no pregunta cuánto
   paga y `registrar_membresia` vuelve a tener **3 argumentos** (sin
   `p_abono`; migración `20261107120000_campana_apertura`). Una llamada con
@@ -2010,11 +2054,11 @@ pendientes**; hasta aquí todo plan se cobraba entero al asignarlo, así que
   «Queda debiendo». `registrar_membresia` tiene un 4º argumento `p_abono`
   (NULL = todo, 0 = sin pago). Se borró la versión de 3 argumentos: con el
   valor por defecto, una llamada con 3 sería ambigua.
-- ⚠️ **Lo pendiente NO se guarda**: es `membresias.importe` − la suma de sus
+- **Lo pendiente NO se guarda**: es `membresias.importe` − la suma de sus
   `pagos` (vista `membresias_pendientes`, `security_invoker`, y además
   filtrada por `es_mostrador()`: a quien no lee los pagos le llegaría todo
   como deuda).
-- ⚠️ **Un pago no pasa de lo que se debe** (trigger
+- **Un pago no pasa de lo que se debe** (trigger
   `pagos_no_superan_membresia`, que bloquea la membresía mientras suma: dos
   recepcionistas cobrando a la vez no cobran dos veces). Es `security
   definer` porque `for update` pide permiso de UPDATE en `membresias`, que
@@ -2030,7 +2074,7 @@ pendientes**; hasta aquí todo plan se cobraba entero al asignarlo, así que
     (`ajustes.meta_clientes`, 60 por defecto).
   - **Ingresos del mes** (solo Administración): cobros del 1 a hoy frente al
     mismo tramo del mes anterior, como Finanzas.
-  - ~~**Por cobrar** y la lista **«Pagos pendientes»**~~: ⚠️ **se quitaron
+  - ~~**Por cobrar** y la lista **«Pagos pendientes»**~~: **se quitaron
     del dashboard el 18 oct 2026** (decisión del usuario), junto con
     `mensajePendiente` (WhatsApp). La fila queda con Meta e Ingresos. Lo que
     debe cada cliente se sigue viendo y cobrando en su ficha
@@ -2051,7 +2095,7 @@ Pedidos del estudio en la reunión del 22 oct. Migración
 - `planes.descuento_pct` (1–90) y `descuento_hasta` (opcional, incluido). El
   **precio no se toca**: el descuento va aparte, así se enseña «antes $X» y se
   quita sin recordar el precio. Sin porcentaje no hay fecha (`check`).
-- ⚠️ **Se COBRA con descuento**: `registrar_membresia` usa
+- **Se COBRA con descuento**: `registrar_membresia` usa
   `precio_vigente(plan)` y la membresía guarda ese importe. Quitar el
   descuento después no cambia lo que debe nadie. La misma cuenta está en
   `lib/admin/descuento.ts` (para enseñar el precio antes de cobrar; manda la
@@ -2071,7 +2115,7 @@ Pedidos del estudio en la reunión del 22 oct. Migración
 **«Pocas clases · 1 o 2»** (tercera lista del dashboard, pestaña Clientes)
 - A quién le quedan 1 o 2 clases del plan vigente (Reformer + Mat), con
   **«Avisar»**: abre WhatsApp con el mensaje escrito («te queda 1 clase de tu
-  plan Origen…»). ⚠️ **No se envía solo**: mandar mensajes automáticos
+  plan Origen…»). **No se envía solo**: mandar mensajes automáticos
   necesita la API de WhatsApp Business (Meta, de pago y con número
   verificado). Mismo criterio que «Recordar» y «Felicitar».
 - Lo calcula la base: `clientes_pocas_clases(p_max)` (`security definer`,
@@ -2097,7 +2141,7 @@ Migración `20261107120000_campana_apertura`.
 - La aplica **`registrar_membresia`**; la membresía guarda `campana_id` y
   `campana_pct` (cambiar la campaña después no reescribe la historia). Un
   cliente, un cupo por campaña (índice único).
-- ⚠️ **Concurrencia**: candado `pg_advisory_xact_lock` por campaña antes de
+- **Concurrencia**: candado `pg_advisory_xact_lock` por campaña antes de
   contar, y se vuelve a leer el tramo después. Consultivo y no `for update`
   porque Recepción no tiene UPDATE sobre `campanas`. Probado con dos
   conexiones a la vez sobre el último cupo: una al 15 %, la otra a precio
@@ -2115,7 +2159,7 @@ Migración `20261107120000_campana_apertura`.
   precio», la lista de planes enseña el precio de apertura y el resumen
   cobra ese precio. (Los avisos de «Una parte» / «Nada todavía» se fueron
   con los abonos.) La regla para anunciar vive en `lib/admin/campana.ts`.
-  ⚠️ **El aviso de éxito cuenta lo que cobró la BASE**: `asignarPlan` lee
+  **El aviso de éxito cuenta lo que cobró la BASE**: `asignarPlan` lee
   `importe` y `campana_pct` de la membresía creada; si otra venta se llevó
   el último cupo del tramo, lo dice («El tramo cambió mientras se cobraba»).
   `getEstadoCampana()` en `queries.ts`. Tipos de `campanas`,
@@ -2143,14 +2187,14 @@ Migración `20261107120000_campana_apertura`.
     **`cerrada`** y su último día pasa a ayer (o a su primer día si empezó
     hoy); desde ese momento, precio normal. Las dos con segunda pulsación.
     `terminarCampana`, `eliminarCampana`.
-    ⚠️ **Gotcha (7 nov 2026)**: al principio «terminar» movía las DOS fechas
+    **Gotcha (7 nov 2026)**: al principio «terminar» movía las DOS fechas
     a ayer, y una campaña que empezó hoy caía encima de la anterior ya
     terminada → «conflicting key value violates exclusion constraint
     campanas_sin_solapes». Ahora la exclusión solo cuenta campañas no
     cerradas (`where (not cerrada)`), `estado_campana()` las ignora y
     `guardar_campana` no deja editarlas. Se puede cerrar una y abrir otra el
     mismo día. Tests de base del caso (128).
-  - ⚠️ El test de base aparta (dentro de su transacción) las campañas que
+  - El test de base aparta (dentro de su transacción) las campañas que
     haya en local: una campaña viva cambiaba lo que cobran los tests de
     descuentos de los planes. 4 tests de base nuevos (123) y 7 de Vitest.
   - Probado en el navegador a 1280 y 390 px: editar, crear una que choca
@@ -2170,7 +2214,7 @@ Migración `20261107120000_campana_apertura`.
     −15 % en tu primera membresía · Quedan 18 cupos a este precio · hasta el
     13 de nov». **No va en el hero**: el hero no
     admite más texto (§6).
-    ⚠️ La portada **sigue estática** (`○`, `revalidate = 60`: se regenera
+    La portada **sigue estática** (`○`, `revalidate = 60`: se regenera
     como mucho cada minuto) porque lee la campaña con un cliente de Supabase
     **sin cookies** (`lib/campanaPublica.ts`, `server-only`); con
     `crearClienteServidor()` se volvería dinámica. Sin variables (la CI) o
@@ -2188,7 +2232,7 @@ Migración `20261107120000_campana_apertura`.
     `estado_campana()` para el panel, el cliente y la portada.
   - Probado en el navegador a 1280 y 390 px con una clienta sin plan;
     `next build` confirma `/` como `○` con revalidación de 1 min.
-- ⚠️ **Leer la campaña no lanza** (`getEstadoCampana`, `getCampanaEnCurso`):
+- **Leer la campaña no lanza** (`getEstadoCampana`, `getCampanaEnCurso`):
   si la base falla o aún no tiene la migración, se registra y se sigue sin
   campaña. Probado quitando el permiso en local: el dashboard y la ficha se
   pintan sin ella. Configuración (`getCampanas`) sí lanza: es la pantalla de
@@ -2200,14 +2244,14 @@ Migración `20261107120000_campana_apertura`.
   pgTAP (128), `npm audit --omit=dev` (0) y `next build` con y sin
   variables de Supabase (la portada sigue `○`, 1 min).
 - **Para producción**: 1) aplicar la migración `20261107120000_campana_apertura`
-  (⚠️ la CLI local ya no tiene permisos sobre el proyecto desde que pasó a
+  (la CLI local ya no tiene permisos sobre el proyecto desde que pasó a
   la organización del estudio: `supabase login` con una cuenta de esa
   organización, `supabase migration list` para ver qué falta, y `supabase
   db push`; o pegar el archivo en el SQL Editor). 2) Push a `main` (Vercel
   despliega). 3) Crear la campaña real en Configuración. La migración va
   ANTES que la web o a la vez: con la web primero no se rompe nada (ver
   arriba), pero la tarjeta de Configuración fallaría hasta aplicarla.
-  ⚠️ **8 nov 2026 — se desplegó la web SIN la migración**: Configuración daba
+  **8 nov 2026 — se desplegó la web SIN la migración**: Configuración daba
   error 500 («Could not find the table 'public.campanas'») y la portada y el
   dashboard registraban errores (sin romperse). Se aplicó ese día con
   `supabase db push` (la CLI sí tenía permisos). Copia previa de esquema y
@@ -2228,7 +2272,7 @@ Migración `20261108150000_campana_planes`.
   base).
 - Se guardan las **exclusiones** (tabla `campana_planes_excluidos`, RLS
   como `campana_tramos`): un plan creado después entra solo.
-- ⚠️ **Regla de derecho (decisión del usuario)**: comprar un plan excluido
+- **Regla de derecho (decisión del usuario)**: comprar un plan excluido
   NO gasta la «primera membresía». Tiene derecho quien no ha tenido NUNCA
   una membresía de un plan que entre en esta campaña: puede probar con la
   clase suelta y luego inscribirse con el descuento. En la base
@@ -2256,21 +2300,39 @@ decisión del usuario («no me gusta cómo se ven»). Piezas en
 `components/cliente/planes/`, reglas en `lib/cliente/planes.ts` (con tests).
 
 - **Pestañas por modalidad** (Mat · Reformer · Fusión, decisión del usuario),
-  cada una con «desde $X» y ★ si tiene el destacado. `tablist` ARIA con
+  cada una con «desde $X» (la ★ del destacado se quitó en dic 2026, decisión del usuario). `tablist` ARIA con
   flechas. Abre en la de SU plan; si no, la del destacado.
+  **La pastilla verde de la elegida se desliza** de una pestaña a otra y
+  el panel nuevo entra con un fundido y un desliz corto desde ese lado
+  (`.cambio-pestana`, `--desde` ±24px; dic 2026, decisión del usuario:
+  «efecto smooth»). Igual en la portada. Quieto con
+  `prefers-reduced-motion`.
+- **Desde dic 2026 es el CARRUSEL de la portada** (`CarruselPlanes`;
+  decisión del usuario: una tarjeta por media pantalla era «bajar, bajar y
+  bajar»). `CatalogoPlanes` se borró. Aquí va **sin avance automático**
+  (`automatico={false}`: quien elige no quiere que se le mueva) y con
+  **`comparar`**: bajo la tarjeta, en vez de los puntos, la lista «Compara
+  los planes de Fusión» (nombre, «4 Reformer + 4 Mat · $58.750 c/u» y el
+  precio; `resumen` y `porClase` de `aTarjetaPlan`). La fila de la tarjeta
+  a la vista lleva un filete dorado y `aria-current`, y tocar otra lleva a
+  la suya. Llena el hueco que quedaba bajo la tarjeta. En `lg` caben las
+  tres y no hay ni carrusel ni lista.
 - **Tarjeta** (`TarjetaPlanCliente`): cabecera verde (degradado a
   `verde-900`) con icono por modalidad en un cuadro de SOLO borde dorado,
   fondo transparente, nombre en
   Cormorant y pastillas (oferta, «30 días de vigencia», «✓ Tu plan»); precio
-  grande en Lato (`font-cifra`) con «Antes $X» tachado y «Hasta el…» si hay
-  oferta; lo que incluye con ✓ (clases de cada tipo, precio por clase y las
+  grande en Lato (`font-cifra`), siempre en verde, con «Antes $X» tachado si
+  hay oferta (sin la fecha de fin ni precio dorado desde dic 2026, decisión
+  del usuario); lo que incluye con ✓ (clases de cada tipo, precio por clase y las
   «Características» del plan); botón **«Adquirir»** («Renovar» si es el
   suyo), que abre WhatsApp con el plan escrito.
-- **Plan destacado**: cinta «★ Plan destacado», borde dorado de 2 px, brillo
-  que cruza la cabecera (`.brillo-plan`) y resplandor dorado que respira
-  (`.plan-destacado`); quietos con `prefers-reduced-motion`. En el móvil va
-  primero; en escritorio, en su sitio por precio y algo más grande.
-  - ⚠️ **Lo marca Administración** (decisión del usuario): casilla «Plan
+- **Plan destacado**: cinta «★ Plan destacado» y brillo que cruza la
+  cabecera (`.brillo-plan`, quieto con `prefers-reduced-motion`). **Desde
+  dic 2026 (decisión del usuario) mide y se ve como los demás**: sin borde
+  dorado, sin agrandarse en escritorio, sin resplandor dorado debajo y con
+  el botón en verde (como todos, también con oferta). En el móvil va
+  primero; en escritorio, en su sitio por precio.
+  - **Lo marca Administración** (decisión del usuario): casilla «Plan
     destacado» en el formulario del plan; en su tarjeta del panel sale «☆
     Destacado en la web». **No es «El más contratado»**, que se calcula con
     los clientes y solo ve el equipo.
@@ -2278,7 +2340,7 @@ decisión del usuario («no me gusta cómo se ven»). Piezas en
     único parcial (nunca dos) y trigger `planes_un_destacado` que apaga el
     anterior al marcar otro (en la base: dos administradoras a la vez no
     dejan dos). 3 tests de base (136).
-- ⚠️ **Sin banda «Precio especial» arriba** (decisión del usuario): los
+- **Sin banda «Precio especial» arriba** (decisión del usuario): los
   descuentos de los planes se ven solo en su tarjeta. La banda de la
   campaña de apertura sí se queda (con el mismo brillo).
 - Probado a 390 y 1280 px con un destacado y un descuento puestos en LOCAL
@@ -2304,7 +2366,7 @@ Formato de «Mi perfil» de DEMO adminGym (decisión del usuario).
   repetir. Un solo «Guardar cambios» (primero los datos, luego la
   contraseña con `cambiarMiContrasena`). «Guardar» apagado sin cambios;
   «Descartar» deshace todo, también la casilla. `BotonContrasena` se borró.
-- ⚠️ **Seguridad en la BASE, no solo en la pantalla** (migración
+- **Seguridad en la BASE, no solo en la pantalla** (migración
   `20261108140000_mis_datos`): el cliente NO tiene UPDATE sobre `clientes`
   (RLS: solo el mostrador) y no se le da, porque una política de UPDATE no
   puede limitar QUÉ columnas cambia. Lo único que puede llamar es
@@ -2324,15 +2386,15 @@ Formato de «Mi perfil» de DEMO adminGym (decisión del usuario).
 - **Clientes** se cuentan sobre `clientes_vigentes` —la misma vista del
   listado de Usuarios— y **sin las vencidas**: una membresía «Inactiva»
   cuenta (está pagada, solo que la persona no viene); una vencida ya no.
-- ⚠️ **«Factura» pasó a «Cobrado 30 d»**: suma de `pagos` de los últimos 30
+- **«Factura» pasó a «Cobrado 30 d»**: suma de `pagos` de los últimos 30
   días cuya membresía es de ese plan. Antes no decía de qué periodo era. Es
   ventana móvil y no «este mes» porque el día 1 todo saldría a cero.
-- ⚠️ **Las instructoras ven «—», no «$0».** RLS no les da los pagos, y la
+- **Las instructoras ven «—», no «$0».** RLS no les da los pagos, y la
   consulta no falla: devuelve cero filas. Pintar «$0» haría creer que el plan
   no vende. La página decide por rol y ni siquiera pide los pagos.
-- ✅ **Crear, editar y eliminar GUARDAN** (paso 7, oct 2026): `guardarPlan`,
+- **Crear, editar y eliminar GUARDAN** (paso 7, oct 2026): `guardarPlan`,
   `cambiarVentaPlan` y `eliminarPlan`, solo Administración.
-  - ⚠️ **Un plan que alguien contrató alguna vez NO se puede borrar**
+  - **Un plan que alguien contrató alguna vez NO se puede borrar**
     (`membresias.plan_id ... on delete restrict`): su historial lo necesita.
     Cuenta el pasado, no solo quien lo tiene hoy. Por eso, con clientes, el
     diálogo no ofrece «Eliminar» sino **«Marcar como no se vende»**; sin
@@ -2354,7 +2416,7 @@ Formato de «Mi perfil» de DEMO adminGym (decisión del usuario).
 La pestaña Equipo lee la tabla `equipo`. Administración añade personas y
 gestiona cada una desde su fila; el resto del equipo la ve en solo lectura.
 
-> ✅ **Reglas nuevas (18 oct 2026, decisión del usuario).** Ya no existe
+> **Reglas nuevas (18 oct 2026, decisión del usuario).** Ya no existe
 > «acceso al panel» como paso aparte ni la línea «Entra al panel / Sin
 > acceso al panel» bajo el rol:
 > 1. **Crear un miembro crea su cuenta** con una contraseña temporal, que el
@@ -2368,7 +2430,7 @@ gestiona cada una desde su fila; el resto del equipo la ve en solo lectura.
 >    el servidor (`service_role`) y viaja en el JWT, así que `proxy.ts` la lee
 >    sin ir a la base y manda cualquier ruta de `/admin` o `/mi-cuenta` a
 >    **`/cambiar-contrasena`** (también `iniciarSesion`). Allí
->    `cambiarContrasenaInicial` pone la nueva, quita la marca y ⚠️ **refresca
+>    `cambiarContrasenaInicial` pone la nueva, quita la marca y **refresca
 >    la sesión**: con el JWT viejo el proxy seguiría viendo la marca y la
 >    devolvería en bucle. No pide la actual (acaba de entrar con ella). Sin
 >    migración: es metadato de Auth. La regla vive en `lib/auth/temporal.ts`.
@@ -2387,7 +2449,7 @@ gestiona cada una desde su fila; el resto del equipo la ve en solo lectura.
 >   reactivar (misma contraseña) → cliente con contraseña web → cambio
 >   obligado → `/mi-cuenta`. A 1280 y 390 px.
 
-- ⚠️ **Dos tablas unidas** (migración `20261001160000`): `equipo` (quién
+- **Dos tablas unidas** (migración `20261001160000`): `equipo` (quién
   trabaja) y `perfiles` (quién entra). `equipo.cuenta_id` apunta a la
   cuenta; entrar al panel = esa cuenta tiene fila en `perfiles`. Las cuentas
   que ya entraban sin estar en el equipo (la del dueño) se añadieron al
@@ -2396,13 +2458,13 @@ gestiona cada una desde su fila; el resto del equipo la ve en solo lectura.
   invitación por correo: el SMTP gratuito de Supabase solo llega a los
   miembros del proyecto de Supabase. El diálogo no se cierra solo hasta
   pulsar «Hecho», y no se puede cerrar mientras la acción está en vuelo.
-- ⚠️ **Necesita `SUPABASE_SERVICE_ROLE_KEY`** (solo servidor). La lee
+- **Necesita `SUPABASE_SERVICE_ROLE_KEY`** (solo servidor). La lee
   `lib/supabase/admin.ts`, que lleva `import "server-only"`: si un componente
   de cliente lo importara, la compilación falla. Sin la variable, el alta de
   miembro, las temporales y el cambio obligatorio lo dicen en vez de romperse.
 - **El rol vive en dos sitios** (`equipo.rol` y `perfiles.rol`) y se cambia
   con la función `cambiar_rol_equipo`, en una transacción.
-- ⚠️ **Nadie puede dejarse fuera a sí mismo**: sobre la propia fila no se
+- **Nadie puede dejarse fuera a sí mismo**: sobre la propia fila no se
   ofrecen rol ni desactivar («Eres tú»), y el servidor lo vuelve a impedir. Y
   el estudio **nunca se queda sin Administración**: lo comprueban la acción y
   la función de base.
@@ -2421,7 +2483,7 @@ en la transacción que lo crea) y `20261017120100_dar_de_baja`.
   reutiliza `problemaDe`). Las listas de duplicados llegan sin el propio
   cliente. Al guardar vuelve a la ficha con un aviso. La topbar titula
   «Editar datos» con «← Ficha del cliente».
-  - ⚠️ **Lo que la ficha ya tenía vacío puede seguir vacío** (fecha de
+  - **Lo que la ficha ya tenía vacío puede seguir vacío** (fecha de
     nacimiento, teléfono, EPS, emergencia): los clientes de la web y los
     antiguos no los tienen, y obligaba a rellenar cuatro campos para cambiar
     un teléfono. Si se rellenan, se validan igual. El servidor lo decide
@@ -2431,7 +2493,7 @@ en la transacción que lo crea) y `20261017120100_dar_de_baja`.
   las listas de espera. Nuevo estado **«De baja»** (–, neutro), que en la
   vista `clientes_vigentes` gana a todo; la vista añade la columna `baja` al
   final.
-  - ⚠️ La BASE impide que un cliente de baja reserve, se apunte a la espera o
+  - La BASE impide que un cliente de baja reserve, se apunte a la espera o
     compre un plan (triggers `reservas_a_cliente_activo`, `…lista_espera…`,
     `…membresias…`). `reservas_a_…` corre antes que los demás triggers de
     reservas por orden alfabético.
@@ -2465,7 +2527,7 @@ organización de `UsuarioPerfilView.vue` de JainSportBox y la marca de Reforme.
 - Los datos nuevos los trae **`getDatosPersonales(id)`** (`queries.ts`,
   tipo `DatosPersonales`): la vista `clientes_vigentes` del listado no los
   lleva.
-- ⚠️ La tarjeta de arriba **no lleva `overflow-hidden`** (solo la banda
+- La tarjeta de arriba **no lleva `overflow-hidden`** (solo la banda
   verde, para las motas): el menú «Acciones» se despliega por fuera y se
   recortaría. El menú se abre **alineado a la derecha** del botón: con los
   botones centrados, abierto hacia la derecha llegaba a 437 px en un móvil
@@ -2476,7 +2538,7 @@ organización de `UsuarioPerfilView.vue` de JainSportBox y la marca de Reforme.
   modalidad y clases, fechas, importe (el que se cobró entonces) y estado
   (● Vigente · ◇ Próximo · ○ Terminado, neutro: lo que terminó es historia,
   no alarma). Arriba, «N planes comprados · $X en total».
-  - ⚠️ **«Pagado» / «Debe $X» solo para el mostrador**: los pagos solo se
+  - **«Pagado» / «Debe $X» solo para el mostrador**: los pagos solo se
     piden con `conPagos`, porque RLS no se los da a la instructora y la
     consulta devolvería vacío (saldría «debe» de todo). Para ella, `pagado`
     va `null` y no se pinta.
@@ -2490,7 +2552,7 @@ organización de `UsuarioPerfilView.vue` de JainSportBox y la marca de Reforme.
   1280 y 390 px, sin desplazamiento lateral.
 - Pendiente: el formulario de **Editar datos** no tiene el campo Dirección
   (la conserva al guardar, pero no la deja cambiar).
-- ⚠️ **Gotcha de desarrollo**: si después de un `npm run build` el servidor de
+- **Gotcha de desarrollo**: si después de un `npm run build` el servidor de
   desarrollo da 404 en `/admin/usuarios/[id]` con un id que existe, es la
   caché: borrar `.next` y arrancar de nuevo. En producción no pasa.
 
@@ -2499,20 +2561,20 @@ organización de `UsuarioPerfilView.vue` de JainSportBox y la marca de Reforme.
 Botón **«Asignar plan»** (sin plan) o **«Renovar»** (con plan) en la cabecera
 de la ficha. Solo Administración y Recepción: a la instructora no se le enseña.
 
-- ⚠️ **Una función de base, `registrar_membresia`, en UNA transacción**
+- **Una función de base, `registrar_membresia`, en UNA transacción**
   (migración `20261001150000`): crea la membresía y el pago juntos o ninguno.
   Con dos `insert` desde la app, un fallo a medias dejaría una membresía sin
   pagar o un pago sin membresía. `security invoker`: RLS sigue mandando.
-- ⚠️ **Renovar antes de tiempo no pisa los días pagados**: la membresía nueva
+- **Renovar antes de tiempo no pisa los días pagados**: la membresía nueva
   empieza el día después de que acabe la actual; si ya venció, hoy. El pago
   es de HOY aunque la membresía empiece después (es cuándo entró el dinero).
   El precio se copia del plan. Un plan retirado no se vende ni se renueva.
 - El diálogo **anuncia antes de cobrar** empieza / vence / se cobra hoy, con el
   mismo cálculo que la función (la fuente de verdad es la base).
-- ⚠️ **EXECUTE revocado a `anon` POR NOMBRE**: Supabase lo concede a `anon` y
+- **EXECUTE revocado a `anon` POR NOMBRE**: Supabase lo concede a `anon` y
   `authenticated` directamente en cada función nueva, así que revocar a
   PUBLIC no basta. Verificado con `has_function_privilege`.
-- ⚠️ **«Inactiva» se cuenta desde la última asistencia O desde que pagó**
+- **«Inactiva» se cuenta desde la última asistencia O desde que pagó**
   (`greatest`, en la misma migración). Sin registro de asistencias, todo
   cliente nuevo salía «Inactiva» el primer día. Cambió un cliente de ejemplo
   (pagó después de su última visita): Activa 12 · Inactiva 1.
@@ -2526,7 +2588,7 @@ antes**.
 - **`/registro`** crea la cuenta y la ficha («Sin plan»), deja la sesión
   abierta y lleva a `/mi-cuenta`. Pide ahora **documento** (C.C., C.E. o
   pasaporte; los menores se dan de alta en recepción con su acudiente).
-  - ⚠️ **Una cédula que ya está en el estudio NO se enlaza a una cuenta
+  - **Una cédula que ya está en el estudio NO se enlaza a una cuenta
     nueva**: el correo no se verifica (el SMTP gratuito de Supabase solo envía
     a los miembros del proyecto), así que cualquiera podría quedarse con la
     ficha de otro. Se le dice «Ya eres cliente: pide el acceso en recepción».
@@ -2534,21 +2596,29 @@ antes**.
     no tiene sesión aún). **Sin `SUPABASE_SERVICE_ROLE_KEY` el registro dice
     que no está disponible.** Si la ficha falla, borra la cuenta.
   - El enlace «política de privacidad» (a `#`) se unió al de términos (PDF).
-  - ✅ **Desde el 17 oct 2026 pide la ficha completa, todo obligatorio**
+  - **Desde el 17 oct 2026 pide la ficha completa, todo obligatorio**
     (decisión del usuario): nombre completo (nombre y apellido), documento,
     **fecha de nacimiento**, correo, teléfono, **dirección de residencia** y
     **contacto de emergencia**. **En 3 pasos** (decisión del usuario: «que no
     se vea tan largo»): Tus datos (nombre, documento, nacimiento, teléfono,
-    dirección) → Contacto de emergencia (+ acudiente) → Tu cuenta (correo,
-    contraseña, términos). Barra de progreso no navegable; «Siguiente» valida
+    dirección) → Contacto de emergencia (+ **su EPS** + acudiente) → Tu
+    cuenta (correo, contraseña, términos).
+    - **EPS obligatoria desde dic 2026** (decisión del usuario), en el
+      paso de emergencia: es lo que preguntan al llamar a urgencias. Lista
+      cerrada de `catalogos.ts` + «Otra» con campo de texto, como el alta del
+      panel y Mi perfil. La regla está en `erroresRegistro` (el servidor la
+      vuelve a pasar): vacía → «Elige tu EPS»; «Otra» sin escribir → «Escribe
+      el nombre de tu EPS» (con el foco en el texto). Solo en la app: la base
+      no la exige, porque las fichas antiguas y las altas de recepción
+      pueden no tenerla. Barra de progreso no navegable; «Siguiente» valida
     solo el paso visible, «Crear mi cuenta» todo, y un error de un paso
     anterior (también del servidor) devuelve a ese paso con el foco puesto.
-    - ⚠️ **Errores en `--color-error` (#8f2d24), no en el `red-600` de
+    - **Errores en `--color-error` (#8f2d24), no en el `red-600` de
       Tailwind** (decisión del usuario: «rojo oscuro más serio»), en toda la
       web pública: `TextField`, registro y `/mi-cuenta` (el aviso de
       credenciales del login va en dorado, a propósito). El contorno de
       foco global (dorado, fuera de capas) pasa a rojo con `aria-invalid`.
-    - ⚠️ **Los menores ya se registran solos**, con su acudiente: entra la
+    - **Los menores ya se registran solos**, con su acudiente: entra la
       **T.I.** (el R.C. no). El recuadro «Tu acudiente» (nombre, cédula,
       teléfono, y «es mi contacto de emergencia», que DERIVA en vivo) aparece
       solo cuando la fecha dice que es menor. Entonces la casilla de términos
@@ -2565,7 +2635,7 @@ antes**.
       altas de recepción) con `check` de 5–200 caracteres. La ficha del panel
       la enseña desde el 18 oct 2026, con emergencia y acudiente (ver «Ficha
       del cliente — estilo JainSportBox»).
-- ⚠️ **Registros sin plan se borran solos a los 10 días** (18 nov 2026,
+- **Registros sin plan se borran solos a los 10 días** (18 nov 2026,
   decisión del usuario, sin aviso previo). Cron `borrar-registros-sin-plan`
   cada noche a las 03:30 de Bogotá → `borrar_registros_sin_plan(10)`
   (migración `20261118120000`). Borra la ficha y su cuenta web solo si NO
@@ -2576,14 +2646,14 @@ antes**.
   `supabase/restaurar/despues-de-restaurar.sql`.
 - **«Acceso web»** en la ficha del cliente (recepción y administración): el
   único camino para los clientes que ya existen. Contraseña temporal mostrada
-  una vez, como con el equipo; si ya tiene acceso, genera otra. ⚠️ **Desde
+  una vez, como con el equipo; si ya tiene acceso, genera otra. **Desde
   el 18 oct 2026, al entrar con ella por primera vez tiene que elegir la
   suya** (`/cambiar-contrasena`, ver «Equipo»).
-  ⚠️ **Desde oct 2026 el botón se llama «Crear contraseña web»** («Nueva
+  **Desde oct 2026 el botón se llama «Crear contraseña web»** («Nueva
   contraseña web» si ya tiene cuenta): «Dar acceso web» no decía qué hacía
   (feedback del usuario). La solución de fondo —que el cliente se registre
   solo y confirme su correo— necesita SMTP propio (ver §8).
-- ⚠️ **El correo es OBLIGATORIO y único** (oct 2026, decisión del usuario:
+- **El correo es OBLIGATORIO y único** (oct 2026, decisión del usuario:
   «no tiene sentido un cliente sin correo»; migración
   `20261018120000_correo_obligatorio`). Es su usuario para la web.
   - La base lo exige con un **trigger** al crear la ficha o al cambiar el
@@ -2612,13 +2682,37 @@ antes**.
   próximas clases (3 a la vista + «Ver todas») con «Cancelar», y la agenda de
   los próximos 14 días por día, con «Reservar». Cabecera verde con motas, sin
   goteo; «Contraseña» reutiliza el diálogo del panel.
-  ⚠️ **Desde oct 2026 va en cuatro secciones, con el MISMO armazón que el
+  **Desde oct 2026 va en cuatro secciones, con el MISMO armazón que el
   panel** (decisión del usuario): `ClienteSidebar` (barra lateral verde con
   motas, nombre y plan arriba, «Ver la web» y «Cerrar sesión» abajo; cajón
   con ☰ en móvil, con el `SidebarContext` del panel) y `ClienteTopbar` (en
   escritorio titula la sección desde la ruta, `seccionesCliente.tsx`; el
   título es un `<p>` porque cada página tiene su `<h1>`). Hubo un día unas
   pestañas bajo la cabecera (`NavCliente`), retiradas por esto.
+  **Desde dic 2026, en el MÓVIL no hay cabecera ni cajón** (decisión del
+  usuario): navega con una **barra fija abajo** (`BarraCliente.tsx`), una
+  píldora flotante **clara** (`bg-white/95`, borde beige, `shadow-lift`;
+  se probó verde con motas y el usuario la quiso «más bien fondo claro»)
+  con **Inicio · Reservar · Planes · Perfil** (icono + texto; el activo en
+  cápsula verde con texto arena, `aria-current`; «Perfil» sale del campo
+  `corto` de `seccionesCliente.tsx`). Lateral y cabecera son ahora solo de
+  escritorio (`hidden lg:…`), sin ☰, scrim ni ✕.
+  - **«Cerrar sesión» está al final de Mi perfil**, DENTRO de la tarjeta del
+    formulario, centrado bajo una raya (suelto debajo «se veía aparte»,
+    decisión del usuario). Es un `<form>` propio con `cerrarSesion` (no se
+    pueden anidar formularios; nunca un enlace). En escritorio sigue también
+    en la lateral.
+  - El `<main>` lleva `pb-[calc(6.5rem+env(safe-area-inset-bottom))]` en el
+    móvil para que la barra no tape el final de la página.
+  - Los avisos suben por encima de la barra con
+    `<ToastProvider sobreBarra>` (prop nueva; el panel no la usa y no cambia).
+  - La barra va a `z-40`: los diálogos (`Modal`, `z-50`, la hoja de la clase
+    incluida) quedan por encima.
+  - Sin cabecera, **el isotipo verde (52 px, enlace a `/mi-cuenta`) abre el
+    Inicio en el móvil** (en `PanelCliente`, `lg:hidden`): la marca sigue en
+    pantalla. Estuvo en el `layout`, en las cuatro secciones, y el usuario lo
+    quiso solo en Inicio («en los otros apartados sobra»). El saludo de Inicio ganó
+    aire (`mt-3`, `pb-2`, «Hola» a 2,75 rem); el usuario lo veía apretado.
   - **Inicio** (`/mi-cuenta`): saludo, plan, próximas clases y lista de
     espera, más «Reservar una clase».
   - **Reservar** (`/mi-cuenta/reservar`): lo que le queda del plan y la
@@ -2634,7 +2728,7 @@ antes**.
 - **El panel de la instructora** ya no tiene Planes, Finanzas ni
   Estadísticas (decisión del usuario, oct 2026): `Seccion.ocultaA` en
   `secciones.tsx` + `seccionesDe(rol)` en la lateral.
-  ⚠️ **Desde el 15 nov 2026 tampoco Dashboard ni Usuarios** (decisión del
+  **Desde el 15 nov 2026 tampoco Dashboard ni Usuarios** (decisión del
   usuario): solo **Clases** (su inicio: entra directa ahí) y Configuración →
   Mi perfil. Cerrado en tres capas:
   - **Menú**: `ocultaA` en las dos secciones; `inicioDe(rol)` da su pantalla
@@ -2652,7 +2746,7 @@ antes**.
   - Probado atacando la API con su sesión: `clientes`, `clientes_vigentes`,
     `membresias` y `pagos` → `[]`; `saldo_clases` y `disponibles_para` →
     42501; `clientes_pocas_clases` → `[]`. Administración, igual que antes.
-- ⚠️ **Las reglas viven en la BASE** (migración `20261002130000`), no en la
+- **Las reglas viven en la BASE** (migración `20261002130000`), no en la
   página: el cliente puede llamar a la API con su sesión.
   - `reservar_mi_clase`: plan vigente **el día de la clase** (no hoy), clase
     futura y no cancelada, sin repetir; el aforo, el trigger de siempre.
@@ -2686,21 +2780,34 @@ cálculos puros en `lib/cliente/inicio.ts` (con tests).
   de estado (● Activo · ◇ Empieza en 7 días · ▲ Vence en 3 días), fechas y
   «Ver planes» / «Renovar». Sin plan, vencido o de baja: el porqué y los
   botones, en la misma tarjeta.
-  - ⚠️ **Arreglo**: con un plan pagado que aún no empieza, la tarjeta decía
+  - **Arreglo**: con un plan pagado que aún no empieza, la tarjeta decía
     «Vigente hasta…» sin ninguna clase (el saldo solo contaba membresías que
     cubren HOY). Ahora `getMiCuenta` cuenta la próxima si hoy no hay ninguna,
     y devuelve `inicio`.
 - **Tu próxima clase**, grande (ficha de día, hora, tipo, instructora,
   «Empieza en 40 min» si es hoy) con Cambiar / Cancelar. El resto de reservas
-  va debajo en «También reservaste». Sin plan ni reservas, no se pinta.
-- **Con cupo para ti**: hasta 3 clases que puede reservar con un toque
-  (`conCupoParaMi`: con cupo, que su plan cubra, con saldo de esa modalidad,
-  ni privadas ni en espera).
+  va debajo en «También reservaste», **como mucho 3**; si hay más, «Ver todas
+  tus reservas en Reservar →» (dic 2026, decisión del usuario: antes se
+  desplegaban aquí). En las dos, **Cambiar en verde lleno y Cancelar
+  neutro** (se probó Cancelar en rojo de contorno y el usuario lo quiso
+  neutro). Sin plan ni reservas, no se pinta. **«Cambiar» abre la hoja de
+  la clase ya en el paso «Cambiar tu clase»** (día → hora; ver Reservar),
+  y ahí «No cambiar» la cierra. Antes desplegaba aquí mismo un selector.
+- ~~**Con cupo para ti**~~ (3 clases para reservar con un toque) **se quitó
+  en dic 2026** (decisión del usuario): en Reservar habría salido repetida
+  (esas clases ya están en la agenda) y con la barra inferior Reservar está
+  a un toque. Sin reservas, «Tu próxima clase» ya lleva «Reservar una clase».
 - **Tus clases**: calendario del mes (‹ ›, hasta 6 meses atrás) con ●
-  asistió · sin marcar · ○ no vino · anillo = reservada, y «En noviembre: N
-  clases». Es una `<table>` con el estado de cada día en texto para
+  asistió · sin marcar (en la leyenda, **«Tomada»** desde dic 2026: «sin
+  marcar» no se entendía desde el lado del cliente) · ○ no vino · anillo =
+  reservada, y «N clases
+  tomadas» en una línea pequeña bajo el nombre del mes (dic 2026, decisión
+  del usuario: antes era un bloque aparte con la cifra grande). **Hoy va en
+  negrita con un punto dorado debajo**, sin aro: el aro verde se veía negro
+  y un aro dorado ya es «reservada». `.font-cifra` fija peso 300 y le gana
+  a `font-bold`: por eso es `font-bold!`. Es una `<table>` con el estado de cada día en texto para
   lectores. «Sin marcar» cuenta como clase tomada (se descontó y lo normal
-  es que viniera); «No vino» no. ⚠️ Un momento se dejó en solo «tomada /
+  es que viniera); «No vino» no. Un momento se dejó en solo «tomada /
   reservada» creyendo que el estudio no pasaba lista, y se devolvió: sí se
   pasa lista desde la agenda («Asistencia»), así que las cuatro marcas valen.
 - **Nueva función de base `mi_historial(desde, hasta)`** (migración
@@ -2709,47 +2816,96 @@ cálculos puros en `lib/cliente/inicio.ts` (con tests).
   patrón que `agenda_cliente` (`security definer`, `mi_cliente_id()`, EXECUTE
   revocado a `public` y `anon`), máximo un año. 5 tests de base (133).
   `getMiHistorial` **no lanza**: sin la migración el calendario sale vacío.
-- ⚠️ **Descartado por el usuario** (no volver a ponerlo): el aviso verde
+- **Descartado por el usuario** (no volver a ponerlo): el aviso verde
   «¡Listo! Reservaste…» al reservar (en Inicio y en Reservar; el cambio ya se
   ve: la clase sube a «Tu próxima clase» o el botón pasa a «✓ Reservada»;
   los errores sí se avisan), la tira «Tu semana», la tarjeta «El estudio»
   (dirección, WhatsApp, teléfono) y la **racha** de semanas seguidas.
 - Probado a 390 y 1280 px con un cliente con plan por empezar y otro con el
   plan vencido: sin desplazamiento lateral ni errores de consola.
-- **Reservar (`/mi-cuenta/reservar`), rediseñada el mismo día** (decisión del
-  usuario: «calendario semanal y las clases como bloques de hora»). Piezas en
-  `components/cliente/reservar/`, reglas puras en `lib/cliente/reservar.ts`
-  (con tests):
-  - **Móvil**: semana con ‹ › (solo las semanas que trae la agenda) y siete
-    días L–D con cuántas clases puede reservar (✓ si tiene una; pasados
-    apagados). Debajo, el día como **tabla Hora · Reformer · Mat** (una fila
-    por hora con clase, «—» si una sala no tiene). ⚠️ Primero fueron
-    tarjetas sueltas por hora y el usuario las vio «muy sueltas»: tabla, en
-    una sola tarjeta con líneas.
-  - **Escritorio**: la semana entera en una `<table>` horas × días, como el
-    horario de un gimnasio. El mismo DOM; cambia con CSS.
-  - **Celda** (`CeldaClase`, plana, la misma en las dos tablas; en la de la
-    semana dice además el tipo): instructora y estado en texto
-    (`estadoParaMi`: «8 libres», «✓ Tu clase», «En espera · 2.º», «Llena ·
-    lista de espera», «Sin plan ese día», «Sin clases de Mat», «En
-    recepción»). Los no disponibles van apagados, pero se pueden pulsar para
-    leer el porqué.
+- **Reservar (`/mi-cuenta/reservar`), rehecha en dic 2026** (decisión del
+  usuario: la tabla Hora × Reformer × Mat y la semana con ‹ › «se veían muy
+  extrañas»). Piezas en `components/cliente/reservar/`, reglas puras en
+  `lib/cliente/reservar.ts` (con tests). De arriba abajo, igual en móvil y
+  escritorio:
+  - **Te quedan** (`SaldoClases`): cifra grande por modalidad de su plan
+    («1 clase de Mat · de 8»), barra de lo que queda y «Hasta el …». Sin
+    clases, «Ya usaste todas tus clases · Ver planes».
+  - **Tus reservas** (`MisReservas`): todas las próximas (y las de lista de
+    espera) en una fila que se desliza de lado; cada ficha abre su hoja
+    (Cambiar, Cancelar, Salir de la espera).
+  - **Clases para ti**: una sola **tira de 14 días** deslizable (`TiraDias`,
+    `DIAS_AGENDA_CLIENTE`), con «2 clases» = las que puede reservar ese día.
+    Sin flechas de semana ni leyenda. Tuvo un punto dorado para «tienes
+    clase ese día» y el usuario lo quitó (sobraba).
+  - **Pestañas Todas · Reformer · Mat** (`PestanasClase`, mismo aspecto y
+    teclado que las de Planes), **solo con un plan de más de una modalidad**
+    (Fusión; dic 2026, decisión del usuario). Cada una dice cuántas le
+    quedan («12 te quedan»; Todas, la suma). Filtran la tira y las clases
+    del día; **no «Tus reservas»**. Las privadas solo en «Todas». Van entre
+    el título (con las flechas) y la tira (`entre` de `FilaDeslizable`).
+  - **Las clases del día como tarjetas** (`ClasesDelDia` + `BloqueClase`):
+    hora grande, tipo · instructora, estado con palabras («4 libres», «✓ Tu
+    clase», «Sin clases de Reformer»…) y a la derecha «Reservar» (verde),
+    «En espera» (clase llena: apuntarse a la lista; el lector oye «Unirme a
+    la lista de espera»), «Gestionar» (las suyas, en verde lleno) o «Ver»,
+    todas del mismo ancho (`w-28`) y alto para que queden en columna. Cada
+    tarjeta es UN botón que abre la hoja (la pastilla es un `<span>`).
+  - **De entrada, solo las de su plan** (`esParaMi`): las suyas, las de
+    espera y las de su modalidad (`modalidadesDe(saldo)`) en días que su
+    plan cubre, aunque estén llenas o sin clases. «Ver todas las clases (N
+    más)» enseña el resto apagado bajo «Otras clases». Sin plan, todo se ve
+    desde el principio.
+  - Abre en hoy si hoy hay algo suyo o reservable; si no, en el primer día
+    que lo tenga (`diaInicial`).
+  - Se borraron `TiraSemana`, `DiaPorHoras`, `SemanaTabla`, `CeldaClase` y
+    `semanasDeAgenda` / `diasDeSemana` / `horasDe` / `porSala`.
+  - Las dos filas deslizables usan **`FilaDeslizable`**: a sangre en el
+    móvil (`-mx-4`) y no en `lg`, con `data-lenis-prevent-horizontal`. Con
+    ratón (`pointer: fine`) lleva **flechas ‹ › en la línea del título**,
+    que se apagan en los extremos: sin ellas no había forma de moverla («no
+    me deja navegar»), y encima de las fichas tapaban la hora. Además se
+    **arrastra con el ratón** como con el dedo (cursor de mano; un arrastre
+    no abre la ficha donde se suelta), mismo método que el carrusel de la
+    portada. El dedo y el trackpad son nativos. El
+    `scroll-padding` es igual al relleno: sin él, el ajuste (`snap`) pegaba
+    la primera ficha al borde y se veía cortada («desfasado»). La rejilla de tarjetas lleva
+    `grid-cols-1` explícito: con la columna implícita (`auto`) medía su
+    contenido y desbordaba a 402 px en un móvil de 390.
   - **Hoja de la clase** (`HojaClase`, sobre el `Modal` del panel, que en el
     móvil sale desde abajo): hora, instructora y cupos. Al reservar, solo un
-    aviso con ⚠ «Puedes cancelarla hasta 2 horas antes sin que se descuente
+    aviso con «Puedes cancelarla hasta 2 horas antes sin que se descuente
     de tu plan» (decisión del usuario: fuera el «te quedarán 11»). Según el
     estado: Reservar · Cancelar reserva / Cambiar por
     otra · Unirme a / Salir de la lista de espera · Ver los planes /
-    WhatsApp. **También la abre «Reservar» de «Con cupo para ti» en el
-    Inicio** (decisión del usuario). Al salir bien se cierra **sin aviso**;
-    el error se queda dentro. La hoja guarda la clase por **id**: tras
-    reservar, la agenda se vuelve a pedir.
-  - Abre en hoy si hay clases; si no, en el primer día en que puede reservar
-    (`diaInicial`).
-  - Probado con Playwright a 390 y 1280 px: reservar → «✓ Tu clase» sin
-    aviso → cancelar; desde el Inicio la hoja se abre y `Escape` devuelve el
-    foco al botón. Con Daniela (vencido), todo «Sin plan ese día».
-- ⚠️ **Gotcha de entorno**: el `~/.npmrc` del PC tiene
+    WhatsApp. Al salir bien se cierra **sin aviso**; el error se queda
+    dentro. La hoja guarda la clase por **id**: tras reservar, la agenda se
+    vuelve a pedir.
+    **La acción principal va en verde de marca** (Reservar, Unirme a la
+    lista de espera, Cambiar por otra, Confirmar cambio, Ver los planes;
+    dic 2026, decisión del usuario): el dorado queda de acento (tintes,
+    barras), no de botón. También «Reservar una clase» de Inicio. La
+    excepción es la tarjeta verde del plan: ahí el botón sigue dorado,
+    porque uno verde no se vería.
+  - **Cambiar una reserva** (dic 2026, decisión del usuario: el desplegable
+    con las dos semanas enteras era «gigante»). «Cambiar por otra» pasa la
+    hoja al paso **«Cambiar tu clase»**: «Ahora tienes Mat · mañana · 18:00»,
+    **¿Qué día?** (la misma `TiraDias`, con `unidad="horario"`, solo con los
+    días que tienen otra clase a la que pasarla; abre en el día de la
+    reserva si ese día hay otra hora) y **¿A qué hora?** (filas con hora,
+    tipo · instructora y cupos; la elegida se pone en verde, sin círculo ni
+    ✓, y otro toque la quita). Reglas en
+    `diasConOpciones` / `diaInicialCambio` (`reservar.ts`, con tests).
+    En ese paso el pie es **«No cambiar» + «Confirmar cambio»**, sin
+    «Cancelar reserva»: ahí se leía como «cancelar el cambio».
+    «No cambiar» vuelve al detalle de la reserva.
+  - Probado con Playwright a 390 y 1280 px: sin desplazamiento lateral ni
+    errores; elegir día, «Ver todas», abrir la hoja desde una tarjeta y
+    desde «Tus reservas».
+  - Historia (nov 2026): antes hubo tarjetas sueltas por hora («muy
+    sueltas»), luego la tabla Hora · Reformer · Mat con la semana ‹ › y, en
+    escritorio, la semana entera en una tabla horas × días.
+- **Gotcha de entorno**: el `~/.npmrc` del PC tiene
   `legacy-peer-deps=true`, así que `npm install` se salta `vite` (peer de
   Vitest) y **borra 700 líneas del `package-lock.json`**. Instalar con
   `npm install --legacy-peer-deps=false` y comprobar que el lockfile no cambia.
@@ -2763,20 +2919,20 @@ movimientos, diciendo quién los hizo**; **Administración y Recepción ven todo
 la instructora solo lo de sus clases**. Migración
 `20261121120000_actividad_reservas`.
 
-- ⚠️ **Lo escribe un TRIGGER sobre `reservas`** (`reservas_dejan_actividad`,
+- **Lo escribe un TRIGGER sobre `reservas`** (`reservas_dejan_actividad`,
   tabla `actividad_reservas`), no la app: una reserva nace o muere por siete
   caminos (reservar y cancelar del cliente, reprogramar, apuntar y quitar,
   mover, lista de espera, dar de baja) y varios son funciones de base.
   - Cada aviso copia nombre del cliente, fecha, hora y tipo de la clase, y
     quién lo hizo: se sigue leyendo aunque la clase se mueva o se borre.
   - **Origen**: «Cliente» (su sesión es la del cliente), «Equipo» (con el
-    nombre de quien lo hizo) o «Lista de espera». ⚠️ La lista de espera corre
+    nombre de quien lo hizo) o «Lista de espera». La lista de espera corre
     con la sesión de quien LIBERÓ el cupo, así que `promover_lista_espera` se
     marca con `set_config('reforme.origen', 'lista_espera', true)` y lo apaga
     al salir del bucle.
-  - ⚠️ **Sin sesión no se apunta nada**: la semilla local llenaba la campana
+  - **Sin sesión no se apunta nada**: la semilla local llenaba la campana
     con cientos de avisos, y restaurar una copia haría lo mismo.
-  - ⚠️ **Reprogramar y mover son UN aviso «Cambió»**, con la clase de antes y
+  - **Reprogramar y mover son UN aviso «Cambió»**, con la clase de antes y
     la nueva: en la misma transacción, la reserva nueva convierte la
     cancelación anterior del mismo cliente (`txid_current()`).
   - Al dar de baja, la cancelación dice «Al darla de baja».
@@ -2785,7 +2941,7 @@ la instructora solo lo de sus clases**. Migración
     de la lista de espera que provoca.
 - **Lectura**: RLS `to authenticated` — mostrador todo, instructora las filas
   de sus clases (la de antes o la de después de un cambio). Nadie escribe por
-  la API. ⚠️ Sin el `to authenticated`, leerla sin sesión daba «permission
+  la API. Sin el `to authenticated`, leerla sin sesión daba «permission
   denied for function mi_equipo_id» en vez de cero filas.
 - **Lo visto**: tabla `actividad_vista` (una marca por cuenta).
   `marcar_actividad_vista()` la mueve a ahora y devuelve la anterior;
@@ -2805,10 +2961,10 @@ la instructora solo lo de sus clases**. Migración
   («Desde su cuenta», «Desde el panel · Ana», «Entró sola desde la lista de
   espera»). Filtros: qué pasó (pastillas con recuento) y quién lo hizo
   (`<select>`). El nombre lleva a la ficha solo para el mostrador.
-  - ⚠️ **Abrir la página marca lo visto EN EL SERVIDOR** (`getActividad`), y
+  - **Abrir la página marca lo visto EN EL SERVIDOR** (`getActividad`), y
     lo nuevo desde la vez anterior lleva «Nuevo» y un filete dorado. Las
     precargas no llegan: se paran en el `loading.tsx`.
-  - ⚠️ **Gotcha**: con `loading.tsx` la ruta cambia (y la campana pregunta)
+  - **Gotcha**: con `loading.tsx` la ruta cambia (y la campana pregunta)
     ANTES de que el servidor marque lo visto: la campana se quedaba en el
     número viejo. La página llama a `refrescar()` del contexto al montarse.
   - Con la página abierta, si llega algo, sale «Hay N nuevos · Ver»
@@ -2823,7 +2979,7 @@ la instructora solo lo de sus clases**. Migración
 - Pendiente: avisar al CLIENTE (WhatsApp/correo), y quizá borrar los avisos
   de más de unos meses (hoy se guardan todos; un estudio genera pocos).
 
-**⚠️ shadcn/ui se evaluó y se descartó (jul 2026).** Se probó instalar el bloque
+**shadcn/ui se evaluó y se descartó (jul 2026).** Se probó instalar el bloque
 `@efferd/dashboard-3` en la rama `shadcn-dashboard-3`, ya borrada. Qué se aprendió,
 por si se vuelve a plantear:
 - `shadcn init` **no borra** `globals.css`, añade un `@theme inline` al final —
@@ -2839,7 +2995,7 @@ por si se vuelve a plantear:
   este bento. De él solo se aprovecharon dos ideas, reescritas a mano con los
   tokens de marca: `Variacion` y la lista a sangre.
 
-**⚠️ Paleta de gráficos ≠ paleta de marca.** El verde `#284435` y el dorado
+**Paleta de gráficos ≠ paleta de marca.** El verde `#284435` y el dorado
 `#BE9B69` **fallan** como colores de datos (validado con el verificador de
 accesibilidad): son tan apagados que se leen como gris y no se distinguen entre sí
 en daltonismo. Los colores de datos viven en `globals.css` como
@@ -2899,12 +3055,12 @@ izquierda** (legibilidad); solo se centra su encabezado.
 
 | Variable | Para qué | Dónde |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | URL del proyecto | `.env.local` y Vercel ✅ |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clave pública (RLS manda) | `.env.local` y Vercel ✅ |
-| `SUPABASE_SERVICE_ROLE_KEY` | Crear cuentas: registro de clientes, alta de miembros, contraseñas temporales y quitar la marca de «debe cambiarla» | `.env.local` ✅ · Vercel ✅ (Secret; confirmado por el usuario el 7 nov 2026) |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL del proyecto | `.env.local` y Vercel |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clave pública (RLS manda) | `.env.local` y Vercel |
+| `SUPABASE_SERVICE_ROLE_KEY` | Crear cuentas: registro de clientes, alta de miembros, contraseñas temporales y quitar la marca de «debe cambiarla» | `.env.local` · Vercel (Secret; confirmado por el usuario el 7 nov 2026) |
 | `NEXT_PUBLIC_SITE_URL` | Opcional. URL pública para `sitemap`, `robots` y la imagen al compartir | Sin ella: `https://www.reformestudiopilates.com` (`src/lib/sitio.ts`) |
 
-⚠️ `SUPABASE_SERVICE_ROLE_KEY` se salta toda la seguridad de la base: nunca con
+`SUPABASE_SERVICE_ROLE_KEY` se salta toda la seguridad de la base: nunca con
 prefijo `NEXT_PUBLIC_`. Solo la lee `src/lib/supabase/admin.ts` (`server-only`).
 
 ### Qué está construido
@@ -2914,19 +3070,19 @@ prefijo `NEXT_PUBLIC_`. Solo la lee `src/lib/supabase/admin.ts` (`server-only`).
 | `/` | — | — | Público. Landing completa, con imagen para compartir (`opengraph-image.tsx`) |
 | `/robots.txt`, `/sitemap.xml` | — | — | Público. Fuera `/admin` y `/mi-cuenta` |
 | `/login` | Supabase Auth | Sesión | Público. Equipo → `/admin`, clientes → `/mi-cuenta` |
-| `/registro` | — | ✅ cuenta + ficha de cliente | Público (necesita `SUPABASE_SERVICE_ROLE_KEY`) |
-| `/mi-cuenta` | Supabase (RLS del cliente) | ✅ reservar, cancelar, contraseña | Clientes con cuenta |
+| `/registro` | — | cuenta + ficha de cliente | Público (necesita `SUPABASE_SERVICE_ROLE_KEY`) |
+| `/mi-cuenta` | Supabase (RLS del cliente) | reservar, cancelar, contraseña | Clientes con cuenta |
 | `/admin` | Supabase | — | Equipo. Dinero solo Administración |
 | `/admin/usuarios` (Clientes) | Supabase | — | Equipo. Filtros, paginación, CSV |
-| `/admin/usuarios` (Equipo) | Supabase | ✅ alta de miembro (con su cuenta y temporal), rol, nueva temporal, desactivar/reactivar perfil | Gestión: solo Administración |
-| `/cambiar-contrasena` | Supabase Auth | ✅ contraseña propia tras una temporal | Quien entró con una temporal (equipo o cliente) |
-| `/admin/usuarios/nuevo` | Supabase | ✅ alta de cliente (sin plan) | Administración y Recepción |
-| `/admin/usuarios/[id]` | Supabase | ✅ asignar plan y cobrar / renovar · acceso web | Administración y Recepción |
-| `/admin/clases` | Supabase | ✅ programar, editar, cancelar, eliminar; apuntar y quitar reservas | Cambios: Administración y Recepción |
-| `/admin/planes` | Supabase | ✅ crear, editar, retirar, borrar | Cambios: solo Administración |
-| `/admin/finanzas` | Supabase | ✅ registrar gasto con comprobante | Solo Administración |
+| `/admin/usuarios` (Equipo) | Supabase | alta de miembro (con su cuenta y temporal), rol, nueva temporal, desactivar/reactivar perfil | Gestión: solo Administración |
+| `/cambiar-contrasena` | Supabase Auth | contraseña propia tras una temporal | Quien entró con una temporal (equipo o cliente) |
+| `/admin/usuarios/nuevo` | Supabase | alta de cliente (sin plan) | Administración y Recepción |
+| `/admin/usuarios/[id]` | Supabase | asignar plan y cobrar / renovar · acceso web | Administración y Recepción |
+| `/admin/clases` | Supabase | programar, editar, cancelar, eliminar; apuntar y quitar reservas | Cambios: Administración y Recepción |
+| `/admin/planes` | Supabase | crear, editar, retirar, borrar | Cambios: solo Administración |
+| `/admin/finanzas` | Supabase | registrar gasto con comprobante | Solo Administración |
 | `/admin/estadisticas` | Supabase | — | Solo Administración. Copia de `admingymdemo` + bloque de clases |
-| `/admin/configuracion` → Mi perfil | Sesión | ✅ cambiar contraseña, cerrar sesión | Todo el equipo (lo del estudio, solo Administración) |
+| `/admin/configuracion` → Mi perfil | Sesión | cambiar contraseña, cerrar sesión | Todo el equipo (lo del estudio, solo Administración) |
 
 Todas las escrituras son **server actions** en `src/lib/admin/acciones.ts` (y
 `src/lib/auth/acciones.ts` para entrar y salir). Cada una vuelve a validar los
@@ -2934,27 +3090,27 @@ datos y el rol en el servidor, y RLS lo vuelve a impedir en la base.
 
 ### El plan por pasos (oct 2026)
 
-**Fase A — Autenticación** ✅
-1. ✅ Login real, `proxy.ts` protege `/admin`, perfil obligatorio. Registrarse
+**Fase A — Autenticación** 
+1. Login real, `proxy.ts` protege `/admin`, perfil obligatorio. Registrarse
    ya no da acceso (antes daba rol de Recepción a cualquiera).
-2. ✅ Publicado: variables en Vercel, cuenta de administración en el remoto.
+2. Publicado: variables en Vercel, cuenta de administración en el remoto.
 
-**Fase B — El panel lee datos reales** ✅
-3. ✅ Usuarios (clientes y ficha). Semilla reducida a 20 clientes.
-4. ✅ Finanzas (rediseño con la estructura de JainSportBox) y Planes.
-5. ✅ Dashboard. Se borró de `mock.ts` todo lo que ya no se leía.
+**Fase B — El panel lee datos reales** 
+3. Usuarios (clientes y ficha). Semilla reducida a 20 clientes.
+4. Finanzas (rediseño con la estructura de JainSportBox) y Planes.
+5. Dashboard. Se borró de `mock.ts` todo lo que ya no se leía.
 
-**Fase C — El panel guarda** ✅
-6. ✅ Alta de cliente. Nuevo estado «Sin plan».
-7. ✅ Gastos con comprobante · CRUD de planes · asignar plan y cobrar.
-8. ✅ Equipo: dar y quitar acceso, roles, contraseñas.
+**Fase C — El panel guarda** 
+6. Alta de cliente. Nuevo estado «Sin plan».
+7. Gastos con comprobante · CRUD de planes · asignar plan y cobrar.
+8. Equipo: dar y quitar acceso, roles, contraseñas.
 
 **Fase D — Clases y clientes** ⏳
-9. ✅ Tablas `clases` y `reservas`; la agenda guarda, usa el equipo real, y
+9. Tablas `clases` y `reservas`; la agenda guarda, usa el equipo real, y
    el mostrador apunta y quita reservas.
-10. ✅ `/registro` real, `/mi-cuenta`, reservar y cancelar (reglas en la
+10. `/registro` real, `/mi-cuenta`, reservar y cancelar (reglas en la
     base), acceso web desde recepción.
-11. ✅ Calidad: Vitest (37) + pgTAP (20) + CI en GitHub Actions, `robots`,
+11. Calidad: Vitest (37) + pgTAP (20) + CI en GitHub Actions, `robots`,
     `sitemap`, imagen para compartir, rejilla validada de 390 a 1920.
 
 **El plan de 11 pasos está completo.** Lo que queda está en §8.
@@ -2980,7 +3136,7 @@ La web nació contra `gdmxiqvmtegusevkqtgt`, pero el proyecto del estudio es
   personales y contraseñas cifradas):
   `../respaldo-reforme-gdmx-2026-10-02/` y `../respaldo-reforme-ngjy-2026-10-02/`.
 - `gdmx…` se queda intacto como respaldo. Borrarlo cuando todo esté probado.
-- ⚠️ La rama `recuperar-contrasena` se quedó sin base que case con ella. Si se
+- La rama `recuperar-contrasena` se quedó sin base que case con ella. Si se
   quiere algo de ahí (la recuperación de contraseña está en pendientes), hay
   que traerlo a `main` adaptado al esquema de `main`.
 
@@ -3010,7 +3166,7 @@ de repetir:
   web usa) → 16.4.0. `npm audit --omit=dev`: 0 vulnerabilidades. Lo que queda
   en `npm audit` a secas es del lint (`eslint-config-next`) y no llega a
   producción.
-  ⚠️ **22 oct 2026: otra vez** — 16.0–16.4.0 con ejecución remota de código en
+  **22 oct 2026: otra vez** — 16.0–16.4.0 con ejecución remota de código en
   la optimización de imágenes con SVG (GHSA-2464-fhr4-w9xw) y caída por
   server actions (GHSA-p3m5-59mp-jv5r) → **16.4.2**. `next build` lo detectó
   solo y se paró con un `SecurityFatalError` (al reintentar sigue). Si vuelve
@@ -3018,7 +3174,7 @@ de repetir:
 - **Cabeceras de seguridad** en `next.config.ts` para todas las rutas: CSP
   mínimo (`frame-ancestors 'none'`, `object-src`, `base-uri`, `form-action`),
   `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` y `Permissions-Policy`
-  sin cámara, micrófono ni ubicación; sin `X-Powered-By`. ⚠️ El CSP **no
+  sin cámara, micrófono ni ubicación; sin `X-Powered-By`. El CSP **no
   lleva `script-src`**: haría falta un nonce en cada página. Si se añade,
   probar el mapa de la portada, las fuentes y la imagen para compartir.
 - **Registro protegido contra robots** (migración `20261014120000`), sin
@@ -3043,7 +3199,7 @@ de repetir:
   lectores de pantalla. Sale con **150 ms de retraso** para no parpadear en
   las cargas rápidas, y quieta con `prefers-reduced-motion`. El menú marca la
   sección nueva al instante y el botón pulsado lleva un punto que late
-  (`useLinkStatus`) por si la ruta no estaba precargada. ⚠️ Un `loading.tsx`
+  (`useLinkStatus`) por si la ruta no estaba precargada. Un `loading.tsx`
   por carpeta, no solo en `/admin`: sin él, entrar en una ruta anidada (la
   ficha de un cliente) se quedaba esperando sin pantalla de carga.
   Comprobado con la red ralentizada: la carga sale a los 50–230 ms.
@@ -3052,7 +3208,7 @@ de repetir:
 
 ### Lo que tiene que hacer alguien (no es código)
 
-> ✅ **23 oct 2026 — producción vaciada para presentar** (decisión del
+> **23 oct 2026 — producción vaciada para presentar** (decisión del
 > usuario). Se borraron todos los clientes, membresías, pagos, reservas,
 > clases, gastos, presupuestos, el equipo de ejemplo y TODAS las cuentas
 > (también las `prueba-*@reforme.local`). Queda **una sola cuenta,
@@ -3067,6 +3223,9 @@ de repetir:
 > datos de ejemplo quedan resueltos con esto.
 
 
+- [ ] **Aplicar `20261209120000_planes_publicos` en producción** (`supabase
+      db push`) a la vez que el push a `main`. Sin ella la portada no se rompe:
+      solo no enseña los planes y registra el error.
 - [ ] **Vercel: las TRES variables de Supabase del proyecto `ngjy…`**
       (`NEXT_PUBLIC_SUPABASE_URL` = `https://ngjybazethrflxtuyhhx.supabase.co`,
       la `anon` y la `service_role` de ese proyecto) y Redeploy. Con la URL de
@@ -3097,9 +3256,9 @@ de repetir:
       ejemplo se borraron y sus 23 membresías pasaron a planes reales
       (Clase suelta → Inicio, Mensual → Origen, Pack 10 → Equilibrio,
       Trimestral → Fusión Esencial). Copia previa en
-      `../respaldo-reforme-ngjy-2026-10-06-planes/`. ⚠️ `supabase/seed.sql`
+      `../respaldo-reforme-ngjy-2026-10-06-planes/`. `supabase/seed.sql`
       sigue sembrando los planes de ejemplo en LOCAL.
-      ⚠️ **Ese traspaso dejó membresías incoherentes**: conservaron la
+      **Ese traspaso dejó membresías incoherentes**: conservaron la
       duración y el precio del plan viejo (90 días en Fusión Esencial, 60 en
       Equilibrio, **1 día** en Inicio) con las clases de un plan de 30. El 9
       oct 2026 se **borraron todos los clientes de producción** (21, con sus
@@ -3118,7 +3277,7 @@ de repetir:
 - [ ] **Armar el horario real** desde la agenda: pulsar cada hora libre y
       crear la clase con «todos los lunes…» (antes, dar de alta al equipo
       real). Ver «Clases semanales desde la agenda».
-      ⚠️ **9 oct 2026: agenda vacía otra vez** (decisión del usuario): se
+      **9 oct 2026: agenda vacía otra vez** (decisión del usuario): se
       borraron las 57 clases que quedaban y se apagaron las 8 franjas
       encendidas (sin instructora), para que el cron no las vuelva a crear.
       Copia en `../respaldo-reforme-ngjy-2026-10-09-clases/`.
@@ -3164,7 +3323,7 @@ Configuración). Lo que falta, por módulo:
 10. **Configuración**: ~~salas, horario semanal, cupos, política de
     cancelación y días no laborables~~ (hecho, «Configuración»).
 
-⚠️ **La base de casi todo es el sistema de clases por plan** (modalidad +
+**La base de casi todo es el sistema de clases por plan** (modalidad +
 bolsas de clases + descuento al reservar/asistir): de él dependen 2, 4, 5 y 6
 y el aviso de «pocas clases» del 7.
 

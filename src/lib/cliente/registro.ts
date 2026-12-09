@@ -7,6 +7,7 @@
  * Sin React y sin `"use server"`: funciones puras, con tests.
  */
 
+import { EPS_OTRA } from "@/lib/admin/catalogos";
 import {
   MAYORIA_DE_EDAD,
   edad,
@@ -27,6 +28,7 @@ export const TIPOS_REGISTRO = [
 export type TipoRegistro = (typeof TIPOS_REGISTRO)[number]["valor"];
 
 export const DIRECCION_MAX = 200;
+export const EPS_MAX = 80;
 
 export type FichaRegistro = {
   nombre: string;
@@ -40,6 +42,9 @@ export type FichaRegistro = {
   direccion: string;
   emergenciaNombre: string;
   emergenciaTelefono: string;
+  /** Su EPS: una de la lista o, con «Otra», lo que escribió. Si eligió «Otra»
+   *  y no escribió nada, llega `"Otra"` tal cual (y es error). */
+  eps: string;
   /** Solo cuenta si es menor de edad; si no, se ignora. */
   acudiente: { nombre: string; identificacion: string; telefono: string };
   contrasena: string;
@@ -57,6 +62,7 @@ export const CAMPOS_REGISTRO = [
   "direccion",
   "emergenciaNombre",
   "emergenciaTelefono",
+  "eps",
   "acudienteNombre",
   "acudienteIdentificacion",
   "acudienteTelefono",
@@ -132,6 +138,13 @@ export function erroresRegistro(f: FichaRegistro, hoy: string): ErroresRegistro 
      menor sí se le deja: su móvil puede ser el de su madre. */
   else if (menor === false && f.emergenciaTelefono === f.telefono)
     e.emergenciaTelefono = "Tiene que ser el teléfono de otra persona.";
+
+  /* Obligatoria (decisión del usuario, dic 2026): si le pasa algo en clase,
+     es lo primero que preguntan al llamar a urgencias. */
+  const eps = f.eps.trim();
+  if (!eps) e.eps = "Elige tu EPS.";
+  else if (eps === EPS_OTRA) e.eps = "Escribe el nombre de tu EPS.";
+  else if (eps.length > EPS_MAX) e.eps = "El nombre de la EPS es demasiado largo.";
 
   if (menor === true) {
     const a = f.acudiente;

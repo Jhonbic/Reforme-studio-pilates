@@ -39,7 +39,12 @@ const DURACION_POR_DEFECTO: Record<ToastType, number> = {
   error: 0,
 };
 
-export function ToastProvider({ children }: { children: ReactNode }) {
+/**
+ * `sobreBarra`: en el área de cliente, en el móvil, los avisos suben por
+ * encima de la barra de navegación inferior (`BarraCliente`), que los
+ * taparía. El panel no la tiene y los deja abajo.
+ */
+export function ToastProvider({ children, sobreBarra = false }: { children: ReactNode; sobreBarra?: boolean }) {
   const [avisos, setAvisos] = useState<Aviso[]>([]);
 
   const descartarAviso = useCallback((id: string) => {
@@ -84,7 +89,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed bottom-6 right-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2 sm:right-6 sm:w-auto"
+        className={`pointer-events-none fixed right-4 z-50 flex ${
+          sobreBarra ? "bottom-[calc(6.5rem+env(safe-area-inset-bottom))] lg:bottom-6" : "bottom-6"
+        } w-[calc(100%-2rem)] max-w-sm flex-col gap-2 sm:right-6 sm:w-auto`}
       >
         {avisos.map((a) => (
           <div key={a.id} className="pointer-events-auto">
