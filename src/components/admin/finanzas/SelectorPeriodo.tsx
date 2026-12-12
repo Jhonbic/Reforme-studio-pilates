@@ -22,7 +22,7 @@ const CHIP =
   "control-fx relative inline-flex min-h-[44px] items-center justify-center overflow-hidden rounded-full border px-4 text-sm transition-[border-color,box-shadow,color] duration-300";
 const CHIP_REPOSO =
   "border-beige bg-white text-verde-700 hover:border-dorado hover:ring-2 hover:ring-dorado/25 focus-visible:border-dorado";
-const CHIP_ACTIVO = "border-dorado bg-dorado text-verde-900";
+const CHIP_ACTIVO = "border-verde bg-verde text-arena";
 
 const FECHA =
   "min-h-[44px] rounded-full border border-beige bg-white px-4 text-sm text-verde-700 transition-colors duration-300 hover:border-dorado/60";
@@ -89,8 +89,8 @@ export default function SelectorPeriodo({ periodo, hoy, onCambio }: Props) {
         aria-pressed={encendido}
         className={`${CHIP} ${encendido ? CHIP_ACTIVO : CHIP_REPOSO}`}
       >
-        {/* Sin barrido en el encendido: sobre dorado no se ve, y ya está
-            señalado por su relleno. Misma regla que las pastillas de Usuarios. */}
+        {/* Sin barrido en el encendido: ya está señalado por su relleno
+            verde. Misma regla que las pastillas de Usuarios. */}
         {!encendido && (
           <span className="control-sheen" aria-hidden="true" />
         )}
@@ -155,7 +155,7 @@ export default function SelectorPeriodo({ periodo, hoy, onCambio }: Props) {
                   onClick={() => onCambio(periodoDeMes(anio, m, hoy))}
                   className={`min-h-[44px] rounded-xl border px-2 text-sm capitalize transition-colors duration-300 disabled:cursor-not-allowed disabled:border-beige/60 disabled:text-verde-300/50 ${
                     elegido
-                      ? "border-dorado bg-dorado text-verde-900"
+                      ? "border-verde bg-verde text-arena"
                       : "border-beige text-verde-700 hover:border-dorado"
                   }`}
                 >

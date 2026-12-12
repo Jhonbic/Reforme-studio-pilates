@@ -107,6 +107,8 @@ export type Seccion = {
   href: string;
   label: string;
   icono: () => React.ReactElement;
+  /** Nombre corto para la barra inferior del móvil, si el largo no cabe. */
+  corto?: string;
   /** Roles que NO la ven en el menú (y a los que la página devuelve al panel). */
   ocultaA?: RolEquipo[];
 };
@@ -118,7 +120,7 @@ export const SECCIONES: Seccion[] = [
   // La instructora tampoco ve el Dashboard ni Usuarios (decisión del usuario,
   // nov 2026): son fichas y cifras de clientes. Entra directa a Clases, y la
   // base tampoco le da las fichas (migración 20261115120000).
-  { href: "/admin", label: "Dashboard", icono: IconoDashboard, ocultaA: ["Instructora"] },
+  { href: "/admin", label: "Dashboard", corto: "Inicio", icono: IconoDashboard, ocultaA: ["Instructora"] },
   { href: "/admin/usuarios", label: "Usuarios", icono: IconoUsuarios, ocultaA: ["Instructora"] },
   { href: "/admin/clases", label: "Clases", icono: IconoClases },
   // La instructora no ve dinero ni catálogo (decisión del usuario, oct 2026):
@@ -134,10 +136,11 @@ export const SECCIONES: Seccion[] = [
  * Actividad de reservas (nov 2026): quién reserva, cancela o cambia.
  *
  * ⚠️ **Fuera de `SECCIONES` a propósito**: no es una pastilla más del menú
- * sino la CAMPANA que va bajo la cuenta, con el número de avisos sin ver
- * (decisión del usuario). Aquí está para que la topbar la titule y
- * `seccionActual` no la confunda con el Dashboard (que la instructora no ve,
- * y la devolvería a Clases). La ven todos los roles: a la instructora RLS
+ * sino la CAMPANA (en la cabecera en el móvil, bajo la cuenta en escritorio)
+ * con el número de avisos sin ver, y desde dic 2026 abre un panel lateral
+ * (`CajonActividad`), no una página. El `href` solo queda para el enlace
+ * viejo, que redirige al inicio; sigue en `seccionActual` para que esa ruta
+ * no se tome por el Dashboard. La ven todos los roles: a la instructora RLS
  * solo le da lo de sus clases.
  */
 export const ACTIVIDAD: Seccion = {
@@ -145,6 +148,13 @@ export const ACTIVIDAD: Seccion = {
   label: "Actividad",
   icono: IconoActividad,
 };
+
+/**
+ * Las secciones fijas de la barra inferior de Administración en el móvil
+ * (dic 2026, decisión del usuario): las del día a día. El resto de su menú va
+ * en la hoja «Más» (`BarraAdmin`).
+ */
+export const EN_BARRA = ["/admin", "/admin/usuarios", "/admin/clases", "/admin/finanzas"];
 
 /** Las secciones que ve un rol, en el orden del menú. */
 export function seccionesDe(rol: string | undefined): Seccion[] {

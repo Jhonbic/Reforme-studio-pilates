@@ -103,13 +103,13 @@ request a `main`.
 - `/mi-cuenta/configuracion` — mi perfil y contraseña
 
 **Panel administrativo** (`/admin`)
-- `/admin` — dashboard
+- `/admin` — dashboard. La campana abre la actividad de reservas (reservas,
+  cancelaciones y cambios) en un panel lateral
 - `/admin/usuarios` — clientes y equipo; alta, ficha y edición
 - `/admin/clases` — agenda por día y sala, reservas y asistencia
 - `/admin/planes` — catálogo de planes y descuentos
 - `/admin/finanzas` — ingresos, gastos, cuentas por cobrar y libro de movimientos
 - `/admin/estadisticas` — permanencia, renovación y ocupación de clases
-- `/admin/actividad` — historial de reservas, cancelaciones y cambios
 - `/admin/configuracion` — mi perfil y, para Administración, salas, días
   cerrados, meta de clientes y campañas de descuento
 

@@ -421,11 +421,24 @@ En `src/components/`:
       en el **layout, que es servidor**, y baja como prop a `AppSidebar`.
     - **La topbar tiene dos caras** (decisión del usuario, 18 oct 2026):
       en **móvil** es una barra de marca **verde con las motas** de la
-      lateral (`HeroFX`, sin goteo): ☰ sin borde a la izquierda y el logo
-      (24 px) a la derecha. Sin «Volver», sin «Panel administrativo» ni
+      lateral (`HeroFX`, sin goteo): ☰ sin borde a la izquierda, el logo
+      (24 px) en el centro y la campana de Actividad a la derecha (dic 2026,
+      ver «Actividad de reservas»). Sin «Volver», sin «Panel administrativo» ni
       título visible (el `<h1>` sigue `sr-only` para el árbol de
       encabezados). En **escritorio**, «Volver», «Panel administrativo» y el
       título sobre arena. Un solo DOM: cambia con clases.
+    - **Barra inferior para Administración en el móvil** (dic 2026,
+      decisión del usuario; `BarraAdmin.tsx`): la misma píldora clara del
+      área de cliente, fija abajo, con **Inicio · Usuarios · Clases ·
+      Finanzas · Más** (`EN_BARRA` en `secciones.tsx`; «Inicio» sale del
+      campo `corto` del Dashboard). La activa en cápsula verde con texto
+      arena. **«Más»** abre una hoja (`Modal`) con la cuenta (lleva a Mi
+      perfil), Planes, Estadísticas, Configuración y «Ver web pública», y se
+      pinta en verde cuando la página es una de esas. Con la barra la
+      cabecera no lleva ☰ (un hueco de 44 px mantiene el logo centrado), el
+      `<main>` reserva su alto abajo y los avisos suben por encima
+      (`ToastProvider sobreBarra`). **Solo Administración**: Recepción e
+      Instructora siguen con el ☰ y el cajón. Lo decide el layout por el rol.
       - Se probó quitar la barra de escritorio y poner en cada página un
         título con descripción (al estilo de JainSportBox); el usuario se
         arrepintió y se volvió a esta. No repetirlo sin preguntar.
@@ -894,17 +907,22 @@ Listado de personas del estudio, con su ficha individual
     `<span>`. Se quedan con el borde dorado. No se cambia por un desplegable
     propio a propósito — ver más arriba por qué el nativo se eligió.
   - Apagado por `prefers-reduced-motion`, junto a `.card-sheen` y `.btn-sheen`.
-- **El estado seleccionado es `bg-dorado text-verde-900`, el mismo que la
-  sección activa de `AdminNav`** (decisión del usuario), en las tres cosas que se
-  pueden seleccionar: pestaña, pastilla de filtro y página actual. Antes era
-  `bg-verde text-arena`.
+- **El estado seleccionado es VERDE, `bg-verde text-arena`** (dic 2026,
+  decisión del usuario: «el dorado, a segundo plano»), en todo lo que se
+  puede seleccionar del panel: pestañas, pastillas de filtro, página actual,
+  filtro de sala, periodo de Finanzas, días de «Reservar clase» y del
+  calendario del dashboard (ahí «hoy» pasó a un aro verde para no
+  confundirse). Sobre fondo verde (sección activa de la lateral y tira de la
+  semana de Clases) se invierte: `bg-arena text-verde`. El dorado queda para
+  acentos (hover, «hoy», el barrido). Lo que sigue es la historia: de jul a
+  dic 2026 fue `bg-dorado text-verde-900`, y antes de eso, verde.
   - El verde de aquellas pastillas **ya era exactamente el de la lateral**
     (`bg-verde`, #284435). Se veían distintas porque la lateral lleva `HeroFX`
     encima (motas doradas + profundidad radial), no por el color.
   - Las tres van juntas: si la página actual siguiera en verde, en la misma
     pantalla habría dos idiomas para «esto es lo seleccionado».
-  - **El recuento de la pastilla activa pasó de `dorado-light` a `verde-900`
-    sólido.** Sobre dorado, `dorado-light` desaparece; y `verde-900/70` cae a
+  - Recuento de la pastilla activa: hoy `arena/80` sobre verde. En la época
+    dorada, **pasó de `dorado-light` a `verde-900` sólido.** Sobre dorado, `dorado-light` desaparece; y `verde-900/70` cae a
     ~3,3:1, por debajo del 4,5 de AA para texto pequeño. Sólido da los **5,47:1**
     documentados en la nota de accesibilidad. La jerarquía la marca el tamaño.
   - El `<aside>` y el `<header>` del panel **siguen en `bg-verde`**: son
@@ -1298,8 +1316,8 @@ nadie que reserve.
   se separa así del bloque donde está el dato; con toda la tarjeta blanca, el
   selector y las filas pesaban igual. El recorte lo hace el `overflow-hidden`
   que ya trae `Card` con `densidad="plana"`.
-  - El **día seleccionado no cambia**: sigue en `bg-dorado text-verde-900`,
-    el mismo par que la sección activa de la lateral y las pastillas de filtro.
+  - El **día seleccionado va en `bg-arena text-verde`** (dic 2026; antes
+    dorado), el mismo par que la sección activa de la lateral.
     Lo que cambia es el reposo, de blanco a `verde-700/60` con texto beige.
   - El recuento pasa a **`dorado-light`**: sobre verde, el `dorado-dark` se
     apaga hasta confundirse con el fondo. Mismo par que las tarjetas oscuras.
@@ -2910,7 +2928,7 @@ cálculos puros en `lib/cliente/inicio.ts` (con tests).
   Vitest) y **borra 700 líneas del `package-lock.json`**. Instalar con
   `npm install --legacy-peer-deps=false` y comprobar que el lockfile no cambia.
 
-#### Actividad de reservas (`/admin/actividad`) — 21 nov 2026
+#### Actividad de reservas (panel de la campana) — 21 nov 2026
 
 Pedido del usuario: saber cuándo alguien reserva o cancela una clase, **en la
 web y sin servicios externos** (WhatsApp o correo, más adelante). Decisiones
@@ -2948,30 +2966,44 @@ la instructora solo lo de sus clases**. Migración
   `actividad_sin_ver()` cuenta lo posterior **sin lo que hizo uno mismo**.
   Sin marca, la última semana.
 - **Campana** (`AppSidebar`, bajo la cuenta, fuera de la lista de secciones):
-  «Actividad» con el número sin ver. En el móvil, un punto dorado en el ☰
-  (y el número en su `aria-label`). El número vive en `ActividadContext`:
+  «Actividad» con el número sin ver, solo en escritorio. **En el móvil, la
+  campana va en la esquina derecha de la cabecera** (`AdminTopbar`, dic
+  2026, decisión del usuario) con el número en una pastilla dorada, y el
+  logo queda centrado entre el ☰ y ella; el cajón ya no la lleva. Antes era
+  una fila del cajón con un punto dorado en el ☰, y había que abrirlo para
+  verla. El número vive en `ActividadContext`:
   el primero llega del layout; después pregunta **cada minuto**, al volver a
   la pestaña y al cambiar de página (server action `contarActividadSinVer`).
   Se descartó Supabase Realtime: un minuto no cambia nada en recepción.
   `getActividadSinVer` **no lanza**: sin la migración el panel abre igual.
-- **Página** (`PanelActividad`, `max-w-5xl`): agrupada por día de Colombia,
-  del más nuevo al más viejo, 30 días y como mucho 300. Pastilla Reserva ●
-  verde · Cancelación ○ ámbar · Cambio ↻ neutro; «Hace 5 min»; la clase
-  («Mat · lun 23 de nov · 09:00», tachada la de antes en un cambio); y quién
-  («Desde su cuenta», «Desde el panel · Ana», «Entró sola desde la lista de
-  espera»). Filtros: qué pasó (pastillas con recuento) y quién lo hizo
-  (`<select>`). El nombre lleva a la ficha solo para el mostrador.
-  - **Abrir la página marca lo visto EN EL SERVIDOR** (`getActividad`), y
-    lo nuevo desde la vez anterior lleva «Nuevo» y un filete dorado. Las
-    precargas no llegan: se paran en el `loading.tsx`.
-  - **Gotcha**: con `loading.tsx` la ruta cambia (y la campana pregunta)
-    ANTES de que el servidor marque lo visto: la campana se quedaba en el
-    número viejo. La página llama a `refrescar()` del contexto al montarse.
-  - Con la página abierta, si llega algo, sale «Hay N nuevos · Ver»
-    (`router.refresh()`).
+- **Desde dic 2026 es un PANEL LATERAL, no una página** (decisión del
+  usuario: «una página solo de notificaciones no es necesaria»). La campana
+  (cabecera en el móvil, lateral en escritorio) abre `CajonActividad`, que
+  entra por la derecha: todo el ancho en el móvil, 420 px en escritorio. Se
+  cierra con la ✕, tocando fuera o con Escape (el foco vuelve a la campana).
+  `/admin/actividad` redirige a la pantalla de inicio de cada rol.
+  - Lista agrupada por día de Colombia (el día se queda pegado arriba al
+    bajar), del más nuevo al más viejo, 30 días y como mucho 300. Pastilla
+    Reserva ● verde · Cancelación ○ ámbar · Cambio ↻ neutro; «Hace 5 min»;
+    la clase («Mat · lun 23 de nov · 09:00», tachada la de antes en un
+    cambio); y quién («Desde su cuenta», «Desde el panel · Ana», «Entró sola
+    desde la lista de espera»). El nombre lleva a la ficha solo para el
+    mostrador, y al pulsarlo el panel se cierra.
+  - **Un solo filtro, qué pasó** (decisión del usuario), como cuatro
+    segmentos con su recuento debajo; el elegido en verde de marca, no en
+    dorado (decisión del usuario). «Quién lo hizo» se quitó: ya lo dice
+    cada fila. Como pastillas sueltas no cabían ni en los 420 px.
+  - **Abrir el panel marca lo visto EN EL SERVIDOR** (server action
+    `leerActividad`, que llama a `getActividad`) y vuelve a pedir el número,
+    que baja a cero. Se lee desde el clic, no desde un efecto: solo cuando
+    alguien mira. Lo nuevo desde la vez anterior lleva «Nuevo» y un filete
+    dorado. Si llega algo con el panel abierto, «Hay N nuevos · Ver».
+  - El estado (abierto, cargando, datos, error) vive en `ActividadContext`.
+    El panel está siempre montado y oculto con `visibility`, como la lateral:
+    entra y sale deslizándose y, oculto, no se tabula.
 - `ACTIVIDAD` en `secciones.tsx` va **fuera de `SECCIONES`** (no es una
-  pastilla del menú) pero dentro de `seccionActual`: si no, la ruta se
-  tomaba por el Dashboard y a la instructora la devolvía a Clases.
+  pastilla del menú) pero dentro de `seccionActual`, para que la ruta vieja
+  no se tome por el Dashboard (lo comprueba `secciones.test.ts`).
 - 14 tests de base (186) y 6 de Vitest (146). Probado en el navegador contra
   la base local a 1280 y 390 px: la campana cuenta, baja a cero al entrar,
   sube con un movimiento nuevo, «Nuevo» marcado, filtros; sin errores ni

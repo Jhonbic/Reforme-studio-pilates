@@ -23,8 +23,7 @@ import { ACTIVIDAD, esSeccionActiva, inicioDe, seccionesDe } from "./secciones";
 export default function AppSidebar({ usuario }: { usuario: UsuarioActual }) {
   const { isExpanded, isMobileOpen, closeMobileSidebar } = useSidebar();
   const pathname = usePathname();
-  const { sinVer } = useActividad();
-  const enActividad = esSeccionActiva(ACTIVIDAD.href, pathname);
+  const { sinVer, abierto: enActividad, abrir: abrirActividad } = useActividad();
 
   const handleNavigation = () => {
     if (isMobileOpen) {
@@ -152,16 +151,20 @@ export default function AppSidebar({ usuario }: { usuario: UsuarioActual }) {
         {/* La campana: movimientos de reservas que no ha visto (nov 2026,
             decisión del usuario). Justo bajo la cuenta y fuera de la lista de
             secciones: no es un módulo de trabajo sino lo que avisa de que ha
-            pasado algo. Mismo par de colores que una sección activa. */}
-        <div className="border-b border-verde-700/70 px-4 py-3">
-          <Link
-            href={ACTIVIDAD.href}
-            onClick={handleNavigation}
-            aria-current={enActividad ? "page" : undefined}
+            pasado algo. Mismo par de colores que una sección activa.
+            Solo en escritorio (dic 2026): en el móvil está en la esquina de
+            la cabecera (`AdminTopbar`). */}
+        <div className="hidden border-b border-verde-700/70 px-4 py-3 lg:block">
+          {/* Abre el panel de Actividad (`CajonActividad`), no una página. */}
+          <button
+            type="button"
+            onClick={abrirActividad}
+            aria-haspopup="dialog"
+            aria-expanded={enActividad}
             aria-label={sinVer > 0 ? `Actividad de reservas: ${sinVer} sin ver` : "Actividad de reservas"}
-            className={`flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-all ${
+            className={`flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium transition-all ${
               enActividad
-                ? "bg-dorado text-verde-900 shadow-sm"
+                ? "bg-arena text-verde shadow-sm"
                 : "text-beige hover:bg-verde-700/70 hover:text-arena active:bg-verde-700"
             }`}
           >
@@ -178,7 +181,7 @@ export default function AppSidebar({ usuario }: { usuario: UsuarioActual }) {
                 {numeroCampana(sinVer)}
               </span>
             )}
-          </Link>
+          </button>
         </div>
 
         {/* Navegación */}
@@ -191,14 +194,13 @@ export default function AppSidebar({ usuario }: { usuario: UsuarioActual }) {
                   key={seccion.href}
                   href={seccion.href}
                   onClick={handleNavigation}
-                  /* La sección activa NO cambia: `bg-dorado text-verde-900` es
-                     el par que ya marca «esto es lo seleccionado» en las
-                     pestañas, las pastillas de filtro y la paginación. Lo que
-                     cambia es el reposo, que pasa de tinta verde sobre blanco a
-                     beige sobre verde. */
+                  /* La sección activa en ARENA sobre el verde de la lateral
+                     (dic 2026, decisión del usuario: el dorado, en segundo
+                     plano). Sobre fondo claro, lo seleccionado es verde; aquí
+                     el fondo ya es verde, así que se invierte. */
                   className={`flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-all ${
                     activa
-                      ? "bg-dorado text-verde-900 shadow-sm"
+                      ? "bg-arena text-verde shadow-sm"
                       : "text-beige hover:bg-verde-700/70 hover:text-arena active:bg-verde-700"
                   }`}
                   aria-current={activa ? "page" : undefined}

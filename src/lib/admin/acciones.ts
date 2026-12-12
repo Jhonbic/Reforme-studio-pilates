@@ -12,7 +12,8 @@ import {
 import { fecha as fechaCorta, moneda } from "./format";
 import { horaEnBogota, hoyEnBogota, sumarDias } from "./horario";
 import { erroresCampana, type BorradorCampana, type CampoCampana } from "./campana";
-import { getActividadSinVer, getUsuarioActual } from "./queries";
+import { DIAS_ACTIVIDAD, getActividad, getActividadSinVer, getUsuarioActual } from "./queries";
+import type { AvisoReserva } from "./actividad";
 import type {
   Asistencia,
   BorradorClase,
@@ -2140,4 +2141,43 @@ export async function accesoWebCliente(clienteId: string): Promise<ResultadoEqui
  */
 export async function contarActividadSinVer(): Promise<number> {
   return getActividadSinVer();
+}
+
+/** Lo que pinta el panel de Actividad al abrirse desde la campana. */
+export type DatosActividad = {
+  avisos: AvisoReserva[];
+  /** La marca de lo visto ANTERIOR a esta apertura: lo posterior es «Nuevo». */
+  vistoHasta: string;
+  ahora: string;
+  hoy: string;
+  /** El nombre lleva a la ficha solo para el mostrador. */
+  verFichas: boolean;
+  dias: number;
+};
+
+/**
+ * Abrir el panel de Actividad (dic 2026; antes era una página): lee los
+ * movimientos y MARCA LO VISTO, como hacía la página al cargarse. RLS decide
+ * qué ve cada rol (la instructora, solo lo de sus clases).
+ */
+export async function leerActividad(): Promise<{ ok: true; datos: DatosActividad } | { ok: false; error: string }> {
+  const usuario = await getUsuarioActual();
+  if (!usuario) return { ok: false, error: "Tu sesión caducó. Vuelve a entrar." };
+  try {
+    const { avisos, vistoHasta } = await getActividad();
+    return {
+      ok: true,
+      datos: {
+        avisos,
+        vistoHasta,
+        ahora: new Date().toISOString(),
+        hoy: hoyEnBogota(),
+        verFichas: usuario.rol !== "Instructora",
+        dias: DIAS_ACTIVIDAD,
+      },
+    };
+  } catch (e) {
+    console.error(e);
+    return { ok: false, error: "No se pudo cargar la actividad. Inténtalo de nuevo." };
+  }
 }

@@ -115,13 +115,13 @@ export default function ReservarClaseCliente({
                     onClick={() => setDia(d)}
                     className={`flex min-h-[56px] min-w-[52px] shrink-0 flex-col items-center justify-center rounded-xl border px-2 text-sm transition-colors duration-300 ${
                       activo
-                        ? "border-dorado bg-dorado text-verde-900"
+                        ? "border-verde bg-verde text-arena"
                         : "border-beige text-verde-700 hover:border-dorado"
                     }`}
                   >
                     <span className="text-xs capitalize">{diaCorto(d)}</span>
                     <span className="font-cifra font-bold">{numeroDia(d)}</span>
-                    <span className={`text-[11px] ${activo ? "text-verde-900" : "text-verde-300"}`}>
+                    <span className={`text-[11px] ${activo ? "text-arena/80" : "text-verde-300"}`}>
                       {n === 0 ? "—" : `${n} ${n === 1 ? "libre" : "libres"}`}
                     </span>
                   </button>

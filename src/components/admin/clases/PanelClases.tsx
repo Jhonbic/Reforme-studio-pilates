@@ -236,14 +236,14 @@ export default function PanelClases({
                     onClick={() => setSala(o.id)}
                     className={`${PASTILLA} ${
                       activa
-                        ? "border-dorado bg-dorado text-verde-900"
+                        ? "border-verde bg-verde text-arena"
                         : "border-beige bg-white text-verde-700 hover:border-dorado hover:text-verde hover:ring-2 hover:ring-dorado/25"
                     }`}
                   >
                     {o.texto}
                     <span
                       aria-hidden="true"
-                      className={`font-cifra text-xs ${activa ? "text-verde-900" : "text-verde-300"}`}
+                      className={`font-cifra text-xs ${activa ? "text-arena/80" : "text-verde-300"}`}
                     >
                       {numero(o.n)}
                     </span>

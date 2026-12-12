@@ -138,10 +138,13 @@ export default function AgendaReservas({ clases, hoy }: { clases: ClaseDelMes[];
                     aria-pressed={sel}
                     aria-label={`${diaLargo(dia.fecha)}: ${dia.total} ${dia.total === 1 ? "reserva" : "reservas"}`}
                     className={`relative flex min-h-[52px] flex-col items-center justify-center rounded-xl py-1.5 transition-all ${
+                      /* Lo seleccionado en verde (dic 2026, decisión del
+                         usuario: el dorado, en segundo plano). Hoy, que antes
+                         era el verde, pasa a un aro para no confundirse. */
                       sel
-                        ? "bg-dorado text-verde-900 shadow-md"
+                        ? "bg-verde text-arena shadow-md"
                         : dia.esHoy
-                          ? "bg-verde text-arena"
+                          ? "text-verde ring-2 ring-inset ring-verde hover:bg-arena"
                           : dia.total > 0
                             ? "bg-dorado/10 text-verde hover:bg-dorado/20"
                             : "text-verde-300 hover:bg-arena"
@@ -152,9 +155,9 @@ export default function AgendaReservas({ clases, hoy }: { clases: ClaseDelMes[];
                       <span
                         className={`mt-1 rounded-full px-1.5 py-0.5 text-xs font-semibold leading-none ${
                           sel
-                            ? "bg-verde-900 text-dorado-light"
+                            ? "bg-verde-900 text-arena"
                             : dia.esHoy
-                              ? "bg-verde-700 text-arena"
+                              ? "bg-verde text-arena"
                               : "bg-dorado/30 text-verde-900"
                         }`}
                       >

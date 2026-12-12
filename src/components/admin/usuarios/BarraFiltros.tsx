@@ -115,7 +115,7 @@ export default function BarraFiltros({
                   onClick={() => onEstado(e)}
                   className={`control-fx relative flex min-h-[44px] shrink-0 items-center gap-2 overflow-hidden rounded-full px-4 text-sm transition-colors duration-300 ${
                     activo
-                      ? "bg-dorado text-verde-900"
+                      ? "bg-verde text-arena"
                       : "border border-beige text-verde-700 hover:border-dorado/60 hover:text-verde"
                   }`}
                 >
@@ -123,12 +123,10 @@ export default function BarraFiltros({
                     <span className="control-sheen" aria-hidden="true" />
                   )}
                   {e}
-                  {/* ⚠️ En la activa el recuento va en `verde-900` **sólido**, no
-                      atenuado: es el par documentado sobre dorado (5,47:1). Con
-                      `verde-900/70` la mezcla cae a ~3,3:1 y no llega al 4,5 de
-                      AA para texto pequeño. La jerarquía la marca el tamaño. */}
+                  {/* En la activa, `arena/80` sobre el verde de marca: sigue por
+                      encima de 4,5:1 y deja la jerarquía al nombre. */}
                   <span
-                    className={`tabular-nums ${activo ? "text-verde-900" : "text-verde-300"}`}
+                    className={`tabular-nums ${activo ? "text-arena/80" : "text-verde-300"}`}
                   >
                     {numero(conteos[e])}
                   </span>

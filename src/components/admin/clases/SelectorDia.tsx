@@ -141,7 +141,7 @@ export default function SelectorDia({
               aria-label={`${diaRelativo(d, hoy)} · ${n} ${n === 1 ? "clase" : "clases"}`}
               className={`control-fx relative flex min-h-[60px] flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl px-1 py-2 transition-colors duration-300 ${
                 activo
-                  ? "bg-dorado text-verde-900"
+                  ? "bg-arena text-verde"
                   : /* ⚠️ El borde existe SIEMPRE (transparente cuando no toca):
                        encender uno que antes no ocupaba sitio movería la tira
                        1px y se leería como un temblor. Misma regla que las

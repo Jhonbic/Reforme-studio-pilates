@@ -5,9 +5,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Logo from "@/components/Logo";
 import HeroFX from "@/components/fx/HeroFX";
-import { useActividad } from "@/context/ActividadContext";
+import { numeroCampana, useActividad } from "@/context/ActividadContext";
 import { useSidebar } from "@/context/SidebarContext";
-import { seccionActual, subseccionDe } from "./secciones";
+import { ACTIVIDAD, seccionActual, subseccionDe } from "./secciones";
 
 /**
  * Cabecera del panel: navegación, «Volver» y título. La cuenta está en la
@@ -33,12 +33,12 @@ import { seccionActual, subseccionDe } from "./secciones";
 const BOTON =
   "h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dorado";
 
-export default function AdminTopbar() {
+export default function AdminTopbar({ conBarra = false }: { conBarra?: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
   const seccion = seccionActual(pathname);
   const { toggleSidebar, visible } = useSidebar();
-  const { sinVer } = useActividad();
+  const { sinVer, abierto: actividadAbierta, abrir: abrirActividad } = useActividad();
   /* Una subsección titula por sí misma: en `/admin/usuarios/nuevo` el menú marca
      «Usuarios» (bien, es donde estás), pero titular «Usuarios» sería falso. */
   const sub = subseccionDe(pathname);
@@ -103,27 +103,16 @@ export default function AdminTopbar() {
         {/* ☰ SOLO en móvil: allí la navegación es un cajón y este botón es
             la única forma de abrirlo. `aria-expanded` porque el estado del
             cajón solo lo ve quien mira la pantalla. */}
+        {/* Con la barra inferior (Administración) no hay cajón en el móvil:
+            en vez del ☰, un hueco de su mismo ancho deja el logo centrado. */}
+        {conBarra && <span aria-hidden="true" className="-ml-2 h-11 w-11 shrink-0 lg:hidden" />}
         <button
           type="button"
           onClick={toggleSidebar}
-          aria-label={
-            visible
-              ? "Cerrar navegación"
-              : sinVer > 0
-                ? `Abrir navegación (${sinVer} movimientos de reservas sin ver)`
-                : "Abrir navegación"
-          }
+          aria-label={visible ? "Cerrar navegación" : "Abrir navegación"}
           aria-expanded={visible}
-          className={`${BOTON} relative -ml-2 inline-flex text-arena hover:text-dorado-light lg:hidden`}
+          className={`${BOTON} -ml-2 text-arena hover:text-dorado-light ${conBarra ? "hidden" : "inline-flex lg:hidden"}`}
         >
-          {/* En el móvil la campana está dentro del cajón: sin este punto,
-              nadie sabría que hay algo nuevo sin abrirlo. */}
-          {sinVer > 0 && (
-            <span
-              aria-hidden="true"
-              className="absolute right-2 top-2 size-2.5 rounded-full bg-dorado ring-2 ring-verde"
-            />
-          )}
           <svg
             className="h-5 w-5"
             fill="none"
@@ -138,8 +127,36 @@ export default function AdminTopbar() {
           </svg>
         </button>
 
-        {/* Logo solo en móvil, a la derecha: en escritorio ya está en la lateral. */}
+        {/* Logo solo en móvil, centrado entre el ☰ y la campana (los dos miden
+            44 px, así que el `justify-between` lo deja en el medio). En
+            escritorio ya está en la lateral. */}
         <Logo size={24} layout="horizontal" href="/admin" className="text-arena lg:hidden" />
+
+        {/* La campana, solo en móvil (dic 2026, decisión del usuario): en la
+            esquina siempre se ve y dice cuántos movimientos hay sin ver sin
+            abrir el cajón, que ya no la lleva. Abre el panel de Actividad
+            (`CajonActividad`). En escritorio está en la lateral, bajo la
+            cuenta. El número va en el `aria-label`. */}
+        <button
+          type="button"
+          onClick={abrirActividad}
+          aria-haspopup="dialog"
+          aria-expanded={actividadAbierta}
+          aria-label={sinVer > 0 ? `Actividad de reservas: ${sinVer} sin ver` : "Actividad de reservas"}
+          className={`${BOTON} relative -mr-2 inline-flex lg:hidden ${
+            actividadAbierta ? "text-dorado-light" : "text-arena hover:text-dorado-light"
+          }`}
+        >
+          <ACTIVIDAD.icono />
+          {sinVer > 0 && (
+            <span
+              aria-hidden="true"
+              className="font-cifra absolute right-0.5 top-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-dorado px-1 text-[0.6875rem] font-bold! leading-none text-verde-900 ring-2 ring-verde"
+            >
+              {numeroCampana(sinVer)}
+            </span>
+          )}
+        </button>
 
         {/* Solo escritorio: en el móvil la barra es de marca y basta el
             «atrás» del sistema. */}

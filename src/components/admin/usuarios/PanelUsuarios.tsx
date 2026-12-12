@@ -258,13 +258,12 @@ export default function PanelUsuarios({
               }}
               className={`control-fx relative min-h-[44px] overflow-hidden rounded-full border px-5 text-sm font-bold transition-[color,background-color,border-color,box-shadow] duration-300 ${
                 activa
-                  ? "border-dorado bg-dorado text-verde-900"
+                  ? "border-verde bg-verde text-arena"
                   : "border-beige text-verde-700 hover:border-dorado hover:text-verde hover:ring-2 hover:ring-dorado/25 focus-visible:border-dorado focus-visible:ring-2 focus-visible:ring-dorado/25"
               }`}
             >
-              {/* Solo en la inactiva: sobre el dorado de la activa un dorado al
-                  28 % no se ve, y la pestaña activa ya está señalada por su
-                  relleno — no necesita respuesta al hover. */}
+              {/* Solo en la inactiva: la activa ya está señalada por su
+                  relleno verde y no necesita respuesta al hover. */}
               {!activa && (
                 <span
                   className="control-sheen control-sheen--lento"

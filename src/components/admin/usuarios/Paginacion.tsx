@@ -125,11 +125,11 @@ export default function Paginacion({
                   aria-current={p === pagina ? "page" : undefined}
                   aria-label={`Página ${p}`}
                   className={`${BOTON} tabular-nums ${
-                    /* Mismo dorado que la pestaña y la pastilla activas: si la
-                       página actual se marcara en verde, en la misma pantalla
-                       habría dos idiomas para «esto es lo seleccionado». */
+                    /* Mismo verde que la pestaña y la pastilla activas: dos
+                       idiomas para «esto es lo seleccionado» en la misma
+                       pantalla confundirían. */
                     p === pagina
-                      ? "border-dorado bg-dorado text-verde-900"
+                      ? "border-verde bg-verde text-arena"
                       : BOTON_INACTIVO
                   }`}
                 >
