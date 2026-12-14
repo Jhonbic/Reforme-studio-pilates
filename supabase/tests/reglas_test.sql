@@ -12,7 +12,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(230);
+select plan(235);
 
 -- Fixtures -------------------------------------------------------------------
 insert into auth.users (id, email) values
@@ -1626,6 +1626,46 @@ select ok(
   'el plan retirado no sale');
 select throws_ok($$select count(*) from planes$$, '42501', null, 'la tabla planes sigue cerrada sin sesión');
 reset role;
+
+-- Renovar empieza HOY (dic 2026) -------------------------------------------------
+-- Quien gasta sus clases antes de tiempo y vuelve a comprar no espera al fin
+-- del plan actual: el nuevo empieza hoy y las clases se suman.
+insert into clientes (id, nombre, identificacion, correo) values
+  ('00000000-0000-0000-0000-00000000d9a1', 'Cliente que renueva', 'TEST0R1', 'renueva-test@reforme.local');
+insert into planes (id, nombre, precio, vigencia_dias, modalidad, clases_mat) values
+  ('00000000-0000-0000-0000-00000000fb01', 'Test renovar Mat', 120000, 30, 'Mat', 4);
+-- El plan actual: empezó hace 10 días, vence dentro de 20 y le queda 1 clase.
+insert into membresias (id, cliente_id, plan_id, inicio, vencimiento, importe, clases_reformer, clases_mat)
+  values ('00000000-0000-0000-0000-00000000fb11', '00000000-0000-0000-0000-00000000d9a1',
+          '00000000-0000-0000-0000-00000000fb01', current_date - 10, current_date + 20, 120000, 0, 1);
+
+set local role authenticated;
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
+select is(
+  (select count(*)::integer from clientes_pocas_clases(2)
+   where cliente_id = '00000000-0000-0000-0000-00000000d9a1'),
+  1, 'antes de renovar, con 1 clase, sale en «Pocas clases»');
+select registrar_membresia('00000000-0000-0000-0000-00000000d9a1',
+  '00000000-0000-0000-0000-00000000fb01', 'Efectivo');
+select results_eq(
+  $$select inicio, vencimiento from membresias
+    where cliente_id = '00000000-0000-0000-0000-00000000d9a1'
+      and id <> '00000000-0000-0000-0000-00000000fb11'$$,
+  $$values (current_date, current_date + 30)$$,
+  'renovar con un plan vigente empieza HOY, no al acabar el actual');
+select is(
+  (select sum(clases_mat - usadas_mat)::integer from saldo_clases('00000000-0000-0000-0000-00000000d9a1')
+   where current_date between inicio and vencimiento),
+  5, 'las clases se suman: 1 que le quedaba + 4 nuevas');
+select is(
+  (select count(*)::integer from clientes_pocas_clases(2)
+   where cliente_id = '00000000-0000-0000-0000-00000000d9a1'),
+  0, 'quien acaba de renovar ya no sale en «Pocas clases» (se suman sus planes)');
+reset role;
+select is(
+  membresia_para('00000000-0000-0000-0000-00000000d9a1', current_date + 1, 'Mat'),
+  '00000000-0000-0000-0000-00000000fb11'::uuid,
+  'al reservar se gasta primero lo que le quedaba del plan anterior');
 
 select * from finish();
 rollback;

@@ -71,7 +71,7 @@ CTA principal: **"Reservar mi clase"** → `/registro`.
 | `npm run lint` | ESLint (0 avisos) |
 | `npm run typecheck` | TypeScript. Corre `next typegen` antes de `tsc`: `PageProps`/`LayoutProps` los genera Next en `.next/types`, que no está en git — en una máquina limpia (la CI) `tsc` solo fallaba |
 | `npm test` | **Vitest**, 153 tests de la lógica pura: periodos, fechas, validaciones, formato, cálculos del dashboard, estadísticas, Inicio, Reservar, Planes y Mi perfil del cliente, quién marca asistencia, actividad de reservas (`src/**/*.test.ts`) |
-| `npm run test:db` | **pgTAP**, 230 tests de las reglas de la BASE con Supabase local encendido (`supabase/tests/reglas_test.sql`): solapes de instructora, aforo, borrar vs cancelar, y qué ve y hace cada rol (sin sesión, cuenta sin perfil, Administración, cliente) |
+| `npm run test:db` | **pgTAP**, 235 tests de las reglas de la BASE con Supabase local encendido (`supabase/tests/reglas_test.sql`): solapes de instructora, aforo, borrar vs cancelar, y qué ve y hace cada rol (sin sesión, cuenta sin perfil, Administración, cliente) |
 
 - **CI** (`.github/workflows/ci.yml`): en cada push y pull request a `main`,
   dos trabajos en paralelo — *web* (lint, tipos, Vitest, build) y *base*
@@ -2583,10 +2583,21 @@ de la ficha. Solo Administración y Recepción: a la instructora no se le enseñ
   (migración `20261001150000`): crea la membresía y el pago juntos o ninguno.
   Con dos `insert` desde la app, un fallo a medias dejaría una membresía sin
   pagar o un pago sin membresía. `security invoker`: RLS sigue mandando.
-- **Renovar antes de tiempo no pisa los días pagados**: la membresía nueva
-  empieza el día después de que acabe la actual; si ya venció, hoy. El pago
-  es de HOY aunque la membresía empiece después (es cuándo entró el dinero).
-  El precio se copia del plan. Un plan retirado no se vende ni se renueva.
+- **Renovar empieza HOY** (dic 2026, pedido del estudio; migración
+  `20261214120000_renovar_empieza_hoy`). Antes la membresía nueva esperaba al
+  día después de que acabara la actual, y quien gastaba sus 4 clases en una
+  semana tenía que esperar a fin de mes para usar las que acababa de pagar.
+  Ahora empieza el día del pago y dura su vigencia desde ahí; la actual sigue
+  hasta su fecha y **las clases se suman** (`saldo_clases`, la ficha y
+  `/mi-cuenta` ya sumaban las membresías que cubren hoy). Al reservar se gasta
+  primero la que vence antes (`membresia_para`), así que lo que le quedara del
+  plan viejo se usa antes; lo que no use antes de su fecha se pierde, como
+  siempre. Solo la campaña con `inicio_membresias` fija otro día.
+  «Pocas clases» (`clientes_pocas_clases`) suma ahora por cliente: si no,
+  quien acaba de renovar seguiría saliendo por la clase que le queda del
+  plan viejo. El diálogo lo dice: «Empieza hoy y las clases se suman…».
+  ~~Renovar antes de tiempo no pisa los días pagados~~ (historia). El pago
+  es de HOY. El precio se copia del plan. Un plan retirado no se vende ni se renueva.
 - El diálogo **anuncia antes de cobrar** empieza / vence / se cobra hoy, con el
   mismo cálculo que la función (la fuente de verdad es la base).
 - **EXECUTE revocado a `anon` POR NOMBRE**: Supabase lo concede a `anon` y
@@ -3255,6 +3266,9 @@ de repetir:
 > datos de ejemplo quedan resueltos con esto.
 
 
+- [ ] **Aplicar `20261214120000_renovar_empieza_hoy` en producción** (`supabase
+      db push`) a la vez que el push a `main`. Sin ella la web anuncia «Empieza
+      hoy» pero la base sigue poniendo la renovación en cola.
 - [ ] **Aplicar `20261209120000_planes_publicos` en producción** (`supabase
       db push`) a la vez que el push a `main`. Sin ella la portada no se rompe:
       solo no enseña los planes y registra el error.

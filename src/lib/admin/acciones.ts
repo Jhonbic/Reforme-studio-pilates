@@ -864,8 +864,8 @@ const UUID_VALIDO = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
  *
  * Lo hace la función de base `registrar_membresia` (migración
  * `20261001150000`), en UNA transacción: membresía y pago entran juntos o no
- * entra ninguno. Allí se decide también la fecha de inicio (renovar antes de
- * tiempo no pisa los días ya pagados) y se copia el precio.
+ * entra ninguno. Allí se decide también la fecha de inicio (hoy, aunque
+ * tenga otro plan vigente: las clases se suman) y se copia el precio.
  *
  * Quién: Administración y Recepción (el mostrador). Se comprueba aquí para dar
  * un mensaje claro, y RLS lo vuelve a impedir dentro de la función.

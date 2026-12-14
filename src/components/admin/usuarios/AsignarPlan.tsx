@@ -40,8 +40,9 @@ type Props = {
  *
  * ⚠️ **Antes de cobrar se dice qué va a pasar**: desde cuándo, hasta cuándo y
  * cuánto. Es la misma regla que aplica la base (`registrar_membresia`):
- * renovar antes de que venza NO pisa los días ya pagados, empieza el día
- * después. Calcularlo aquí también es lo que permite enseñarlo; si las dos
+ * el plan nuevo empieza HOY aunque tenga otro vigente (dic 2026, pedido del
+ * estudio: quien gasta sus clases antes de tiempo no espera a fin de mes), y
+ * las clases que le queden del actual se suman hasta su fecha. Calcularlo aquí también es lo que permite enseñarlo; si las dos
  * reglas divergieran, el cobro diría una fecha y la ficha otra — por eso la
  * fuente de verdad sigue siendo la base, y esto es solo el anuncio.
  *
@@ -76,11 +77,11 @@ export default function AsignarPlan({
   const pctDe = (id: string) => aperturaPara(campana, planesComprados, id);
   const pctApertura = plan ? pctDe(plan.id) : null;
 
-  // Mismo cálculo que la función de la base: el día después del vencimiento
-  // actual, o hoy si ya venció o no tenía plan; y si la campaña fija el día
-  // de inicio, ese.
-  const despuesDelActual = vencimiento ? sumarDias(vencimiento, 1) : hoy;
-  const inicioNormal = despuesDelActual > hoy ? despuesDelActual : hoy;
+  // Mismo cálculo que la función de la base: hoy, y si la campaña fija el
+  // día de inicio, ese.
+  const inicioNormal = hoy;
+  // Tiene un plan que sigue vivo: el nuevo se solapa y las clases se suman.
+  const conPlanVivo = vencimiento !== "" && vencimiento >= hoy;
   const inicioCampana =
     pctApertura !== null && campana?.inicioMembresias && campana.inicioMembresias > inicioNormal
       ? campana.inicioMembresias
@@ -266,10 +267,10 @@ export default function AsignarPlan({
                     Las membresías de apertura empiezan el {fecha(inicioCampana, true)}.
                   </p>
                 )}
-                {plan && !inicioCampana && inicio > hoy && (
+                {plan && !inicioCampana && conPlanVivo && (
                   <p className="mt-2 text-xs text-verde-300">
-                    Empieza cuando acabe el plan actual: los días que ya pagó no
-                    se pierden.
+                    Empieza hoy y las clases se suman: lo que le quede del plan
+                    actual lo puede usar hasta el {fecha(vencimiento, true)}.
                   </p>
                 )}
               </div>
