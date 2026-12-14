@@ -865,7 +865,8 @@ const UUID_VALIDO = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
  * Lo hace la función de base `registrar_membresia` (migración
  * `20261001150000`), en UNA transacción: membresía y pago entran juntos o no
  * entra ninguno. Allí se decide también la fecha de inicio (hoy, aunque
- * tenga otro plan vigente: las clases se suman) y se copia el precio.
+ * tenga otro plan vigente: las clases se suman; o al acabar el actual, si se
+ * elige) y se copia el precio.
  *
  * Quién: Administración y Recepción (el mostrador). Se comprueba aquí para dar
  * un mensaje claro, y RLS lo vuelve a impedir dentro de la función.
@@ -874,6 +875,8 @@ export async function asignarPlan(
   clienteId: string,
   planId: string,
   metodo: string,
+  /** Empieza al acabar el plan actual en vez de hoy (lo elige el mostrador). */
+  alAcabar = false,
 ): Promise<ResultadoAsignacion> {
   const usuario = await getUsuarioActual();
   if (usuario?.rol !== "Administración" && usuario?.rol !== "Recepción") {
@@ -890,6 +893,9 @@ export async function asignarPlan(
     p_cliente: clienteId,
     p_plan: planId,
     p_metodo: metodo,
+    // Solo si se pide: con 3 argumentos la llamada vale con y sin la
+    // migración `20261214120000` (la de 4 tiene default «hoy»).
+    ...(alAcabar === true ? { p_al_acabar: true } : {}),
   });
 
   if (error) {

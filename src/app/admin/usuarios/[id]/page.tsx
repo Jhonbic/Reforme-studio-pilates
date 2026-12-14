@@ -182,6 +182,7 @@ export default async function FichaClientePage({
               clienteId={cliente.id}
               nombre={cliente.nombre}
               vencimiento={cliente.vencimiento}
+              clasesQuedan={saldo.reduce((t, x) => t + Math.max(0, x.total - x.usadas), 0)}
               planes={planes}
               hoy={hoy}
               campana={campana}

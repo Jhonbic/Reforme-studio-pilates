@@ -12,7 +12,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(235);
+select plan(236);
 
 -- Fixtures -------------------------------------------------------------------
 insert into auth.users (id, email) values
@@ -1627,7 +1627,7 @@ select ok(
 select throws_ok($$select count(*) from planes$$, '42501', null, 'la tabla planes sigue cerrada sin sesión');
 reset role;
 
--- Renovar empieza HOY (dic 2026) -------------------------------------------------
+-- Renovar: hoy o al acabar (dic 2026) -------------------------------------------------
 -- Quien gasta sus clases antes de tiempo y vuelve a comprar no espera al fin
 -- del plan actual: el nuevo empieza hoy y las clases se suman.
 insert into clientes (id, nombre, identificacion, correo) values
@@ -1661,6 +1661,13 @@ select is(
   (select count(*)::integer from clientes_pocas_clases(2)
    where cliente_id = '00000000-0000-0000-0000-00000000d9a1'),
   0, 'quien acaba de renovar ya no sale en «Pocas clases» (se suman sus planes)');
+-- Si se elige «cuando acabe el actual», empieza el día después del último.
+select registrar_membresia('00000000-0000-0000-0000-00000000d9a1',
+  '00000000-0000-0000-0000-00000000fb01', 'Efectivo', true);
+select is(
+  (select max(inicio) from membresias where cliente_id = '00000000-0000-0000-0000-00000000d9a1'),
+  current_date + 31,
+  'con «al acabar el actual», empieza el día después del último vencimiento');
 reset role;
 select is(
   membresia_para('00000000-0000-0000-0000-00000000d9a1', current_date + 1, 'Mat'),

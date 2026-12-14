@@ -1185,6 +1185,7 @@ export type Database = {
       };
       registrar_membresia: {
         Args: {
+          p_al_acabar?: boolean;
           p_cliente: string;
           p_metodo: Database["public"]["Enums"]["metodo_pago"];
           p_plan: string;

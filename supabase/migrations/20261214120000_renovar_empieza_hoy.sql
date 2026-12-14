@@ -1,14 +1,19 @@
 -- =============================================================================
--- Renovar empieza HOY (dic 2026, pedido del estudio)
+-- Renovar: por defecto empieza HOY, y se puede elegir (dic 2026, pedido del estudio)
 --
 -- Hasta aquí, renovar antes de que venciera el plan actual ponía el nuevo en
 -- cola: empezaba el día después del vencimiento. Quien gastaba sus 4 clases
 -- en una semana y volvía a comprar tenía que esperar al final del mes para
 -- usar las nuevas.
 --
--- Ahora el plan nuevo empieza el día que se paga y dura su vigencia desde
--- ahí. El actual sigue vivo hasta su fecha, así que las dos membresías se
--- solapan y las clases se SUMAN:
+-- Ahora quien cobra elige (4.º argumento, `p_al_acabar`):
+--   · false (por defecto): empieza el día que se paga y dura su vigencia
+--     desde ahí. El actual sigue vivo hasta su fecha, así que las dos
+--     membresías se solapan y las clases se SUMAN;
+--   · true: empieza el día después del último vencimiento (o hoy si ya
+--     venció), como antes: para quien renueva a tiempo y aún tiene clases.
+-- La pantalla sugiere «hoy» si no tiene plan vivo o ya gastó sus clases, y
+-- «cuando acabe el actual» si todavía le quedan. Con las dos solapadas:
 --   · al reservar, `membresia_para` gasta primero la que vence antes: lo que
 --     le quedara del plan anterior se usa antes que lo nuevo;
 --   · `saldo_clases` y la app (ficha, /mi-cuenta) ya suman las membresías que
@@ -21,12 +26,17 @@
 -- =============================================================================
 
 
--- 1. Cobrar: la membresía nueva empieza hoy -----------------------------------
--- La misma función de `20261108150000_campana_planes`; solo cambia `v_inicio`.
-create or replace function registrar_membresia(
-  p_cliente uuid,
-  p_plan    uuid,
-  p_metodo  metodo_pago
+-- 1. Cobrar: hoy, o al acabar el actual ----------------------------------------
+-- La misma función de `20261108150000_campana_planes`; cambia `v_inicio`.
+-- Se borra la de 3 argumentos: con el default, una llamada con 3 sería
+-- ambigua entre las dos. Las llamadas de 3 siguen valiendo (= hoy).
+drop function registrar_membresia(uuid, uuid, metodo_pago);
+
+create function registrar_membresia(
+  p_cliente    uuid,
+  p_plan       uuid,
+  p_metodo     metodo_pago,
+  p_al_acabar  boolean default false
 )
 returns uuid
 language plpgsql
@@ -36,6 +46,7 @@ as $$
 declare
   v_plan        planes%rowtype;
   v_precio      integer;
+  v_ultimo      date;
   v_inicio      date;
   v_membresia   uuid;
   v_campana     uuid;
@@ -77,8 +88,13 @@ begin
     end if;
   end if;
 
-  -- Hoy, aunque tenga otro plan vigente: las clases se suman (ver arriba).
+  -- Hoy, aunque tenga otro plan vigente (las clases se suman), salvo que se
+  -- pida al acabar el actual.
   v_inicio := current_date;
+  if p_al_acabar then
+    select max(vencimiento) into v_ultimo from membresias where cliente_id = p_cliente;
+    v_inicio := greatest(current_date, coalesce(v_ultimo + 1, current_date));
+  end if;
   if v_pct is not null and v_inicio_c is not null then
     v_inicio := greatest(v_inicio, v_inicio_c);
   end if;
@@ -99,8 +115,8 @@ begin
   return v_membresia;
 end $$;
 
-revoke execute on function registrar_membresia(uuid, uuid, metodo_pago) from public, anon;
-grant execute on function registrar_membresia(uuid, uuid, metodo_pago) to authenticated;
+revoke execute on function registrar_membresia(uuid, uuid, metodo_pago, boolean) from public, anon;
+grant execute on function registrar_membresia(uuid, uuid, metodo_pago, boolean) to authenticated;
 
 
 -- 2. «Pocas clases»: por CLIENTE, sumando sus membresías de hoy ---------------

@@ -7,6 +7,8 @@ import { useToast } from "@/context/ToastContext";
 import { asignarPlan } from "@/lib/admin/acciones";
 import { fecha, moneda } from "@/lib/admin/format";
 import { sumarDias } from "@/lib/admin/horario";
+import { empiezaSugerido, inicioDeMembresia, tienePlanVivo, type Empieza } from "@/lib/admin/renovar";
+import Opciones from "@/components/admin/clases/Opciones";
 import type { PlanALaVenta } from "@/lib/admin/queries";
 import type { MetodoPago } from "@/lib/admin/types";
 import { aperturaPara, precioDeVenta, tieneDerechoApertura, type EstadoCampana } from "@/lib/admin/campana";
@@ -24,6 +26,8 @@ type Props = {
   nombre: string;
   /** Vencimiento de su última membresía, o cadena vacía si no tiene. */
   vencimiento: string;
+  /** Clases que le quedan hoy, sumando sus membresías vigentes. */
+  clasesQuedan?: number;
   planes: PlanALaVenta[];
   /** Hoy en Bogotá, del servidor. */
   hoy: string;
@@ -40,9 +44,10 @@ type Props = {
  *
  * ⚠️ **Antes de cobrar se dice qué va a pasar**: desde cuándo, hasta cuándo y
  * cuánto. Es la misma regla que aplica la base (`registrar_membresia`):
- * el plan nuevo empieza HOY aunque tenga otro vigente (dic 2026, pedido del
- * estudio: quien gasta sus clases antes de tiempo no espera a fin de mes), y
- * las clases que le queden del actual se suman hasta su fecha. Calcularlo aquí también es lo que permite enseñarlo; si las dos
+ * con un plan vivo se elige si el nuevo empieza HOY (las clases se suman) o
+ * al acabar el actual (dic 2026, pedido del estudio: quien gasta sus clases
+ * antes de tiempo no espera a fin de mes). Se sugiere hoy si ya no le quedan
+ * clases, y al acabar si aún le quedan (`empiezaSugerido`). Calcularlo aquí también es lo que permite enseñarlo; si las dos
  * reglas divergieran, el cobro diría una fecha y la ficha otra — por eso la
  * fuente de verdad sigue siendo la base, y esto es solo el anuncio.
  *
@@ -55,6 +60,7 @@ export default function AsignarPlan({
   clienteId,
   nombre,
   vencimiento,
+  clasesQuedan = 0,
   planes,
   hoy,
   campana = null,
@@ -64,6 +70,8 @@ export default function AsignarPlan({
   const [abierto, setAbierto] = useState(false);
   const [planId, setPlanId] = useState("");
   const [metodo, setMetodo] = useState<MetodoPago>("Nequi");
+  const sugerido = empiezaSugerido(vencimiento, clasesQuedan, hoy);
+  const [empieza, setEmpieza] = useState<Empieza>(sugerido);
   const [error, setError] = useState("");
   const [guardando, iniciar] = useTransition();
 
@@ -77,11 +85,12 @@ export default function AsignarPlan({
   const pctDe = (id: string) => aperturaPara(campana, planesComprados, id);
   const pctApertura = plan ? pctDe(plan.id) : null;
 
-  // Mismo cálculo que la función de la base: hoy, y si la campaña fija el
-  // día de inicio, ese.
-  const inicioNormal = hoy;
-  // Tiene un plan que sigue vivo: el nuevo se solapa y las clases se suman.
-  const conPlanVivo = vencimiento !== "" && vencimiento >= hoy;
+  // Mismo cálculo que la función de la base: hoy o al acabar el actual, y si
+  // la campaña fija el día de inicio, ese.
+  // Solo con un plan vivo hay algo que elegir; si no, es hoy.
+  const conPlanVivo = tienePlanVivo(vencimiento, hoy);
+  const eleccion: Empieza = conPlanVivo ? empieza : "hoy";
+  const inicioNormal = inicioDeMembresia(eleccion, vencimiento, hoy);
   const inicioCampana =
     pctApertura !== null && campana?.inicioMembresias && campana.inicioMembresias > inicioNormal
       ? campana.inicioMembresias
@@ -96,6 +105,7 @@ export default function AsignarPlan({
     setAbierto(false);
     setPlanId("");
     setMetodo("Nequi");
+    setEmpieza(sugerido);
     setError("");
   }
 
@@ -104,7 +114,7 @@ export default function AsignarPlan({
     if (!plan) return setError("Elige un plan.");
     setError("");
     iniciar(async () => {
-      const r = await asignarPlan(clienteId, plan.id, metodo);
+      const r = await asignarPlan(clienteId, plan.id, metodo, eleccion === "al_acabar");
       if (!r.ok) return setError(r.error);
       cerrar();
       const quien = nombre.split(" ")[0];
@@ -129,7 +139,11 @@ export default function AsignarPlan({
     <>
       <button
         type="button"
-        onClick={() => setAbierto(true)}
+        onClick={() => {
+          // La sugerencia, con los datos de ahora (pudo gastar clases).
+          setEmpieza(sugerido);
+          setAbierto(true);
+        }}
         className={BOTON_PRIMARIO}
       >
         {renovar ? "Renovar" : "Asignar plan"}
@@ -230,6 +244,31 @@ export default function AsignarPlan({
                 ))}
               </CampoSelect>
 
+              {/* Solo con un plan vivo: si no, empieza hoy sin preguntar. */}
+              {conPlanVivo && (
+                <Opciones
+                  nombre="empieza"
+                  leyenda="¿Desde cuándo?"
+                  valor={empieza}
+                  onCambio={setEmpieza}
+                  opciones={[
+                    {
+                      valor: "hoy",
+                      titulo: "Desde hoy",
+                      detalle:
+                        clasesQuedan > 0
+                          ? `Puede reservar ya. Se suman a las ${clasesQuedan} que le quedan.`
+                          : "Ya no le quedan clases: puede reservar ya.",
+                    },
+                    {
+                      valor: "al_acabar",
+                      titulo: "Cuando acabe el actual",
+                      detalle: `Desde el ${fecha(sumarDias(vencimiento, 1), true)}. No pierde días.`,
+                    },
+                  ]}
+                />
+              )}
+
               {/* El resumen solo aparece con un plan elegido: antes no hay
                   fechas ni importe que anunciar. `aria-live` para que quien usa
                   lector oiga el cambio al elegir otro plan. */}
@@ -267,10 +306,10 @@ export default function AsignarPlan({
                     Las membresías de apertura empiezan el {fecha(inicioCampana, true)}.
                   </p>
                 )}
-                {plan && !inicioCampana && conPlanVivo && (
+                {plan && !inicioCampana && conPlanVivo && eleccion === "hoy" && clasesQuedan > 0 && (
                   <p className="mt-2 text-xs text-verde-300">
-                    Empieza hoy y las clases se suman: lo que le quede del plan
-                    actual lo puede usar hasta el {fecha(vencimiento, true)}.
+                    Las clases se suman: lo que le queda del plan actual lo puede
+                    usar hasta el {fecha(vencimiento, true)}.
                   </p>
                 )}
               </div>
